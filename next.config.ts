@@ -8,19 +8,15 @@ import type { NextConfig } from "next";
  * porque Next solo puede inyectar el nonce durante el SSR. Para un sitio de
  * captación sin contenido de usuario, ese coste no se justifica:
  *
- *   - Lo que se pierde: bloqueo de <script> inline inyectado. Aquí no hay
- *     vector real — el sitio no renderiza ninguna entrada del visitante; todo
- *     el contenido procede de archivos del propio repositorio.
+ *   - Lo que se pierde: bloqueo de <script> inline inyectado. La plataforma
+ *     sí muestra datos escritos por usuarios, pero solo a través de React, que
+ *     los escapa; no hay dangerouslySetInnerHTML con datos de clientes.
  *   - Lo que se conserva: bloqueo de scripts externos no autorizados, de
  *     incrustación en iframes, de inyección de <base>, de secuestro de
  *     formularios y de exfiltración de datos vía connect-src.
  *
- * Para volver a la variante con nonce basta recrear proxy.ts; queda descrito
- * en el README.
+ * Pendiente: nonce solo para /dashboard y /admin, que ya son dinámicos.
  */
-const COTIZADOR_ORIGIN =
-  "https://8x4gau47hh.execute-api.us-east-2.amazonaws.com";
-
 const esDesarrollo = process.env.NODE_ENV === "development";
 
 const csp = [
@@ -29,18 +25,20 @@ const csp = [
   // (payload RSC) cuyo contenido cambia en cada build, así que no se pueden
   // cubrir con hashes fijos. Los scripts EXTERNOS siguen limitados a 'self'.
   //
-  // 'unsafe-eval' SOLO en desarrollo: React lo usa para reconstruir los stack
-  // traces del overlay de errores. Nunca se emite en producción.
-  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}`,
-  // Tailwind y Framer Motion escriben en el atributo style de los elementos
-  // animados; sin esto se romperían todas las animaciones.
+  // Solo en desarrollo: 'unsafe-eval' lo necesita React para los stack traces
+  // del overlay de errores, y va.vercel-scripts.com es la build de depuración
+  // de la analítica. En producción la analítica se sirve desde /_vercel/, es
+  // decir mismo origen, así que no hace falta ningún dominio externo.
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  // next/image y React escriben atributos style en línea.
   "style-src 'self' 'unsafe-inline'",
   // data: y blob: los necesita next/image para los placeholders.
   "img-src 'self' data: blob:",
   // next/font autoaloja las tipografías en build: sin dominio externo.
   "font-src 'self'",
-  // Único destino de fetch del sitio: el endpoint del Cotizador.
-  `connect-src 'self' ${COTIZADOR_ORIGIN}`,
+  // El navegador solo habla con este dominio: Supabase, el correo y el
+  // receptor de leads se llaman siempre desde el servidor.
+  "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -53,7 +51,7 @@ const securityHeaders = [
   // Evita que el navegador adivine el tipo MIME (vector clásico de XSS).
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Impide que el sitio se incruste en iframes de terceros (clickjacking).
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Frame-Options", value: "DENY" },
   // No filtra la URL completa al navegar hacia dominios externos.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Desactiva APIs del navegador que este sitio no usa.
@@ -102,6 +100,9 @@ const nextConfig: NextConfig = {
         destination: "https://develoclick.com/:path*",
         permanent: true,
       },
+      // Rutas de la etapa de agencia. Se redirigen para no perder enlaces.
+      { source: "/servicios", destination: "/apps", permanent: true },
+      { source: "/proceso", destination: "/nosotros", permanent: true },
     ];
   },
 };

@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { BotonEnlace } from "@/componentes/ui/boton";
+import { Logo } from "@/componentes/ui/Logo";
+import { PLATAFORMA_ACTIVA } from "@/lib/site";
+import { MenuMovil } from "./menu-movil";
+
+const ENLACES = [
+  { href: "/apps", texto: "Aplicaciones" },
+  { href: "/soluciones", texto: "Para tu negocio" },
+  { href: "/precios", texto: "Precios" },
+  { href: "/recursos", texto: "Recursos" },
+];
+const ACCESO = PLATAFORMA_ACTIVA ? [{ href: "/login", texto: "Entrar" }] : [];
+
+export function Cabecera() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-borde bg-white">
+      <div className="contenedor flex h-16 items-center justify-between gap-6">
+        <Link href="/" aria-label="DeveloClick, inicio"><Logo /></Link>
+        <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
+          {ENLACES.map((e) => (
+            <Link key={e.href} href={e.href} className="py-2 text-[0.9375rem] text-gris transition-colors hover:text-navy">{e.texto}</Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-5">
+          {ACCESO.map((e) => (
+            <Link key={e.href} href={e.href} className="hidden py-2 text-[0.9375rem] hover:text-rojo lg:block">{e.texto}</Link>
+          ))}
+          <BotonEnlace href="/contacto" className="!min-h-10 !px-3.5 !py-2 whitespace-nowrap">Solicitar acceso</BotonEnlace>
+          <MenuMovil enlaces={[...ENLACES, { href: "/demo", texto: "Demostración" }, { href: "/nosotros", texto: "Nosotros" }, ...ACCESO]} />
+        </div>
+      </div>
+    </header>
+  );
+}

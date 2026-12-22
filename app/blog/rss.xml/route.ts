@@ -36,7 +36,7 @@ export async function GET() {
     <title>DeveloClick Blog</title>
     <link>${SITE_URL}/blog</link>
     <atom:link href="${SITE_URL}/blog/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Estrategias, innovación, tecnología y casos de éxito para ayudar a las empresas a crecer mediante soluciones digitales.</description>
+    <description>Guías prácticas de inventario, costos y gestión para pequeñas y medianas empresas.</description>
     <language>es</language>${items}
   </channel>
 </rss>`;

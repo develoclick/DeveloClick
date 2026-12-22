@@ -1,86 +1,53 @@
 # DeveloClick
 
-Sitio corporativo y blog de DeveloClick. Next.js 16 (App Router), React 19,
-Tailwind v4 y contenido en MDX.
+Web pública y plataforma **DeveloClick Business**: aplicaciones de gestión por suscripción para negocios pequeños. Next.js 16, React 19, Tailwind 4 y Supabase.
 
-Producción: **https://develoclick.com**
+Estado y pendientes: [PROJECT-STATUS.md](PROJECT-STATUS.md).
 
----
-
-## Arranque
+## Empezar
 
 ```bash
 npm install
-cp .env.example .env.local   # rellena los valores
-npm run dev
+npm run dev          # solo la web, sin plataforma
 ```
 
-| Script | Qué hace |
+Para probar también la plataforma, sin Docker ni cuentas externas, en dos terminales:
+
+```bash
+npm run emulador     # Postgres embebido con las migraciones reales
+npm run dev:local    # http://localhost:3100
+```
+
+El emulador imita la parte de Supabase que usamos. **No es Supabase** y pierde los datos al cerrarse. No envía correos: los enlaces de confirmación aparecen en http://127.0.0.1:54999/_correos.
+
+## Comandos
+
+| Comando | Qué hace |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Build de producción |
-| `npm start` | Sirve el build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Pruebas unitarias y de base de datos |
+| `npm run test:e2e` | Compila y recorre la aplicación con el Chrome instalado |
+| `npm run capturas` | Regenera las imágenes de producto desde la aplicación real |
+| `npm run lint` / `npm run typecheck` | Calidad de código |
+| `node tests/rendimiento.mjs <url>` | Mide peso, LCP y CLS en móvil simulado |
 
-## Variables de entorno
+`test:e2e` y `capturas` dejan un build que apunta al emulador. Ejecuta `npm run build` antes de `npm start`.
 
-Ver `.env.example`. Ninguna es secreta: el endpoint del cotizador es un
-receptor público de formularios, por eso lleva el prefijo `NEXT_PUBLIC_`.
+## Poner en marcha la plataforma
 
-| Variable | Obligatoria | Nota |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Recomendada | Sin barra final. Si falta, se usa el dominio de producción. |
-| `NEXT_PUBLIC_COTIZADOR_ENDPOINT` | Opcional | Si falta, se usa el endpoint actual de AWS. |
+1. Crear el proyecto de Supabase y aplicar `supabase/migrations/` en orden (`npx supabase link` y `npx supabase db push`).
+2. Configurar Auth y las plantillas según [authentication.md](docs/architecture/authentication.md).
+3. Cargar en Vercel las variables de `.env.example`.
+4. Registrarse y agregarse a `platform_admins` según [permissions.md](docs/architecture/permissions.md).
+5. Completar la lista de [security.md](docs/architecture/security.md).
 
-## Estructura
+`main` se publica automáticamente en Vercel.
 
-```
-app/                 Rutas (App Router) + sitemap, robots, error, not-found
-componentes/         Componentes de UI
-  blog/              Piezas del blog
-  motion/            Intro, transiciones de ruta y barra de progreso
-  i18n/              Diccionario ES/EN y proveedor de idioma
-content/blog/*.mdx   Artículos. Añadir uno = crear un archivo, sin tocar código
-lib/                 site.ts (URL canónica), blog.ts (lector de MDX)
-```
+## Artículos
 
-## Añadir un artículo
+Un archivo en `content/blog/*.mdx` basta: listado, sitemap y RSS se generan solos. No se aceptan cifras sin fuente ni autores ficticios.
 
-Crea `content/blog/mi-articulo.mdx` con el frontmatter de cualquier artículo
-existente como referencia. El listado, el sitemap, el RSS y la página del
-artículo se generan solos.
+## Documentación
 
-## Decisiones que conviene conocer
-
-**Contacto.** El Cotizador es el único canal. Envía a un API Gateway de AWS que
-reenvía a `develoclick@gmail.com`. No hay teléfono ni WhatsApp publicados a
-propósito: no se publican datos que no se puedan sostener.
-
-**Sistema de diseño.** Los tokens viven en `app/globals.css`: tres rojos de
-marca con roles definidos (`red-600` texto/botón, `red-500` decorativo,
-`red-400` sobre navy), seis estilos tipográficos (`type-*`), escala de
-espaciado de 8 y tres niveles de elevación (`elev-1..3`). No añadas valores
-sueltos: usa los tokens.
-
-**CSP.** `next.config.ts` sirve una Content Security Policy compatible con
-generación estática. Se probó la variante con nonce (vía `proxy.ts`) y
-funcionaba, pero convertía las 23 rutas de estáticas a dinámicas, porque Next
-solo puede inyectar el nonce durante el SSR. Para un sitio sin contenido de
-usuario ese coste no compensa. Si algún día se renderiza entrada del visitante,
-conviene recuperar la variante con nonce.
-
-**Tema.** Un script inline en `app/layout.tsx` decide el tema y la intro antes
-del primer pintado, para que no haya parpadeo. Si tocas ese script, comprueba
-que sigue sin haber flash al recargar en modo oscuro.
-
-## Despliegue
-
-Pensado para Vercel. Build `npm run build`, sin configuración extra.
-
-1. Variables de entorno del proyecto: las de la tabla de arriba.
-2. Dominio: apuntar `develoclick.com` y `www.develoclick.com`. El redirect
-   `www → apex` ya está en `next.config.ts`, así que basta con que ambos
-   resuelvan.
-3. HTTPS y HSTS: el certificado lo emite Vercel; la cabecera `Strict-Transport-Security`
-   ya se envía desde la configuración.
+- Negocio: [docs/business](docs/business)
+- Arquitectura: [docs/architecture](docs/architecture)
+- Productos: [docs/products](docs/products)

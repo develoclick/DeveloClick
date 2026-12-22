@@ -35,11 +35,11 @@ function fileToPost(filename: string): BlogPost {
     title: data.title ?? "",
     description: data.description ?? "",
     excerpt: data.excerpt ?? data.description ?? "",
-    cover: data.cover ?? "/imagenes/desarrollo-equipo.jpg",
+    cover: data.cover ?? "",
     coverAlt: data.coverAlt ?? data.title ?? "",
     date: data.date ?? "",
     author: data.author ?? "Equipo DeveloClick",
-    authorRole: data.authorRole ?? "Estrategia Digital",
+    authorRole: data.authorRole ?? "",
     category: data.category ?? "Innovación",
     tags: data.tags ?? [],
     featured: Boolean(data.featured),
@@ -79,14 +79,6 @@ export function getRelatedPosts(post: BlogPost, limit = 3): BlogPost[] {
   return [...sameCategory, ...rest].slice(0, limit);
 }
 
-export function getCategoryCounts(): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const post of getAllPosts()) {
-    counts[post.category] = (counts[post.category] ?? 0) + 1;
-  }
-  return counts;
-}
-
 export type Heading = { depth: 2 | 3; text: string; id: string };
 
 export function extractHeadings(content: string): Heading[] {
@@ -101,21 +93,4 @@ export function extractHeadings(content: string): Heading[] {
     headings.push({ depth, text, id: slugger.slug(text) });
   }
   return headings;
-}
-
-export function searchPosts(query: string): BlogPost[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return getAllPosts();
-  return getAllPosts().filter((post) => {
-    const haystack = [
-      post.title,
-      post.description,
-      post.category,
-      ...post.tags,
-      post.content,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(q);
-  });
 }

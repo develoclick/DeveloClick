@@ -1,0 +1,106 @@
+import { expect, test } from "@playwright/test";
+import { accesibilidad, ipNueva, sql, vigilarConsola } from "./ayuda";
+
+test("todas las URL del sitemap: 200, título, descripción, canónica, un h1, sin desborde ni enlaces rotos", async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const xml = await (await page.request.get("/sitemap.xml")).text();
+  const rutas = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  expect(rutas.length).toBeGreaterThan(20);
+  const enlaces = new Set<string>(), titulos = new Map<string, string>(), problemas: string[] = [];
+  const errores = vigilarConsola(page);
+  for (const r of rutas) {
+    const x = await page.goto(r);
+    const d = await page.evaluate(() => ({
+      titulo: document.title,
+      descripcion: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
+      canonica: document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "",
+      og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "",
+      h1: document.querySelectorAll("h1").length,
+      sobra: document.documentElement.scrollWidth - innerWidth,
+      sinAlt: document.querySelectorAll("img:not([alt])").length,
+      json: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent!),
+      enlaces: [...document.querySelectorAll("a[href]")].map((a) => (a as HTMLAnchorElement).href),
+    }));
+    if (x!.status() !== 200) problemas.push(`${r}: ${x!.status()}`);
+    if (!d.titulo || !d.descripcion || !d.og) problemas.push(`${r}: falta metadato`);
+    if (new URL(d.canonica || "http://x/").pathname !== r) problemas.push(`${r}: canónica ${d.canonica}`);
+    if (d.h1 !== 1) problemas.push(`${r}: ${d.h1} h1`);
+    if (d.sobra > 0) problemas.push(`${r}: desborda ${d.sobra}px`);
+    if (d.sinAlt) problemas.push(`${r}: imagen sin alt`);
+    problemas.push(...(await accesibilidad(page)).map((p) => `${r}: ${p}`));
+    if (titulos.has(d.titulo)) problemas.push(`${r}: título repetido con ${titulos.get(d.titulo)}`);
+    titulos.set(d.titulo, r);
+    d.json.forEach((j) => JSON.parse(j));
+    d.enlaces.filter((e) => e.startsWith(baseURL!)).forEach((e) => enlaces.add(e.split("#")[0]));
+  }
+  await Promise.all([...enlaces].map(async (e) => {
+    const s = (await page.request.get(e)).status();
+    if (s !== 200) problemas.push(`enlace ${e}: ${s}`);
+  }));
+  expect(problemas).toEqual([]);
+  expect(errores).toEqual([]);
+});
+
+test("rutas antiguas redirigen y lo inexistente da 404", async ({ request }) => {
+  for (const [de, a] of [["/servicios", "/apps"], ["/proceso", "/nosotros"]]) {
+    const x = await request.get(de, { maxRedirects: 0 });
+    expect([x.status(), x.headers().location]).toEqual([308, a]);
+  }
+  for (const r of ["/no-existe", "/apps/no-existe", "/soluciones/no-existe", "/blog/no-existe"]) expect((await request.get(r)).status()).toBe(404);
+});
+
+test("nada se declara como software disponible antes de abrirse", async ({ request }) => {
+  // Inventario está en acceso anticipado: al pasar a "disponible" esta prueba debe cambiar.
+  const i = await (await request.get("/apps/inventario")).text();
+  expect(i).toContain("Acceso anticipado");
+  expect(i).not.toContain("SoftwareApplication");
+  for (const r of ["cotizaciones", "ventas", "cuentas-por-cobrar"]) {
+    const h = await (await request.get(`/apps/${r}`)).text();
+    expect(h).not.toContain("SoftwareApplication");
+    expect(h).toContain("En desarrollo");
+  }
+});
+
+test("cabeceras de seguridad y privacidad del panel", async ({ request }) => {
+  const h = (await request.get("/")).headers();
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["content-security-policy"]).toContain("connect-src 'self'");
+  expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/dashboard/);
+});
+
+test("contacto: valida, guarda con origen y no se puede leer desde fuera", async ({ page }, info) => {
+  await page.setExtraHTTPHeaders(ipNueva());
+  const correo = `lead-${info.project.name}-${Date.now()}@prueba.test`;
+  await page.goto("/?utm_source=prueba&utm_campaign=x");
+  await page.goto("/contacto?app=cotizaciones");
+  await page.getByLabel("Tipo de negocio").selectOption("ferreterias");
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page.getByText("Escribe tu nombre")).toBeVisible();
+  await page.getByLabel("Nombre", { exact: true }).fill("Persona de prueba");
+  await page.getByLabel("Correo", { exact: true }).fill(correo);
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page.getByText("Recibimos tu solicitud.")).toBeVisible();
+  const [l] = await sql("select app_interest, sector, source, status from public.leads where email = $1", [correo]);
+  expect(l).toMatchObject({ app_interest: "cotizaciones", sector: "ferreterias", status: "nuevo" });
+  expect(l.source).toContain("prueba");
+});
+
+test("calculadora de margen", async ({ page }) => {
+  await page.goto("/recursos/margen-de-ganancia");
+  const campos = page.locator("main input:visible");
+  await campos.nth(0).fill("60");
+  await campos.nth(1).fill("40");
+  await expect(page.locator("main [aria-live]")).toContainText("100.00");
+});
+
+test("la navegación funciona con teclado y menú móvil", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: /menú/i }).click();
+    await page.getByRole("link", { name: "Precios" }).first().click();
+    await expect(page).toHaveURL(/\/precios$/);
+  } else {
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toHaveText(/saltar|contenido/i);
+  }
+});

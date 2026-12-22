@@ -1,350 +1,72 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-space);
-  /* Tipografía del logo: geométrica cuadrada extendida. Solo para acentos
-     (etiquetas, cifras, numeración): en titulares largos pierde legibilidad. */
-  --font-brand: var(--font-orbitron);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
-  /* ---- Paleta tomada del logo (promedio medido de sus píxeles) ---- */
-  /* Navy del logo #132441 — 15.5:1 sobre blanco */
-  --color-brand-navy: #132441;
-  --color-brand-navy-800: #0e1c34;
-  --color-brand-navy-700: #1d3561;
-  /* Fondo profundo (modo oscuro y secciones de contraste), mismo tono */
-  --color-brand-ink: #0a1526;
+  --color-navy: #0a1526;
+  --color-navy-soft: #16243a;
+  --color-rojo: #bd1f23;
+  --color-rojo-oscuro: #9c181c;
+  --color-rojo-tenue: #fbeeee;
+  --color-fondo: #f7f8fa;
+  --color-gris: #5d6779; /* #667085 oscurecido: 5.4:1 sobre el fondo claro */
+  --color-borde: #e5e7eb;
+  --color-borde-fuerte: #c9ced6;
+  --color-verde: #17693f;
+  --color-ambar: #8a5200;
 
-  /* Rojo del logo #BD1F23 — 6.2:1 sobre blanco: vale para texto y botones */
-  --color-brand-red-700: #9e1a1d; /* hover de botones */
-  --color-brand-red-600: #bd1f23; /* texto sobre blanco + fondo de botón */
-  --color-brand-red-500: #d8282d; /* solo decorativo: glows, bordes */
-  --color-brand-red-400: #f27479; /* rojo sobre navy/ink: 5.6:1 y 6.6:1 -> AA */
-
-  /* ---- Escala de espaciado (múltiplos de 8) ---- */
-  --spacing-section: 6rem;
-  --spacing-section-lg: 8rem;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --shadow-panel: 0 1px 2px rgb(10 21 38 / 0.05);
+  --shadow-captura: 0 1px 2px rgb(10 21 38 / 0.06), 0 24px 48px -24px rgb(10 21 38 / 0.25);
 }
 
-/* Base tipográfica en @layer base: así las utilidades (font-display,
-   font-brand...) pueden sobrescribirla. Sin capa, estas reglas ganaban a
-   cualquier clase de Tailwind y los botones nunca usaban su tipografía. */
 @layer base {
-  body,
-  p,
-  button,
-  input,
-  textarea,
-  select,
-  a {
-    font-family: var(--font-inter);
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
-  [id] {
-    scroll-margin-top: 6.5rem;
+  body {
+    color: var(--color-navy);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
   }
-}
-
-/* ============================================================
-   ESCALA TIPOGRÁFICA — 6 estilos. Ningún tamaño ad hoc fuera de aquí.
-   Space Grotesk = display (títulos). Inter = texto corrido.
-   Solo 3 valores de tracking: -0.02em / -0.01em / 0.18em
-   ============================================================ */
-.type-display {
-  font-family: var(--font-space);
-  font-size: clamp(2.5rem, 4.6vw, 4rem);
-  font-weight: 700;
-  line-height: 1.07;
-  letter-spacing: -0.02em;
-}
-.type-h2 {
-  font-family: var(--font-space);
-  font-size: clamp(1.875rem, 3.2vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-.type-h3 {
-  font-family: var(--font-space);
-  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-.type-h4 {
-  font-family: var(--font-space);
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-.type-body-lg {
-  font-size: 1.125rem;
-  line-height: 1.7;
-  letter-spacing: normal;
-}
-.type-body {
-  font-size: 1rem;
-  line-height: 1.65;
-  letter-spacing: normal;
-}
-.type-eyebrow {
-  font-family: var(--font-orbitron);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-@keyframes marquee-left {
-  from {
-    transform: translateX(0);
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 2px solid var(--color-rojo);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
-  to {
-    transform: translateX(-50%);
+  .sobre-navy :focus-visible { outline-color: #fff; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   }
 }
 
-.marquee-track {
-  width: max-content;
-  will-change: transform;
-  animation: marquee-left 42s linear infinite;
-}
+/* Escala tipográfica: ningún tamaño de titular fuera de aquí. */
+@utility titulo-1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; }
+@utility titulo-2 { font-size: clamp(1.625rem, 3vw, 2.375rem); line-height: 1.15; letter-spacing: -0.025em; font-weight: 600; }
+@utility titulo-3 { font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.012em; font-weight: 600; }
+@utility entrada { font-size: 1.125rem; line-height: 1.65; color: var(--color-gris); }
+@utility contenedor { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; @media (width >= 48rem) { padding-inline: 2rem; } }
+@utility seccion { padding-block: clamp(4rem, 8vw, 6.5rem); }
 
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
-@keyframes service-float {
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-@keyframes service-pulse {
-  50% {
-    opacity: 0.35;
-    transform: scale(1.45);
-  }
-}
-
-@keyframes service-bars {
-  50% {
-    transform: scaleY(0.62);
-  }
-}
-
-.service-orb {
-  animation: service-float 4s ease-in-out infinite;
-}
-
-.service-pulse {
-  animation: service-pulse 2s ease-in-out infinite;
-}
-
-.service-code-line:nth-child(2) {
-  animation: service-pulse 2.2s ease-in-out infinite;
-}
-
-.service-chart-bar {
-  transform-origin: bottom;
-  animation: service-bars 2.8s ease-in-out infinite;
-}
-
-.service-chart-bar:nth-child(2n) {
-  animation-delay: 0.4s;
-}
-
-@keyframes service-dialog-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes service-dialog-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.service-dialog {
-  animation: service-dialog-in 220ms ease-out both;
-}
-
-.service-dialog-panel {
-  animation: service-dialog-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.service-dialog-orb {
-  animation: service-float 4s ease-in-out infinite;
-}
-.field{
-@apply w-full rounded-xl border border-white/20 bg-white/5 p-4 text-white outline-none;
-}
-
-.field:focus{
-@apply border-brand-red-600;
-}
-/* ============================================================
-   ESTADOS INTERACTIVOS
-   Foco visible global (accesibilidad + pulido). Se aplica solo a
-   navegación por teclado, no al clic de ratón.
-   ============================================================ */
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-brand-red-600);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-.dark :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline-color: var(--color-brand-red-400);
-}
-/* Superficies rojas: el foco necesita contrastar contra el propio botón */
-:where(.bg-brand-red-600, .bg-brand-red-500):focus-visible {
-  outline-color: #ffffff;
-  outline-offset: 3px;
-}
-
-/* Área táctil mínima 44x44 sin alterar el tamaño visual del control */
-@media (pointer: coarse), (max-width: 1279px) {
-  :where(nav a, nav button, footer a, .tap-target) {
-    position: relative;
-  }
-  :where(nav a, nav button, footer a, .tap-target)::after {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    transform: translate(-50%, -50%);
-  }
-}
-
-/* ============================================================
-   JERARQUÍA DE ELEVACIÓN — 3 niveles, no una sombra repetida
-   ============================================================ */
-@utility elev-1 {
-  box-shadow: 0 1px 2px rgb(19 36 65 / 0.04), 0 2px 8px rgb(19 36 65 / 0.05);
-  .dark & { box-shadow: 0 1px 2px rgb(0 0 0 / 0.30); }
-}
-@utility elev-2 {
-  box-shadow: 0 4px 12px rgb(19 36 65 / 0.08), 0 12px 28px rgb(19 36 65 / 0.07);
-  .dark & { box-shadow: 0 8px 24px rgb(0 0 0 / 0.40); }
-}
-@utility elev-3 {
-  box-shadow: 0 12px 32px rgb(19 36 65 / 0.14), 0 32px 64px rgb(19 36 65 / 0.10);
-  .dark & { box-shadow: 0 20px 48px rgb(0 0 0 / 0.55); }
-}
-
-/* Respeto de prefers-reduced-motion en todo el sitio */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* ============================================================
-   INTRO DE MARCA
-   El overlay se renderiza siempre en el HTML, pero solo es visible si el
-   script anti-flash marcó <html class="dc-intro"> antes del primer pintado.
-   Así no hay parpadeo en visitas siguientes ni desajuste de hidratación.
-   ============================================================ */
-.dc-intro-overlay { display: none; }
-html.dc-intro .dc-intro-overlay { display: flex; }
-html.dc-intro body { overflow: hidden; }
-
-@media (prefers-reduced-motion: reduce) {
-  .dc-intro-overlay { display: none !important; }
-  html.dc-intro body { overflow: auto; }
-}
-
-/* ============================================================
-   BARRA DE DESPLAZAMIENTO
-   Firefox usa scrollbar-color; Chromium/Safari los pseudoelementos.
-   Se declaran ambos para cubrir todos los navegadores.
-   ============================================================ */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-brand-red-600) transparent;
-}
-.dark html,
-html.dark {
-  scrollbar-color: var(--color-brand-red-400) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #eef1f6;
-}
-::-webkit-scrollbar-thumb {
-  background: #c3ccd8;
-  border-radius: 999px;
-  /* El borde del color de la pista adelgaza visualmente el pulgar sin
-     reducir el área real de arrastre. */
-  border: 2px solid #eef1f6;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-brand-red-600);
-}
-::-webkit-scrollbar-corner {
-  background: #eef1f6;
-}
-
-html.dark ::-webkit-scrollbar-track,
-html.dark ::-webkit-scrollbar-corner {
-  background: #0a1526;
-}
-html.dark ::-webkit-scrollbar-thumb {
-  background: #274056;
-  border-color: #0a1526;
-}
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-brand-red-400);
-}
-
-/* Contenedores con scroll propio (tablas, código del blog): pista transparente
-   para que no aparezca una franja clara sobre superficies oscuras. */
-.tw::-webkit-scrollbar-track,
-[class*="overflow-x-auto"]::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* ============================================================
-   ACENTOS DE MARCA Y NAVEGACIÓN POR ANCLAS
-   ============================================================ */
-@utility font-brand {
-  font-family: var(--font-orbitron);
-  letter-spacing: 0.04em;
-}
-
-/* Las anclas (#cotizador, #web...) no quedan tapadas por el navbar fijo:
-   ver [id] en @layer base. */
-
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-/* Transforms ligados a scroll o puntero (parallax, tilt): con movimiento
-   reducido se congelan. !important gana al estilo inline que escribe Framer. */
-@media (prefers-reduced-motion: reduce) {
-  .rm-static { transform: none !important; }
-}
+/* Texto largo: blog y páginas legales. */
+.prosa { font-size: 1.0625rem; line-height: 1.75; color: #2b3648; }
+.prosa > * + * { margin-top: 1.25rem; }
+.prosa h2 { font-size: 1.625rem; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; margin-top: 3rem; color: var(--color-navy); }
+.prosa h3 { font-size: 1.1875rem; line-height: 1.35; font-weight: 600; margin-top: 2rem; color: var(--color-navy); }
+.prosa strong { font-weight: 600; color: var(--color-navy); }
+.prosa a { color: var(--color-rojo); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prosa ul { list-style: disc; padding-left: 1.25rem; }
+.prosa ol { list-style: decimal; padding-left: 1.25rem; }
+.prosa li + li { margin-top: 0.5rem; }
+.prosa li::marker { color: var(--color-rojo); }
+.prosa blockquote { border-left: 2px solid var(--color-rojo); padding-left: 1.25rem; color: var(--color-gris); }
+.prosa code { font-size: 0.92em; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 4px; padding: 0.1em 0.35em; }
+.prosa .tabla { overflow-x: auto; }
+.prosa table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.prosa th { text-align: left; font-weight: 600; color: var(--color-navy); border-bottom: 1px solid var(--color-borde-fuerte); padding: 0.6rem 0.75rem 0.6rem 0; }
+.prosa td { border-bottom: 1px solid var(--color-borde); padding: 0.6rem 0.75rem 0.6rem 0; vertical-align: top; }

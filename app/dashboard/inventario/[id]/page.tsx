@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Formulario } from "@/componentes/panel/formulario";
+import { Encabezado, Paginas, Panel, TablaMovimientos } from "@/componentes/panel/piezas";
+import { Aviso } from "@/componentes/ui/campo";
+import { Enviar } from "@/componentes/ui/enviar";
+import { margen } from "@/lib/calculos";
+import { cantidad, dinero } from "@/lib/formato";
+import { exigirApp } from "@/lib/sesion";
+import { archivarProducto, editarProducto } from "@/modulos/inventario/acciones";
+import { CamposProducto } from "@/modulos/inventario/campos-producto";
+import { leerProducto, listarCategorias, listarMovimientos } from "@/modulos/inventario/datos";
+import { FormularioMovimiento } from "@/modulos/inventario/formulario-movimiento";
+
+export const metadata: Metadata = { title: "Producto" };
+
+export default async function Producto({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagina?: string }> }) {
+  const { supabase, empresa, puedeEscribir } = await exigirApp("inventario");
+  const { id } = await params;
+  const pagina = Math.max(1, Number.parseInt((await searchParams).pagina ?? "1", 10) || 1);
+  const p = await leerProducto(supabase, empresa.id, id);
+  if (!p) notFound();
+  const [{ movimientos, hayMas }, categorias] = await Promise.all([listarMovimientos(supabase, empresa.id, pagina, id, 20), listarCategorias(supabase, empresa.id)]);
+  const m = margen(p.cost, p.price);
+  const datos = [
+    ["Stock", `${cantidad(p.stock)} ${p.unit}`], ["Mínimo", p.min_stock > 0 ? cantidad(p.min_stock) : "Sin definir"],
+    ["Costo", dinero(p.cost, empresa.currency)], ["Precio", dinero(p.price, empresa.currency)], ["Margen", m === null ? "—" : `${m.toFixed(1)} %`],
+  ];
+  return (
+    <>
+      <Encabezado titulo={p.name} volver={{ href: "/dashboard/inventario", texto: "Productos" }} descripcion={[p.sku, p.barcode, categorias.find((c) => c.id === p.category_id)?.name].filter(Boolean).join(" · ")} />
+      {p.archived_at && <div className="mb-5"><Aviso tipo="info">Este producto está archivado: no aparece en las listas ni admite movimientos.</Aviso></div>}
+      <dl className="mb-6 grid grid-cols-2 rounded-panel border border-borde bg-white sm:grid-cols-5">
+        {datos.map(([t, v], i) => <div key={t} className="px-5 py-3.5"><dt className="text-sm text-gris">{t}</dt><dd className={`mt-0.5 text-lg font-semibold tabular-nums ${i === 0 && p.needs_restock ? "text-rojo" : ""}`}>{v}</dd></div>)}
+      </dl>
+      <div className={puedeEscribir && !p.archived_at ? "grid items-start gap-6 xl:grid-cols-[21rem_1fr]" : ""}>
+        {puedeEscribir && !p.archived_at && <Panel titulo="Registrar movimiento"><FormularioMovimiento producto={p.id} unidad={p.unit} moneda={empresa.currency} /></Panel>}
+        <Panel titulo="Kardex">
+          {movimientos.length ? <TablaMovimientos movimientos={movimientos} /> : <p className="px-5 py-6 text-gris">Sin movimientos todavía.</p>}
+          <Paginas pagina={pagina} hayMas={hayMas} enlace={(n) => `/dashboard/inventario/${p.id}?pagina=${n}`} />
+        </Panel>
+      </div>
+      {puedeEscribir && (
+        <details className="mt-6 rounded-panel border border-borde bg-white">
+          <summary className="cursor-pointer px-5 py-4 font-semibold">Editar datos del producto</summary>
+          <Formulario accion={editarProducto} className="max-w-3xl px-5 pb-6"><input type="hidden" name="id" value={p.id} /><CamposProducto p={p} categorias={categorias} moneda={empresa.currency} /><Enviar>Guardar cambios</Enviar></Formulario>
+          <Formulario accion={archivarProducto} className="border-t border-borde px-5 py-5">
+            <input type="hidden" name="id" value={p.id} />
+            <Enviar variante="secundario" name="archivar" value={p.archived_at ? "no" : "si"}>{p.archived_at ? "Reactivar producto" : "Archivar producto"}</Enviar>
+          </Formulario>
+        </details>
+      )}
+    </>
+  );
+}
