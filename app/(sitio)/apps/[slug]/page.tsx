@@ -55,9 +55,9 @@ export default async function PaginaApp({ params }: Props) {
             <BotonEnlace href="#interes">Quiero que me avisen</BotonEnlace>
           )}
         </div>
-        {lista && (
+        {app.capturas && (
           <div className="mt-14">
-            <Captura archivo="productos.png" ancho={2400} alto={1440} prioridad alt="Lista de productos con existencias, mínimos, costo y precio." pie="Captura de la aplicación con datos ficticios." />
+            <Captura {...app.capturas.principal} prioridad pie="Captura de la aplicación con datos ficticios." />
           </div>
         )}
       </section>
@@ -91,8 +91,8 @@ export default async function PaginaApp({ params }: Props) {
               ))}
             </ol>
           </div>
-          {lista ? (
-            <Captura archivo="kardex.png" ancho={2000} alto={1300} alt="Kardex de un producto: cada movimiento con su cantidad, saldo, responsable y nota." />
+          {app.capturas ? (
+            <Captura {...app.capturas.uso} />
           ) : (
             <p className="border-l-2 border-rojo pl-6 text-lg text-gris">Todavía no hay capturas porque la aplicación no está construida. Preferimos decirlo a mostrarte un diseño que no existe.</p>
           )}
@@ -126,7 +126,7 @@ export default async function PaginaApp({ params }: Props) {
       </section>
 
       {lista ? (
-        <CierreCta titulo="Pruébalo con tus propios productos." texto="Solicita acceso y te ayudamos a cargar tu primera lista." app={app.slug} />
+        <CierreCta titulo="Pruébala con tus propios datos." texto="Solicita acceso y te ayudamos a empezar." app={app.slug} />
       ) : (
         <section id="interes" className="border-t border-borde bg-fondo seccion">
           <div className="contenedor grid gap-10 lg:grid-cols-2">

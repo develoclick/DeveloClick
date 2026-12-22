@@ -86,3 +86,27 @@ export async function elegirMovimiento(page: Page, tipo: "Entrada" | "Salida" | 
     await expect(boton).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
   }).toPass();
 }
+
+/** Crea y emite una cotización a un cliente nuevo con productos del inventario: [texto a buscar, cantidad]. */
+export async function cotizar(page: Page, c: { cliente: string; asunto?: string; productos: [string, string][] }) {
+  await page.goto("/dashboard/cotizaciones/nueva");
+  await clienteNuevo(page, c.cliente);
+  if (c.asunto) await page.getByLabel(/^Asunto/).fill(c.asunto);
+  for (const [i, [q, n]] of c.productos.entries()) {
+    await page.getByLabel("Agregar de tu inventario").fill(q);
+    await page.getByRole("button", { name: new RegExp(q) }).click();
+    await page.getByLabel(`Cantidad de la línea ${i + 1}`).fill(n);
+  }
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await page.getByRole("button", { name: "Emitir cotización" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^COT-/);
+}
+
+/** Abre el alta de cliente dentro de la cotización; insiste porque un toque antes de hidratar se pierde. */
+export async function clienteNuevo(page: Page, nombre: string) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "Cliente nuevo" }).click({ timeout: 1000 });
+    await expect(page.getByLabel("Nombre o razón social")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.getByLabel("Nombre o razón social").fill(nombre);
+}

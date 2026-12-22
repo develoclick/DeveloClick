@@ -45,7 +45,7 @@ describe("cobertura de RLS", () => {
          and has_function_privilege('authenticated', oid, 'execute') order by proname`,
     );
     expect(f.rows.map((x) => x.proname)).toEqual([
-      "can_manage", "can_write", "has_app", "is_member", "is_platform_admin",
+      "can_manage", "can_write", "has_app", "is_member", "is_platform_admin", "today_in",
     ]);
   });
 

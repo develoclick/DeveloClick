@@ -11,10 +11,10 @@ export const metadata = metadatos({
 
 const n = (x: number) => x.toLocaleString("es-PE");
 const FILAS: [string, (p: (typeof PLANES)[number]) => string][] = [
-  ["Aplicaciones", (p) => (p.id === "inventario" ? "1" : "Todas las publicadas")],
+  ["Aplicaciones", (p) => (p.id === "inventario" ? "1, la que elijas" : "Todas las publicadas")],
   ["Usuarios", (p) => n(p.usuarios)],
-  ["Productos activos", (p) => n(p.productos)],
-  ["Movimientos", () => "Sin límite"],
+  ["Productos activos, con Inventario", (p) => n(p.productos)],
+  ["Movimientos y cotizaciones", () => "Sin límite"],
   ["Roles y permisos", () => "Sí"],
   ["Exportar a Excel y CSV", () => "Sí"],
   ["Carga inicial de productos", (p) => (p.id === "pro" ? "La hacemos contigo" : "Pegando desde Excel")],

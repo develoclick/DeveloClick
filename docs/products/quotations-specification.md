@@ -1,31 +1,41 @@
-# Cotizaciones (por construir)
+# Cotizaciones
 
 **Problema:** cada cotización se copia de la anterior y nadie sabe cuáles siguen sin respuesta.
 
-## Primera versión
+**Estado:** construida y probada en local el 22 de diciembre de 2026. Falta probarla con Supabase real.
 
-- Clientes: nombre, RUC o DNI, contacto.
-- Líneas desde el catálogo de Inventario o texto libre; cantidad, precio y descuento.
-- Impuesto configurable, incluido o por agregar. Moneda PEN o USD.
-- Numeración correlativa por empresa, sin saltos ni repeticiones en altas simultáneas.
-- Estados: borrador, enviada, aceptada, rechazada, vencida.
+## Qué hace
+
+- Clientes con identificación fiscal, contacto, teléfono, correo y dirección. Se crean aparte o mientras se cotiza.
+- Líneas desde Inventario o libres, con cantidad, precio y descuento. Hasta 200.
+- Impuesto configurable, incluido o por agregar. Moneda de la empresa o dólares.
+- Estados: borrador, enviada, aceptada, rechazada, vencida y reemplazada.
 - PDF con logo, condiciones y vencimiento.
-- Próxima acción con fecha.
+- Próxima acción con fecha, y una vista con lo que toca hoy.
+- Versiones, duplicado y exportación a Excel y CSV.
 
 ## Reglas
 
-- Al enviarla se copian nombre y precio: cambiar el catálogo después no altera lo enviado.
-- Una enviada no se edita; se crea una nueva versión.
-- Los totales se calculan en la base con decimales exactos.
-- Muestra el stock actual, pero no lo reserva.
-- El PDF dice que no es un comprobante de pago.
+- **El número se asigna al emitir**, no al crear. Así, borrar un borrador no deja un salto. Se puede empezar desde un número propio.
+- **Lo emitido no se edita ni se borra.** Conserva una copia de líneas, cliente y datos de la empresa. El logo sí es el actual.
+- Una corrección es otra versión con el mismo número (`COT-000012-V2`). La anterior sigue vigente hasta emitir la nueva.
+- Si el cliente ya aceptó una versión, no se puede emitir otra sin reabrirla.
+- Los totales los calcula la base. El impuesto se redondea una vez, sobre la suma de las líneas.
+- «Vencida» se calcula con la fecha del país de la empresa.
+- Muestra el stock, pero no lo reserva ni lo descuenta.
+- No convierte precios entre monedas.
+- El PDF dice que no es un comprobante de pago. Los caracteres que la fuente no tiene, como emojis, salen como «?».
 
 ## Datos
 
-`customers`, `quotes` y `quote_items`, con `org_id`, RLS y funciones `save_quote` y `set_quote_status`.
+`customers`, `quotes`, `quote_items` y `quote_settings`. Vista `quote_list`. Funciones `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo` y `quotes_summary`. Código en `modulos/cotizaciones/`.
 
-## Terminada cuando
+## Por validar con usuarios
 
-Una persona envía su primera cotización en menos de cinco minutos sin ayuda, pasan las pruebas de aislamiento y de redondeo, y funciona sin tener Inventario contratado.
+- Que alguien envíe su primera cotización en menos de cinco minutos sin ayuda.
+- Que los precios «con impuesto incluido» sean el mejor valor inicial.
+- Que haga falta convertirla en venta con un clic. Hoy la salida de stock se registra aparte.
 
-Fuera: firma electrónica, pago en línea, envío automático por WhatsApp.
+## Fuera
+
+Firma electrónica, pago en línea, envío automático, enlace público para el cliente y tipo de cambio.

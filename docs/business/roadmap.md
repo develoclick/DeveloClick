@@ -10,15 +10,15 @@ El orden manda; las fechas dependen de la validación.
 | 4 | Acceso, empresas, roles | Hecha en local; falta probar con Supabase real |
 | 5 | Inventario | Hecha en local; falta probar con Supabase real |
 | — | **Abrir acceso anticipado y hacer 15 entrevistas** | **Siguiente** |
-| 6 | Cotizaciones | Especificada |
+| 6 | Cotizaciones | Hecha en local; falta probar con Supabase real |
 | 7 | Integración entre aplicaciones | Pendiente |
 | 8 | Pagos con Mercado Pago | Diseñada; hoy se activa a mano |
 | 9 | CRM y captación | Leads y seguimiento hechos; sin automatizaciones |
 | 10 | Pruebas y lanzamiento | Pruebas automáticas hechas; lanzamiento pendiente |
 
-## Cuándo pasar a la fase 6
+## Sobre el orden
 
-Cuando tres empresas usen Inventario dos semanas seguidas. Si las entrevistas dicen que el dolor está en cotizar, se adelanta.
+Cotizaciones se adelantó por decisión del propietario, antes de las entrevistas. Antes de construir la siguiente aplicación conviene que tres empresas usen una de las dos durante dos semanas.
 
 ## Fuera de alcance por ahora
 

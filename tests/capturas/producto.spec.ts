@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test } from "@playwright/test";
-import { crearEmpresa, elegirMovimiento, importar, registrar, sql } from "../e2e/ayuda";
+import { cotizar, crearEmpresa, elegirMovimiento, importar, registrar, sql } from "../e2e/ayuda";
 
 // Catálogo ficticio. No corresponde a ningún negocio real.
 const PRODUCTOS: [string, string, string, string, number, number, number, number][] = [
@@ -20,7 +20,7 @@ const PRODUCTOS: [string, string, string, string, number, number, number, number
 ];
 
 test("capturas", async ({ browser }) => {
-  test.setTimeout(55_000);
+  test.setTimeout(90_000);
   const c = await browser.newContext({ viewport: { width: 1200, height: 720 }, deviceScaleFactor: 2 });
   const p = await c.newPage();
   // Libera el correo si el emulador ya lo usó en una pasada anterior.
@@ -57,6 +57,32 @@ test("capturas", async ({ browser }) => {
   const m = await otra(390, 780, 580 / 390);
   await m.goto("/dashboard/inventario");
   await m.screenshot({ path: "public/producto/movil.png" });
+
+  // Clientes ficticios.
+  await k.goto("/dashboard/cotizaciones/ajustes");
+  await k.getByLabel("Condiciones habituales").fill("Pago: 50 % al confirmar y saldo contra entrega.\nEntrega en obra dentro de Lima en 48 horas.");
+  await k.getByRole("button", { name: "Guardar ajustes" }).click();
+  await k.getByText("Ajustes guardados").waitFor();
+  const accion = async (a: string, dias: number) => {
+    await k.getByLabel("Próxima acción").fill(a);
+    await k.getByLabel("Cuándo").fill(new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10));
+    await k.getByRole("button", { name: "Guardar seguimiento" }).click();
+    await k.getByText("Seguimiento guardado.").waitFor();
+  };
+  await cotizar(k, { cliente: "Taller Los Pinos", productos: [["Disco de corte", "10"]] });
+  await k.getByRole("button", { name: "Aceptó" }).click();
+  await k.getByText(/Registrado el/).waitFor();
+  await cotizar(k, { cliente: "Condominio Las Flores", asunto: "Pintura de áreas comunes", productos: [["Pintura látex", "24"], ["Lija", "40"]] });
+  await accion("Llamar a la administradora", 0);
+  await cotizar(k, { cliente: "Minimarket Doña Rosa", productos: [["Foco LED", "30"]] });
+  await cotizar(k, { cliente: "Constructora Ejemplo", asunto: "Materiales para el segundo piso", productos: [["Cemento", "60"], ["Tubo PVC", "20"], ["Cable THW", "150"], ["Clavo", "12"]] });
+  await accion("Confirmar fecha de entrega", 2);
+  const cotizacion = k.url();
+  await k.goto("/dashboard/cotizaciones");
+  await k.screenshot({ path: "public/producto/cotizaciones.png" });
+  const q = await otra(1440, 900, 2400 / 1440);
+  await q.goto(cotizacion);
+  await q.screenshot({ path: "public/producto/cotizacion.png" });
 
   const og = await (await browser.newContext({ viewport: { width: 1200, height: 630 } })).newPage();
   const foto = readFileSync("public/producto/productos.png").toString("base64");

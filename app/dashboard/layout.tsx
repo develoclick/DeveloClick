@@ -17,6 +17,10 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       { href: "/dashboard/inventario", texto: "Productos", icono: "productos" } as const,
       { href: "/dashboard/inventario/movimientos", texto: "Movimientos", icono: "movimientos" } as const,
     ] : []),
+    ...(apps.includes("cotizaciones") ? [
+      { href: "/dashboard/cotizaciones", texto: "Cotizaciones", icono: "cotizaciones" } as const,
+      { href: "/dashboard/clientes", texto: "Clientes", icono: "clientes" } as const,
+    ] : []),
     { href: "/dashboard/usuarios", texto: "Equipo", icono: "equipo" },
     { href: "/dashboard/organizacion", texto: "Empresa", icono: "empresa" },
     { href: "/dashboard/suscripcion", texto: "Plan", icono: "plan" },

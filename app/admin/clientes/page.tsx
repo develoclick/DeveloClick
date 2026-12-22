@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CampoF, Formulario, SelectorF } from "@/componentes/panel/formulario";
 import { Encabezado, Panel, Vacio } from "@/componentes/panel/piezas";
 import { Enviar } from "@/componentes/ui/enviar";
-import { PLANES } from "@/lib/catalogo";
+import { PLANES_ASIGNABLES } from "@/lib/catalogo";
 import { fechaLarga } from "@/lib/formato";
 import { exigirInterno } from "@/lib/sesion";
 import { activarPlan } from "@/modulos/interno/acciones";
@@ -21,7 +21,7 @@ export default async function Clientes() {
   if (o.error || s.error || m.error) throw new Error("No se pudieron leer los clientes");
   const ahora = new Date().toISOString();
   const vigentes = s.data.filter((x) => x.status === "active" && new Date(x.current_period_end).toISOString() > ahora);
-  const mrr = vigentes.reduce((t, x) => t + (PLANES.find((p) => p.id === x.plan_id)?.usd ?? 0), 0);
+  const mrr = vigentes.reduce((t, x) => t + (PLANES_ASIGNABLES.find((p) => p.id === x.plan_id)?.usd ?? 0), 0);
   return (
     <>
       <Encabezado titulo="Clientes" descripcion={`${o.data.length} empresas, ${vigentes.length} suscripciones pagadas. MRR a precio de lista: US$ ${mrr}.`} />
@@ -38,7 +38,7 @@ export default async function Clientes() {
                 <input type="hidden" name="empresa" value={e.id} />
                 <p className="text-sm text-gris">Actívalo solo después de recibir el pago. Queda en la actividad de la empresa.</p>
                 <div className="grid gap-4 sm:grid-cols-4 sm:items-end">
-                  <SelectorF id={`p-${e.id}`} name="plan" etiqueta="Plan" defaultValue="inventario">{PLANES.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</SelectorF>
+                  <SelectorF id={`p-${e.id}`} name="plan" etiqueta="Plan" defaultValue="inventario">{PLANES_ASIGNABLES.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</SelectorF>
                   <SelectorF id={`s-${e.id}`} name="estado" etiqueta="Estado" defaultValue="active">{["active", "past_due", "canceled", "expired"].map((x) => <option key={x} value={x}>{ESTADOS[x]}</option>)}</SelectorF>
                   <CampoF id={`h-${e.id}`} name="hasta" type="date" etiqueta="Hasta" />
                   <Enviar>Guardar</Enviar>

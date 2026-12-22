@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Encabezado, Panel } from "@/componentes/panel/piezas";
-import { APPS, PLANES } from "@/lib/catalogo";
+import { APPS, PLANES, PLANES_ASIGNABLES } from "@/lib/catalogo";
 import { cantidad, fechaLarga } from "@/lib/formato";
 import { exigirEmpresa } from "@/lib/sesion";
 import { SITE_EMAIL } from "@/lib/site";
@@ -23,11 +23,11 @@ export default async function Suscripcion() {
   const asunto = encodeURIComponent(`Contratar un plan para ${empresa.name}`);
   return (
     <>
-      <Encabezado titulo="Plan" descripcion={activo ? `Hasta ${maxUsuarios} usuarios y ${cantidad(maxProductos)} productos.` : "No tienes un plan activo. Tus datos siguen guardados y vuelven al activar uno."} />
+      <Encabezado titulo="Plan" descripcion={activo ? `Hasta ${maxUsuarios} usuarios${apps.includes("inventario") ? ` y ${cantidad(maxProductos)} productos` : ""}.` : "No tienes un plan activo. Tus datos siguen guardados y vuelven al activar uno."} />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Panel titulo="Tu suscripción">
           {data.length === 0 ? <p className="p-5 text-gris">Esta empresa todavía no tiene un plan.</p> : (
-            <ul>{(data as Sub[]).map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-3 border-b border-borde px-5 py-4 last:border-0"><span className="font-medium">{PLANES.find((p) => p.id === s.plan_id)?.nombre ?? s.plan_id}</span><span className="text-gris">{describir(s, activo)}</span></li>)}</ul>
+            <ul>{(data as Sub[]).map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-3 border-b border-borde px-5 py-4 last:border-0"><span className="font-medium">{PLANES_ASIGNABLES.find((p) => p.id === s.plan_id)?.nombre ?? s.plan_id}</span><span className="text-gris">{describir(s, activo)}</span></li>)}</ul>
           )}
         </Panel>
         <Panel titulo="Aplicaciones">

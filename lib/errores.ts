@@ -12,12 +12,22 @@ const MENSAJES: Record<string, string> = {
   ya_es_miembro: "Esa persona ya forma parte del equipo.",
   invitacion_invalida: "La invitación venció o ya se usó. Pide una nueva.",
   correo_distinto: "Esta invitación es para otro correo. Entra con la cuenta invitada.",
+  sin_lineas: "Agrega al menos una línea a la cotización.",
+  moneda_invalida: "Elige la moneda de tu empresa o dólares.",
+  cliente_invalido: "Elige un cliente de la lista o crea uno nuevo.",
+  cliente_repetido: "Ya tienes un cliente con esa identificación fiscal. Búscalo en la lista.",
+  cotizacion_emitida: "Esta cotización ya se emitió y no se puede editar. Crea una nueva versión.",
+  importe_excesivo: "El importe es demasiado grande. Revisa cantidades y precios.",
+  vigencia_pasada: "La fecha de vencimiento ya pasó. Edita el borrador y elige otra.",
+  version_aceptada: "El cliente ya aceptó otra versión de esta cotización. Reábrela antes de emitir esta.",
+  estado_invalido: "La cotización cambió mientras la mirabas. Recarga la página.",
+  sin_ajustes: "Guarda primero los ajustes de cotizaciones.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };
 
 type ErrorBase = { code?: string; message?: string };
 
-export const codigoDe = (e: ErrorBase) => (e.message && MENSAJES[e.message] ? e.message : e.code === "23505" ? "codigo_repetido" : null);
+export const codigoDe = (e: ErrorBase) => (e.message && MENSAJES[e.message] ? e.message : e.code === "23505" ? (e.message?.includes("customers_tax_idx") ? "cliente_repetido" : "codigo_repetido") : null);
 
 /** Traduce el error de la base. Lo desconocido se registra y no se muestra. */
 export function mensajeDe(e: ErrorBase) {

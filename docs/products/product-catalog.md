@@ -3,8 +3,8 @@
 | Aplicación | Estado | Prioridad |
 | --- | --- | --- |
 | Inventario | Acceso anticipado | — |
-| Cotizaciones | En desarrollo: solo especificada | 1 |
-| Clientes y ventas | En desarrollo: solo especificada | 2 |
+| Cotizaciones | Acceso anticipado | — |
+| Clientes y ventas | En desarrollo: solo especificada | 1 |
 | Cuentas por cobrar | En evaluación | Según demanda |
 
 `lib/catalogo.ts` es la fuente única. El estado cambia lo que se publica:

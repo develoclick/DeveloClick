@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeftRight, Boxes, Building2, CreditCard, LayoutDashboard, Users } from "lucide-react";
+import { ArrowLeftRight, Boxes, Building2, Contact, CreditCard, FileText, LayoutDashboard, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clases } from "@/lib/clases";
 
-const ICONOS = { inicio: LayoutDashboard, productos: Boxes, movimientos: ArrowLeftRight, equipo: Users, empresa: Building2, plan: CreditCard };
+const ICONOS = { inicio: LayoutDashboard, productos: Boxes, movimientos: ArrowLeftRight, cotizaciones: FileText, clientes: Contact, equipo: Users, empresa: Building2, plan: CreditCard };
 export type Enlace = { href: string; texto: string; icono: keyof typeof ICONOS };
 
 export function Navegacion({ enlaces }: { enlaces: Enlace[] }) {

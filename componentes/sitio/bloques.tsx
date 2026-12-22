@@ -81,7 +81,7 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
         ))}
       </div>
       <p className="mt-4 max-w-[75ch] text-sm text-gris">
-        Precios de lanzamiento, sin impuestos. {DIAS_PRUEBA} días de prueba sin tarjeta. La única aplicación publicada hoy es Inventario; las demás se suman a Business y Pro cuando estén listas.
+        Precios de lanzamiento, sin impuestos. {DIAS_PRUEBA} días de prueba sin tarjeta. Hoy están publicadas Inventario y Cotizaciones; las demás se suman a Business y Pro cuando estén listas.
       </p>
     </div>
   );

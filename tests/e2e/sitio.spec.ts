@@ -50,11 +50,13 @@ test("rutas antiguas redirigen y lo inexistente da 404", async ({ request }) => 
 });
 
 test("nada se declara como software disponible antes de abrirse", async ({ request }) => {
-  // Inventario está en acceso anticipado: al pasar a "disponible" esta prueba debe cambiar.
-  const i = await (await request.get("/apps/inventario")).text();
-  expect(i).toContain("Acceso anticipado");
-  expect(i).not.toContain("SoftwareApplication");
-  for (const r of ["cotizaciones", "ventas", "cuentas-por-cobrar"]) {
+  // Al pasar una a "disponible" esta prueba debe cambiar.
+  for (const r of ["inventario", "cotizaciones"]) {
+    const i = await (await request.get(`/apps/${r}`)).text();
+    expect(i).toContain("Acceso anticipado");
+    expect(i).not.toContain("SoftwareApplication");
+  }
+  for (const r of ["ventas", "cuentas-por-cobrar"]) {
     const h = await (await request.get(`/apps/${r}`)).text();
     expect(h).not.toContain("SoftwareApplication");
     expect(h).toContain("En desarrollo");

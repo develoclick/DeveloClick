@@ -25,7 +25,10 @@ export type App = {
   noEs: string[];
   preguntas: { p: string; r: string }[];
   lecturas: { href: string; texto: string }[];
+  /** Solo las aplicaciones que ya funcionan tienen capturas. */
+  capturas?: { principal: ImagenApp; uso: ImagenApp };
 };
+type ImagenApp = { archivo: string; ancho: number; alto: number; alt: string };
 
 export const ETIQUETA_ESTADO: Record<Estado, string> = {
   disponible: "Disponible",
@@ -85,47 +88,63 @@ export const APPS: App[] = [
       { href: "/blog/excel-o-sistema-de-inventario", texto: "Excel o sistema de inventario: cuándo conviene cambiar" },
       { href: "/recursos/punto-de-reposicion", texto: "Calculadora de punto de reposición" },
     ],
+    capturas: {
+      principal: { archivo: "productos.png", ancho: 2400, alto: 1440, alt: "Lista de productos con existencias, mínimos, costo y precio." },
+      uso: { archivo: "kardex.png", ancho: 2000, alto: 1300, alt: "Kardex de un producto: cada movimiento con su cantidad, saldo, responsable y nota." },
+    },
   },
   {
     slug: "cotizaciones",
     nombre: "Cotizaciones",
-    estado: "en-desarrollo",
+    estado: "acceso-anticipado",
     categorias: ["Ventas"],
     icono: "documento",
     resumen: "Cotiza en minutos y sabe cuáles siguen sin respuesta.",
     titular: "Envía la cotización antes de que el cliente pregunte en otro lado.",
     entrada:
-      "Estamos construyendo una aplicación para armar cotizaciones con los precios de tu catálogo, enviarlas en PDF y darles seguimiento hasta cerrar la venta.",
+      "Arma la cotización con los precios de tu catálogo, descárgala en PDF con tu logo y mira en una lista cuáles esperan respuesta y cuáles están por vencer.",
     tituloSeo: "Software de cotizaciones y presupuestos para pymes",
     descripcionSeo:
-      "Cotizaciones en PDF con tus precios, vencimiento y seguimiento. En desarrollo: deja tus datos y ayúdanos a definirla.",
+      "Haz cotizaciones en PDF con tu logo, impuestos, descuentos y vencimiento, y dales seguimiento. Úsala sola o con tu inventario. Desde US$ 12 al mes.",
     problema: [
       "Cada cotización empieza copiando la anterior, con el riesgo de dejar el nombre o el precio de otro cliente.",
       "Nadie recuerda qué cotizaciones se enviaron la semana pasada ni cuáles están por vencer.",
       "Cotizas un producto y descubres después que no hay stock.",
     ],
     funciones: [
-      { titulo: "Precios de tu catálogo", texto: "Los productos saldrán del inventario, con el stock a la vista mientras cotizas." },
-      { titulo: "PDF con tu marca", texto: "Descuentos, impuestos configurables, condiciones y fecha de vencimiento." },
-      { titulo: "Seguimiento", texto: "Enviada, aceptada, rechazada o vencida, con la siguiente acción anotada." },
-      { titulo: "De cotización a venta", texto: "Al aceptarla se convierte en venta sin volver a escribirla." },
+      { titulo: "Precios de tu catálogo", texto: "Con Inventario, buscas el producto y entra con su precio y el stock a la vista. Sin él, escribes las líneas a mano." },
+      { titulo: "PDF con tu logo", texto: "Descuentos por línea, impuesto incluido o por agregar, condiciones y fecha de vencimiento, en soles o dólares." },
+      { titulo: "Números sin saltos", texto: "Cada cotización recibe su número al emitirla. Puedes continuar la numeración que ya usabas." },
+      { titulo: "Lo enviado no cambia", texto: "Si subes un precio mañana, la cotización de hoy queda igual. Para corregirla creas otra versión y la anterior se conserva." },
+      { titulo: "Seguimiento", texto: "Sin respuesta, aceptada, rechazada o vencida. Anotas la próxima acción y la ves el día que toca." },
+      { titulo: "Historial por cliente", texto: "Sus datos y todo lo que le cotizaste, en una ficha que comparte tu equipo." },
     ],
     pasos: [
-      { titulo: "Elige al cliente", texto: "O créalo en el momento con nombre y teléfono." },
-      { titulo: "Agrega productos", texto: "Cantidad, precio y descuento. El total se calcula solo." },
-      { titulo: "Envía y da seguimiento", texto: "Descarga el PDF y registra en qué quedó." },
+      { titulo: "Elige al cliente", texto: "O créalo en el momento. Solo hace falta el nombre." },
+      { titulo: "Agrega lo que cotizas", texto: "Cantidad, precio y descuento. El total se calcula solo." },
+      { titulo: "Emite y da seguimiento", texto: "Descargas el PDF, se lo mandas por correo o WhatsApp y registras qué respondió." },
     ],
     paraQuien: [
       "Distribuidoras y ferreterías que cotizan listas largas a empresas, obras o instituciones.",
       "Empresas de servicios que envían presupuestos todas las semanas.",
     ],
-    noEs: ["No será un comprobante de pago: una cotización no reemplaza a la factura."],
+    noEs: [
+      "No es un comprobante de pago: una cotización no reemplaza a la factura.",
+      "No envía el PDF por ti ni recibe pagos o firmas en línea.",
+      "No reserva ni descuenta stock al aceptarse. Todavía no convierte la cotización en venta.",
+    ],
     preguntas: [
-      { p: "¿Cuándo estará lista?", r: "Es la siguiente aplicación que construiremos. No damos una fecha hasta tenerla en pruebas con clientes." },
-      { p: "¿Puedo influir en lo que incluye?", r: "Sí. Si nos cuentas cómo cotizas hoy, usaremos tu caso para decidir la primera versión." },
-      { p: "¿Funcionará sin contratar Inventario?", r: "Sí, podrá usarse sola. Con Inventario compartirán productos y precios." },
+      { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes las líneas a mano. Con Inventario, además, buscas tus productos y ves el stock." },
+      { p: "¿Puedo cotizar en dólares?", r: "Sí, en la moneda de tu empresa o en dólares. No convierte precios: el tipo de cambio lo decides tú." },
+      { p: "¿Qué pasa si el cliente pide un cambio?", r: "Creas una nueva versión con el mismo número. Al emitirla reemplaza a la anterior, que se conserva para consulta." },
+      { p: "¿Puedo poner mis condiciones y mi cuenta bancaria?", r: "Sí. Las escribes una vez en los ajustes y aparecen en cada cotización nueva, donde puedes cambiarlas." },
+      { p: "¿Se envía sola al cliente?", r: "No. Descargas el PDF y lo mandas por el canal que ya usas." },
     ],
     lecturas: [{ href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
+    capturas: {
+      principal: { archivo: "cotizacion.png", ancho: 2400, alto: 1500, alt: "Cotización emitida a un cliente, con sus líneas, impuesto, total y opciones para registrar la respuesta." },
+      uso: { archivo: "cotizaciones.png", ancho: 2000, alto: 1300, alt: "Lista de cotizaciones con su estado, vencimiento y próxima acción." },
+    },
   },
   {
     slug: "ventas",
@@ -136,7 +155,7 @@ export const APPS: App[] = [
     resumen: "El historial de cada cliente y lo que vendiste hoy.",
     titular: "Lo que cada cliente compró, en un solo lugar.",
     entrada:
-      "Una base de clientes con su historial de compras y un registro de ventas sencillo que descuenta el stock. Está en nuestra hoja de ruta después de Cotizaciones.",
+      "Una base de clientes con su historial de compras y un registro de ventas sencillo que descuenta el stock. Es lo siguiente en nuestra hoja de ruta.",
     tituloSeo: "Control de ventas y clientes para pequeñas empresas",
     descripcionSeo:
       "Base de clientes, historial y registro de ventas que descuenta stock. En desarrollo: cuéntanos cómo registras tus ventas hoy.",
@@ -158,7 +177,7 @@ export const APPS: App[] = [
     paraQuien: ["Negocios con dos o más vendedores que necesitan compartir clientes y stock."],
     noEs: ["No será un punto de venta con caja registradora ni emitirá comprobantes electrónicos en su primera versión."],
     preguntas: [
-      { p: "¿Cuándo estará lista?", r: "Va después de Cotizaciones. Publicaremos la fecha cuando esté en pruebas." },
+      { p: "¿Cuándo estará lista?", r: "Es la siguiente que construiremos. Publicaremos la fecha cuando esté en pruebas." },
       { p: "¿Es un CRM?", r: "Cubre lo básico: clientes, historial y seguimiento. No incluye campañas ni automatizaciones de marketing." },
     ],
     lecturas: [{ href: "/blog/crm-para-empresas-guia", texto: "Cómo elegir e implementar un CRM" }],
@@ -224,8 +243,8 @@ export const PLANES: Plan[] = [
     pen: 45,
     usuarios: 2,
     productos: 1000,
-    para: "Para resolver una sola cosa. Hoy: Inventario.",
-    incluye: ["1 aplicación", "2 usuarios", "1,000 productos", "Exportación a Excel y CSV", "Soporte por correo"],
+    para: "Para resolver una sola cosa: Inventario o Cotizaciones.",
+    incluye: ["1 aplicación, la que elijas", "2 usuarios", "1,000 productos con Inventario", "Exportación a Excel y CSV", "Soporte por correo"],
   },
   {
     id: "business",
@@ -247,6 +266,13 @@ export const PLANES: Plan[] = [
     para: "Para equipos grandes que quieren que los acompañemos al empezar.",
     incluye: ["Todas las aplicaciones publicadas", "20 usuarios", "50,000 productos", "Carga inicial de productos hecha por nosotros", "Sesión de capacitación por videollamada"],
   },
+];
+
+/** Lo que el equipo puede activar: «Una aplicación» existe en la base con cada aplicación por separado. */
+export const PLANES_ASIGNABLES = [
+  { id: "inventario", nombre: "Una aplicación (Inventario)", usd: 12 },
+  { id: "cotizaciones", nombre: "Una aplicación (Cotizaciones)", usd: 12 },
+  ...PLANES.slice(1).map(({ id, nombre, usd }) => ({ id, nombre, usd })),
 ];
 
 export type Sector = {
