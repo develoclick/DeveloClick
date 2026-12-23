@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CampoF, Formulario } from "@/componentes/panel/formulario";
 import { Encabezado, Panel, td, th } from "@/componentes/panel/piezas";
-import { BotonEnlace } from "@/componentes/ui/boton";
+import { BotonEnlace, estiloBoton } from "@/componentes/ui/boton";
 import { Aviso } from "@/componentes/ui/campo";
 import { Enviar } from "@/componentes/ui/enviar";
 import { cantidad, dinero, fechaHora, fechaLarga, precioUnitario } from "@/lib/formato";
@@ -34,6 +34,7 @@ export default async function PaginaVenta({ params }: { params: Promise<{ id: st
   return (
     <>
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
+        <a href={`/dashboard/ventas/${id}/nota`} className={estiloBoton("secundario")}>Nota de venta PDF</a>
         {puedeEscribir && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
       </Encabezado>
       {!vigente && <div className="mb-5"><Aviso>Anulada el {fechaLarga(v.voided_at!)} por {v.voided_by_email ?? "una cuenta eliminada"}. Motivo: {v.void_reason}</Aviso></div>}

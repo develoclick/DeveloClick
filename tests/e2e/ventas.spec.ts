@@ -54,6 +54,10 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
   await expect(h1(page)).toHaveText("V-000001");
   const venta = page.url();
+  const nota = await page.request.get(`${venta}/nota`);
+  expect([nota.status(), nota.headers()["content-type"], (await nota.body()).subarray(0, 5).toString()]).toEqual([200, "application/pdf", "%PDF-"]);
+  expect(nota.headers()["content-disposition"]).toContain("V-000001.pdf");
+  await expect(page.getByRole("link", { name: "Nota de venta PDF" })).toHaveAttribute("href", `${new URL(venta).pathname}/nota`);
   expect(await stock(org, "HER-1")).toBe(14);
   await page.goto(cotizacion);
   await expect(page.getByRole("link", { name: "V-000001" })).toBeVisible();
@@ -163,6 +167,8 @@ test("otra empresa no ve ventas ni deudas; solo lectura no registra; en el celul
   await ajeno.context().addCookies([{ name: "dc_empresa", value: org, domain: "localhost", path: "/" }]);
   await ajeno.goto(url);
   await expect(ajeno.getByText("V-000001")).toHaveCount(0);
+  expect((await ajeno.request.get(`${url}/nota`)).status()).toBe(404);
+  expect((await (await nuevo()).request.get(`${url}/nota`, { maxRedirects: 0 })).status()).toBe(307);
   expect(await (await ajeno.request.get("/dashboard/ventas/exportar?formato=csv")).text()).not.toContain("V-000001");
 
   await registrar(lector, cLector);

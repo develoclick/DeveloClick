@@ -24,7 +24,7 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | Comprobación | Resultado |
 | --- | --- |
 | Tipos, lint y build | Sin errores |
-| Pruebas unitarias y de base de datos | 168 de 168 |
+| Pruebas unitarias y de base de datos | 170 de 170 |
 | Recorridos en Chrome, escritorio y móvil | 29 de 29. Mercado Pago y Nubefact son servidores falsos |
 | `npm audit` | 0 avisos |
 | Accesibilidad automática (axe, WCAG 2.1 AA) | Sin infracciones en las páginas del sitemap ni en las del panel recorridas |

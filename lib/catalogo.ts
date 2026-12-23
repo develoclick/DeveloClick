@@ -179,7 +179,7 @@ export const APPS: App[] = [
     ],
     paraQuien: ["Negocios con dos o más vendedores que necesitan compartir clientes y stock.", "Tiendas y distribuidoras que hoy anotan las ventas en un cuaderno o en Excel."],
     noEs: [
-      "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces.",
+      "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces. Sí descargas una nota de venta en PDF, que no las reemplaza.",
       "No es un punto de venta con caja registradora: no maneja turnos, arqueo ni impresora de tickets.",
       "No cobra tarjetas ni billeteras: registra cómo te pagaron.",
     ],
