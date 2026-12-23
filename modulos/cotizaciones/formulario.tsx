@@ -45,7 +45,8 @@ export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, con
     const ya = filas.find((f) => f.producto === p.id);
     if (ya) return editar(ya.clave, { cantidad: String(num(ya.cantidad) + 1) });
     // Sin tipo de cambio no se convierte: en otra moneda el precio se escribe a mano.
-    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: d.moneda === monedaEmpresa ? String(p.precio) : "", descuento: "", stock: p.stock });
+    // Un producto sin precio queda en blanco: así nadie cotiza en cero por descuido.
+    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: d.moneda === monedaEmpresa && p.precio > 0 ? String(p.precio) : "", descuento: "", stock: p.stock });
   }
 
   function guardar() {
@@ -102,7 +103,7 @@ export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, con
           {conInventario && (
             <div className="mb-5 max-w-xl">
               <Buscador id="producto" etiqueta="Agregar de tu inventario" placeholder="Nombre, SKU o código de barras" buscar={buscarProductos} alElegir={elegirProducto} vacio="Ningún producto coincide. Puedes agregarlo como línea libre."
-                opcion={(p) => <span className="flex justify-between gap-4"><span>{p.nombre}{p.sku && <span className="block text-sm text-gris">{p.sku}</span>}</span><span className="text-right whitespace-nowrap tabular-nums">{dinero(p.precio, monedaEmpresa)}<span className={clases("block text-sm", p.stock > 0 ? "text-gris" : "text-rojo")}>Stock: {cantidad(p.stock)}</span></span></span>} />
+                opcion={(p) => <span className="flex justify-between gap-4"><span>{p.nombre}{p.sku && <span className="block text-sm text-gris">{p.sku}</span>}</span><span className="text-right whitespace-nowrap tabular-nums">{p.precio > 0 ? dinero(p.precio, monedaEmpresa) : "Sin precio"}<span className={clases("block text-sm", p.stock > 0 ? "text-gris" : "text-rojo")}>Stock: {cantidad(p.stock)}</span></span></span>} />
             </div>
           )}
           {e.lineas && <div className="mb-4"><Aviso>{e.lineas}</Aviso></div>}

@@ -74,6 +74,7 @@ test("contacto: valida, guarda con origen y no se puede leer desde fuera", async
   await page.setExtraHTTPHeaders(ipNueva());
   const correo = `lead-${info.project.name}-${Date.now()}@prueba.test`;
   await page.goto("/?utm_source=prueba&utm_campaign=x");
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("dc_origen"))).toContain("prueba");
   await page.goto("/contacto?app=cotizaciones");
   await page.getByLabel("Tipo de negocio").selectOption("ferreterias");
   await page.getByRole("button", { name: "Enviar solicitud" }).click();

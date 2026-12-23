@@ -82,6 +82,7 @@ export default async function PaginaCotizacion({ params }: { params: Promise<{ i
             <Panel titulo="Emitir">
               <Formulario accion={cambiarEstado} className="p-5">{oculto}<input type="hidden" name="estado" value="sent" />
                 <p className="text-sm text-gris">Recibe su número y ya no se edita. Después descargas el PDF y se lo mandas a tu cliente por correo o WhatsApp.</p>
+                {c.total === 0 && <p className="text-sm text-ambar">El total es {dinero(0, c.currency)}. Revisa los precios antes de emitir.</p>}
                 <Enviar enviando="Emitiendo…" className="w-full">Emitir cotización</Enviar>
               </Formulario>
             </Panel>

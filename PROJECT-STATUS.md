@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatro migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; faltan el correo propio y las claves en Vercel, así que la plataforma sigue cerrada.
+Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatro migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
 
 ## Fases
 
@@ -9,9 +9,9 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatr
 | 1. Auditoría y estrategia | Hecha |
 | 2. Arquitectura, diseño y web | Hecha y probada en local |
 | 3. Catálogo y SEO | Hecha y probada en local |
-| 4. Acceso, empresas y roles | Hecha y probada con emulador. Base creada en Supabase; **falta recorrerla con la aplicación conectada** |
-| 5. Inventario | Hecha y probada con emulador. Base creada en Supabase; **falta recorrerla con la aplicación conectada** |
-| 6. Cotizaciones | Hecha y probada con emulador. Base creada en Supabase; **falta recorrerla con la aplicación conectada** |
+| 4. Acceso, empresas y roles | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
+| 5. Inventario | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
+| 6. Cotizaciones | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
 | 7. Integración entre aplicaciones | Cotizaciones usa productos, precios y stock de Inventario. Falta convertir en venta |
 | 8. Suscripciones y pagos | Planes y límites funcionan; se activan a mano. **No hay cobro en línea** |
 | 9. CRM y captación | Leads con origen, estado y próxima acción. Sin automatizaciones |
@@ -23,7 +23,7 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatr
 | --- | --- |
 | Tipos, lint y build | Sin errores |
 | Pruebas unitarias y de base de datos | 119 de 119 |
-| Recorridos en Chrome, escritorio y móvil | 22 de 22 |
+| Recorridos en Chrome, escritorio y móvil | 23 de 23 |
 | `npm audit` | 0 avisos |
 | Accesibilidad automática (axe, WCAG 2.1 AA) | Sin infracciones en las páginas del sitemap ni en las del panel recorridas |
 
@@ -50,7 +50,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 
 ## No verificado
 
-- La aplicación conectada a Supabase real: inventario, cotizaciones, recuperar contraseña y roles de empleado y solo lectura. Registro, confirmación y creación de empresa sí funcionaron. En la base real sí se comprobó el aislamiento entre empresas, el visitante sin sesión y que nadie se asigne un plan (22 de diciembre; todo se deshizo).
+- La aplicación conectada a Supabase real: invitar a un empleado, roles de empleado y solo lectura, movimientos de stock, recuperar contraseña y una cotización con importes. Sí funcionaron el registro, la confirmación por correo, crear empresa y producto, y emitir y aceptar una cotización (salió en S/ 0 porque el producto no tenía precio). En la base real sí se comprobó el aislamiento entre empresas, el visitante sin sesión y que nadie se asigne un plan (22 de diciembre; todo se deshizo).
 - Dos personas emitiendo cotizaciones a la vez: la base lo ordena con un bloqueo, pero el Postgres de pruebas admite una sola conexión.
 - Envío real del formulario al receptor de AWS. Cambió de navegador a servidor; no se probó para no generar correos falsos.
 - Resend.
@@ -58,7 +58,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 
 ## Lo que necesita al propietario
 
-1. Crear la cuenta de Resend, verificar el dominio y conectarla como SMTP en Supabase. Después, cargar las variables en Vercel ([README](README.md)).
+1. Crear un buzón o reenvío para `hola@develoclick.com` y cargar las variables en Vercel ([README](README.md)).
 2. Decidir sobre los artículos antiguos: autores sin confirmar, cifras sin fuente y «casos de éxito» de empresas que no son clientes. Siguen publicados, sin destacar.
 3. Confirmar precios y lo que promete el plan Pro ([pricing-strategy.md](docs/business/pricing-strategy.md)).
 4. Revisión legal de privacidad y términos.

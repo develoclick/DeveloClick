@@ -14,12 +14,11 @@ minimum_password_length = 10
 [auth.email]
 enable_confirmations = true
 
-# El plan gratuito solo admite plantillas propias con SMTP propio (Resend u otro).
-# Cuando esté configurado, quitar los «# » y ejecutar: npx supabase config push
-# [auth.email.template.confirmation]
-# subject = "Confirma tu cuenta de DeveloClick"
-# content_path = "./supabase/plantillas/confirmar.html"
+# Requieren SMTP propio (Resend). Sus datos y la clave se ponen en el panel de Supabase, no aquí.
+[auth.email.template.confirmation]
+subject = "Confirma tu cuenta de DeveloClick"
+content_path = "./supabase/plantillas/confirmar.html"
 
-# [auth.email.template.recovery]
-# subject = "Cambia tu contraseña de DeveloClick"
-# content_path = "./supabase/plantillas/recuperar.html"
+[auth.email.template.recovery]
+subject = "Cambia tu contraseña de DeveloClick"
+content_path = "./supabase/plantillas/recuperar.html"

@@ -208,3 +208,32 @@ test("en el celular, sin Inventario y con lista larga", async ({ browser }) => {
   await page.goto("/dashboard/cotizaciones?ver=expired");
   await expect(page.getByRole("row", { name: /Clínica/ })).toContainText("Vencida");
 });
+
+test("un producto sin precio no se cotiza en cero por descuido", async ({ page }) => {
+  await registrar(page, correoNuevo("cero"));
+  await crearEmpresa(page, "Taller Sin Precio");
+  await importar(page, [["Pieza a medida", "PZA-1", "", "unidad", "36.00", "0", 5, 0]]);
+  await page.goto("/dashboard/cotizaciones/nueva");
+  await clienteNuevo(page, "Cliente Uno");
+  await page.getByLabel("Agregar de tu inventario").fill("PZA-1");
+  const opcion = page.getByRole("button", { name: /Pieza a medida/ });
+  await expect(opcion).toContainText("Sin precio");
+  await opcion.click();
+  const precio = page.getByLabel("Precio unitario de la línea 1");
+  await expect(precio).toHaveValue("");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page.getByText("Escribe el precio")).toBeVisible();
+
+  // El cero escrito a propósito se permite, con aviso antes de emitir.
+  await precio.fill("0");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(h1(page)).toHaveText("Borrador");
+  const aviso = page.getByText("Revisa los precios antes de emitir");
+  await expect(aviso).toBeVisible();
+  expect(await accesibilidad(page)).toEqual([]);
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
+  await precio.fill("50");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page.getByLabel("Totales")).toContainText("50.00");
+  await expect(aviso).toHaveCount(0);
+});

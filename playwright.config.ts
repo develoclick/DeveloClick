@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { URL_EMULADOR, URL_WEB } from "./tests/emulador/entorno.mts";
 
@@ -5,6 +7,8 @@ import { URL_EMULADOR, URL_WEB } from "./tests/emulador/entorno.mts";
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "*.spec.ts",
+  // Fuera del proyecto: si está en OneDrive, las descargas de las pruebas se quedan colgadas.
+  outputDir: join(tmpdir(), "develoclick-pruebas"),
   timeout: 40_000,
   workers: 4,
   fullyParallel: true,
@@ -16,6 +20,7 @@ export default defineConfig({
   ],
   webServer: [
     { command: "node tests/emulador/servidor.mts", url: URL_EMULADOR, reuseExistingServer: true },
-    { command: "node tests/emulador/web.mts start", url: URL_WEB, reuseExistingServer: true, timeout: 60_000 },
+    // Nunca se reutiliza: en ese puerto puede estar `dev:supabase`, conectado a la base real.
+    { command: "node tests/emulador/web.mts start", url: URL_WEB, reuseExistingServer: false, timeout: 60_000 },
   ],
 });

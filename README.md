@@ -38,6 +38,8 @@ npm run dev:supabase # http://localhost:3100. Los datos son reales y se conserva
 | `npm run lint` / `npm run typecheck` | Calidad de código |
 | `node tests/rendimiento.mjs <url>` | Mide peso, LCP y CLS en móvil simulado |
 
+`test:e2e` y `capturas` arrancan su propia web: el puerto 3100 debe estar libre. Para no cerrar la tuya, usa otro con la variable `PUERTO_WEB` (por ejemplo, 3200). Nunca usan la base real.
+
 `test:e2e` y `capturas` dejan un build que apunta al emulador. Ejecuta `npm run build` antes de `npm start`.
 
 ## Poner en marcha la plataforma

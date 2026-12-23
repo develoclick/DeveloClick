@@ -7,8 +7,8 @@ Supabase Auth con correo y contraseña (mínimo 10 caracteres). La sesión va en
 Los ajustes viven en `supabase/config.toml`. Se revisan con `npx supabase config diff` y se guardan con `npx supabase config push`. Solo cambia lo que el archivo declara.
 
 1. **Direcciones, confirmación de correo y mínimo de 10 caracteres:** guardados el 22 de diciembre de 2026. Quitar `localhost` de las direcciones permitidas antes de abrir al público.
-2. **SMTP propio** (Resend u otro): pendiente. El correo incluido en Supabase no está pensado para producción.
-3. **Plantillas:** preparadas en `supabase/plantillas/`, sin guardar. El plan gratuito las rechaza si no hay SMTP propio. Hasta entonces llegan en inglés y el enlace solo funciona en el navegador donde se pidió.
+2. **SMTP propio:** Resend, con el dominio `develoclick.com` y remitente `hola@develoclick.com`. Se configura en el panel de Supabase; la clave no pasa por el repositorio. Límite actual: 30 correos por hora. El dominio no tiene buzón: las respuestas no llegan a nadie.
+3. **Plantillas:** guardadas desde `supabase/plantillas/`. Requieren SMTP propio en el plan gratuito.
 4. **Protección contra contraseñas filtradas:** activarla si el plan lo permite.
 
 Confirmar registro:

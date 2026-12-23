@@ -24,6 +24,7 @@
 - «Vencida» se calcula con la fecha del país de la empresa.
 - Muestra el stock, pero no lo reserva ni lo descuenta.
 - No convierte precios entre monedas.
+- Un producto sin precio de venta entra con el precio en blanco. Se puede cotizar en cero a propósito, con aviso antes de emitir.
 - El PDF dice que no es un comprobante de pago. Los caracteres que la fuente no tiene, como emojis, salen como «?».
 
 ## Datos
