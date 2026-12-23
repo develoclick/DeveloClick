@@ -4,11 +4,12 @@ Supabase Auth con correo y contraseña (mínimo 10 caracteres). La sesión va en
 
 ## Configurar el proyecto de Supabase
 
-1. **Authentication → URL Configuration:** Site URL `https://develoclick.com`; en Redirect URLs agregar `https://develoclick.com/auth/confirmar**`.
-2. **Confirmar correo:** activado. Las invitaciones dependen de que el correo esté verificado.
-3. **Contraseñas:** longitud mínima 10 y protección contra contraseñas filtradas, si el plan lo permite.
-4. **SMTP propio** (Resend u otro). El servicio de correo incluido en Supabase no está pensado para producción.
-5. **Plantillas:** cambiar el enlace para que funcione también si se abre en otro dispositivo.
+Los ajustes viven en `supabase/config.toml`. Se revisan con `npx supabase config diff` y se guardan con `npx supabase config push`. Solo cambia lo que el archivo declara.
+
+1. **Direcciones, confirmación de correo y mínimo de 10 caracteres:** guardados el 22 de diciembre de 2026. Quitar `localhost` de las direcciones permitidas antes de abrir al público.
+2. **SMTP propio** (Resend u otro): pendiente. El correo incluido en Supabase no está pensado para producción.
+3. **Plantillas:** preparadas en `supabase/plantillas/`, sin guardar. El plan gratuito las rechaza si no hay SMTP propio. Hasta entonces llegan en inglés y el enlace solo funciona en el navegador donde se pidió.
+4. **Protección contra contraseñas filtradas:** activarla si el plan lo permite.
 
 Confirmar registro:
 

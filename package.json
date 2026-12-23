@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev:local": "node tests/emulador/web.mts dev",
+    "dev:supabase": "next dev -p 3100",
     "emulador": "node tests/emulador/servidor.mts",
     "test:e2e": "node tests/emulador/web.mts build && playwright test",
     "capturas": "node tests/emulador/web.mts build && playwright test --config playwright.capturas.config.ts"

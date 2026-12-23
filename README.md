@@ -20,6 +20,14 @@ npm run dev:local    # http://localhost:3100
 
 El emulador imita la parte de Supabase que usamos. **No es Supabase** y pierde los datos al cerrarse. No envía correos: los enlaces de confirmación aparecen en http://127.0.0.1:54999/_correos.
 
+Para usar la base real de Supabase, con las variables públicas en `.env.local`:
+
+```bash
+npm run dev:supabase # http://localhost:3100. Los datos son reales y se conservan
+```
+
+`dev:local` y las pruebas ignoran `.env.local`: siempre usan el emulador.
+
 ## Comandos
 
 | Comando | Qué hace |

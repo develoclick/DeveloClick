@@ -7,10 +7,10 @@ El orden manda; las fechas dependen de la validación.
 | 1 | Auditoría, investigación, estrategia | Hecha |
 | 2 | Arquitectura, diseño, web | Hecha en local |
 | 3 | Catálogo y SEO | Hecha en local |
-| 4 | Acceso, empresas, roles | Hecha en local; falta probar con Supabase real |
-| 5 | Inventario | Hecha en local; falta probar con Supabase real |
+| 4 | Acceso, empresas, roles | Hecha en local; base creada en Supabase, falta probar la aplicación conectada |
+| 5 | Inventario | Hecha en local; base creada en Supabase, falta probar la aplicación conectada |
 | — | **Abrir acceso anticipado y hacer 15 entrevistas** | **Siguiente** |
-| 6 | Cotizaciones | Hecha en local; falta probar con Supabase real |
+| 6 | Cotizaciones | Hecha en local; base creada en Supabase, falta probar la aplicación conectada |
 | 7 | Integración entre aplicaciones | Pendiente |
 | 8 | Pagos con Mercado Pago | Diseñada; hoy se activa a mano |
 | 9 | CRM y captación | Leads y seguimiento hechos; sin automatizaciones |

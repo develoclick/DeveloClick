@@ -2,7 +2,7 @@
 
 **Problema:** cada cotización se copia de la anterior y nadie sabe cuáles siguen sin respuesta.
 
-**Estado:** construida y probada en local el 22 de diciembre de 2026. Falta probarla con Supabase real.
+**Estado:** construida y probada en local el 22 de diciembre de 2026. Sus tablas ya están en Supabase; falta probar la aplicación conectada.
 
 ## Qué hace
 

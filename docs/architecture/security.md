@@ -15,7 +15,9 @@
 
 ## Pendiente antes de abrir al público
 
-- [ ] Repetir aislamiento y permisos contra Supabase real y revisar su Security Advisor.
+- [x] Aislamiento entre empresas y permisos sin sesión comprobados en Supabase real (22 de diciembre de 2026).
+- [x] Security Advisor revisado: sin errores. Avisa de funciones `SECURITY DEFINER` que puede llamar un usuario con sesión; es intencional, cada una comprueba permisos.
+- [ ] Repetir en Supabase real los roles de empleado y solo lectura.
 - [ ] Reglas de límite en el firewall de Vercel: el límite actual es por instancia.
 - [ ] CSP con nonce en `/dashboard` y `/admin`.
 - [ ] Copias de seguridad: el plan gratuito de Supabase no basta para datos de clientes. Hacer una restauración de prueba.

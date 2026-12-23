@@ -1,0 +1,25 @@
+# Configuración de Supabase que vive en el repositorio.
+# Lo que no aparece aquí no se toca. Ver diferencias: npx supabase config diff
+project_id = "develoclick"
+
+[auth]
+site_url = "https://develoclick.com"
+# localhost permite probar en tu computadora contra este proyecto. Quitar antes de abrir al público.
+additional_redirect_urls = [
+  "https://develoclick.com/auth/confirmar**",
+  "http://localhost:3100/auth/confirmar**",
+]
+minimum_password_length = 10
+
+[auth.email]
+enable_confirmations = true
+
+# El plan gratuito solo admite plantillas propias con SMTP propio (Resend u otro).
+# Cuando esté configurado, quitar los «# » y ejecutar: npx supabase config push
+# [auth.email.template.confirmation]
+# subject = "Confirma tu cuenta de DeveloClick"
+# content_path = "./supabase/plantillas/confirmar.html"
+
+# [auth.email.template.recovery]
+# subject = "Cambia tu contraseña de DeveloClick"
+# content_path = "./supabase/plantillas/recuperar.html"
