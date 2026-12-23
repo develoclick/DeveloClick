@@ -27,10 +27,22 @@ const aria = (id: string, p: Comun) => ({
   "aria-describedby": p.error || p.ayuda ? `${id}-nota` : undefined,
 });
 
-export function Campo({ etiqueta, ayuda, error, opcional, className, ...p }: Comun & Omit<ComponentProps<"input">, "className"> & { name: string }) {
+/** `icono` va dentro, a la izquierda; `accesorio` es un control a la derecha, como «Mostrar». */
+export function Campo({ etiqueta, ayuda, error, opcional, className, icono, accesorio, ...p }: Comun & Omit<ComponentProps<"input">, "className"> & { name: string; icono?: ReactNode; accesorio?: ReactNode }) {
   const id = p.id ?? p.name;
   const m = { etiqueta, ayuda, error, opcional, className };
-  return <Marco id={id} {...m}><input {...p} id={id} {...aria(id, m)} className={estiloControl} /></Marco>;
+  const control = <input {...p} id={id} {...aria(id, m)} className={clases(estiloControl, Boolean(icono) && "!pl-11", Boolean(accesorio) && "!pr-28")} />;
+  return (
+    <Marco id={id} {...m}>
+      {icono || accesorio ? (
+        <div className="relative">
+          {control}
+          {icono && <span className="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-gris">{icono}</span>}
+          {accesorio && <span className="absolute inset-y-0 right-0">{accesorio}</span>}
+        </div>
+      ) : control}
+    </Marco>
+  );
 }
 
 export function Area({ etiqueta, ayuda, error, opcional, className, ...p }: Comun & Omit<ComponentProps<"textarea">, "className"> & { name: string }) {

@@ -70,7 +70,12 @@
   }
   .sitio .boton:active { transform: scale(0.97); }
 }
-.carrusel { scrollbar-width: thin; scrollbar-color: var(--color-borde-fuerte) transparent; }
+/* Pantallas de acceso: título y bajada centrados. */
+.acceso > h1, .acceso > h1 + p { text-align: center; }
+.acceso > h1 { font-size: clamp(1.625rem, 7vw, 2.125rem); }
+
+.carrusel { scrollbar-width: none; }
+.resplandor { background: radial-gradient(42rem 30rem at 75% -5%, rgb(189 31 35 / 0.22), transparent 70%), radial-gradient(40rem 32rem at 10% 105%, rgb(70 100 150 / 0.28), transparent 70%); }
 
 /* Los recuadros que recortan llevan overflow-clip: con overflow-hidden, view() los toma como la ventana y nada se mueve. */
 /* Solo se mueve la posición: el texto se lee siempre, aunque el navegador no anime. */

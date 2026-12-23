@@ -50,7 +50,7 @@ export async function entrar(page: Page, correo: string, clave = CLAVE) {
   await page.goto("/login");
   await page.getByLabel("Correo").fill(correo);
   await page.getByLabel("Contraseña").fill(clave);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
 }
 
 export async function importar(page: Page, filas: (string | number)[][]) {

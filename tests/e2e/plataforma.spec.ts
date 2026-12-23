@@ -128,6 +128,23 @@ test("equipo: la invitación respeta correo y rol, y otra empresa no ve nada", a
   await expect(lector).toHaveURL(/\/empezar/);
 });
 
+test("pantallas de acceso: accesibles, sin desborde y con la contraseña a la vista solo si se pide", async ({ page }) => {
+  for (const r of ["/login", "/registro", "/recuperar-password"]) {
+    await page.goto(r);
+    expect(await accesibilidad(page), r).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0);
+  }
+  await page.goto("/login");
+  const clave = page.getByLabel("Contraseña");
+  await clave.fill("una-clave-cualquiera");
+  await expect(clave).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Mostrar" }).click();
+  await expect(clave).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Ocultar" }).click();
+  await expect(clave).toHaveAttribute("type", "password");
+  await expect(clave).toHaveValue("una-clave-cualquiera");
+});
+
 test("recuperar contraseña y rechazar enlaces usados", async ({ page }) => {
   const correo = correoNuevo("clave");
   await registrar(page, correo);

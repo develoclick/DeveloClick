@@ -1,4 +1,4 @@
-import { ArrowRight, Boxes, CalendarClock, Check, FileText, ShoppingCart } from "lucide-react";
+import { ArrowRight, Boxes, CalendarClock, Check, FileText, ShoppingCart, X } from "lucide-react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Anillos } from "@/componentes/sitio/anillos";
@@ -9,6 +9,7 @@ import { IconoApp } from "@/componentes/sitio/icono-app";
 import { Recorrido } from "@/componentes/sitio/recorrido";
 import { metadatos } from "@/componentes/sitio/seo";
 import { BotonEnlace } from "@/componentes/ui/boton";
+import { Red } from "@/componentes/ui/red";
 import { clases } from "@/lib/clases";
 import { APPS, DIAS_PRUEBA, FACTURA_ELECTRONICA, PLANES, SECTORES } from "@/lib/catalogo";
 import { accionPrincipal, PLATAFORMA_ACTIVA } from "@/lib/site";
@@ -42,20 +43,22 @@ const RESPALDO = [
   { t: "Decimos los límites", d: "Cada aplicación publica lo que no hace. Si no te conviene, lo sabrás antes de pagar." },
 ];
 
-type Caso = { titulo: string; hoy: string; con: string; href: string; enlace: string };
-const deSector = (slug: string, n: number): Caso => {
+/** `ficha`: lo que se vería en la aplicación en ese caso, con cifras de ejemplo. La primera fila va destacada. */
+type Ficha = [string, string][];
+type Caso = { titulo: string; hoy: string; con: string; href: string; enlace: string; ficha: Ficha };
+const deSector = (slug: string, n: number, ficha: Ficha): Caso => {
   const x = SECTORES.find((y) => y.slug === slug)!;
-  return { ...x.situaciones[n], href: `/soluciones/${slug}`, enlace: x.nombre };
+  return { ...x.situaciones[n], href: `/soluciones/${slug}`, enlace: x.nombre, ficha };
 };
 const CASOS: Caso[] = [
-  { titulo: "El stock no cuadra", hoy: "El Excel dice 14, en el estante hay 9.", con: "Cada movimiento queda registrado con fecha y responsable.", href: "/apps/inventario", enlace: "Inventario" },
-  { titulo: "Cotizaciones olvidadas", hoy: "No sabes qué cotizaciones siguen sin respuesta.", con: "Todas en una lista, con su vencimiento y la próxima acción.", href: "/apps/cotizaciones", enlace: "Cotizaciones" },
-  deSector("ferreterias", 1),
-  { titulo: "Créditos a ciegas", hoy: "Vendes al crédito a quien todavía te debe.", con: "La deuda del cliente a la vista antes de vender.", href: "/apps/cuentas-por-cobrar", enlace: "Cuentas por cobrar con Ventas" },
-  deSector("distribuidoras", 0),
-  deSector("ferreterias", 2),
-  deSector("distribuidoras", 1),
-  { titulo: "El cierre del día", hoy: "Para saber cuánto vendiste, juntas cuadernos y mensajes.", con: "Lo vendido por día, producto y vendedor, ya sumado.", href: "/apps/ventas", enlace: "Clientes y ventas" },
+  { titulo: "El stock no cuadra", hoy: "El Excel dice 14, en el estante hay 9.", con: "Cada movimiento queda registrado con fecha y responsable.", href: "/apps/inventario", enlace: "Inventario", ficha: [["Conteo de cierre", "−5"], ["Saldo", "9 unidades"]] },
+  { titulo: "Cotizaciones olvidadas", hoy: "No sabes qué cotizaciones siguen sin respuesta.", con: "Todas en una lista, con su vencimiento y la próxima acción.", href: "/apps/cotizaciones", enlace: "Cotizaciones", ficha: [["COT-000012", "Vence en 2 días"], ["Próxima acción", "Llamar hoy"]] },
+  deSector("ferreterias", 1, [["Cable THW 14 AWG", "37.5 metros"], ["Mínimo", "100 metros"]]),
+  { titulo: "Créditos a ciegas", hoy: "Vendes al crédito a quien todavía te debe.", con: "La deuda del cliente a la vista antes de vender.", href: "/apps/cuentas-por-cobrar", enlace: "Cuentas por cobrar con Ventas", ficha: [["Deuda vencida", "S/ 477.00"], ["Atraso", "12 días"]] },
+  deSector("distribuidoras", 0, [["Alicate universal 8\"", "18 unidades"], ["Tu acceso", "Solo lectura"]]),
+  deSector("ferreterias", 2, [["Cemento 42.5 kg", "9 de 30"], ["Codo PVC 1/2\"", "22 de 50"]]),
+  deSector("distribuidoras", 1, [["Costo nuevo", "S/ 27.40"], ["Margen que queda", "16 %"]]),
+  { titulo: "El cierre del día", hoy: "Para saber cuánto vendiste, juntas cuadernos y mensajes.", con: "Lo vendido por día, producto y vendedor, ya sumado.", href: "/apps/ventas", enlace: "Clientes y ventas", ficha: [["Vendido hoy", "S/ 1,146.80"], ["Ventas", "4"]] },
 ];
 
 const FLUJO = [
@@ -162,19 +165,31 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="contenedor seccion">
-        <Carrusel etiqueta="Situaciones que resuelve DeveloClick" titulo={<h2 className="titulo-2 max-w-[20ch]">¿Cuál de estas te pasó esta semana?</h2>}>
-          {CASOS.map((c) => (
-            <article key={c.titulo} className="flex w-full flex-col overflow-hidden rounded-panel border border-borde-fuerte">
-              <div className="bg-fondo p-6"><h3 className="text-sm text-gris">{c.titulo}</h3><p className="mt-3 min-h-20 text-lg text-gris">{c.hoy}</p></div>
-              <div className="flex flex-1 flex-col bg-navy p-6 text-white">
-                <p className="text-sm text-white/70">Con DeveloClick</p>
-                <p className="mt-3 text-lg font-medium">{c.con}</p>
-                <Link href={c.href} className="mt-auto pt-6 text-[0.9375rem] underline underline-offset-4 focus-visible:outline-white">{c.enlace}</Link>
-              </div>
-            </article>
-          ))}
-        </Carrusel>
+      <section className="oscuro relative overflow-clip seccion">
+        <div aria-hidden className="resplandor absolute inset-0" />
+        <Red className="-top-10 -right-10 max-sm:hidden" />
+        <div className="contenedor relative">
+          <Carrusel
+            etiqueta="Situaciones que resuelve DeveloClick"
+            titulo={<div><h2 className="titulo-2 max-w-[20ch]">¿Cuál de estas te pasó esta semana?</h2><p className="entrada mt-4 max-w-[46ch]">Ocho situaciones comunes y lo que verías en la aplicación. Las cifras son de ejemplo.</p></div>}
+          >
+            {CASOS.map((c) => (
+              <article key={c.titulo} className="group flex w-full flex-col rounded-panel border border-white/15 bg-navy-soft p-6 transition-[border-color,transform] duration-200 ease-out hover:-translate-y-1 hover:border-white/40">
+                <h3 className="text-xl font-semibold tracking-[-0.02em]">{c.titulo}</h3>
+                <p className="mt-3 mb-6 flex gap-2.5 text-gris"><X aria-hidden className="mt-1 size-4 shrink-0 text-white/60" /><span><span className="sr-only">Hoy: </span>{c.hoy}</span></p>
+                <dl className="claro mt-auto rounded-control bg-white px-4 shadow-[0_18px_36px_-18px_rgb(0_0_0/0.8)]">
+                  {c.ficha.map(([k, v], i) => (
+                    <div key={k} className={clases("flex items-baseline justify-between gap-4 py-3", i > 0 && "border-t border-borde text-[0.9375rem]")}>
+                      <dt className="text-sm whitespace-nowrap text-gris">{k}</dt><dd className={clases("text-right font-semibold tabular-nums", i === 0 && "sm:text-lg")}>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-5 flex min-h-[4.5rem] gap-2.5 font-medium"><Check aria-hidden className="mt-1 size-4 shrink-0" /><span><span className="sr-only">Con DeveloClick: </span>{c.con}</span></p>
+                <Link href={c.href} className="mt-4 inline-flex items-center gap-1.5 self-start text-[0.9375rem] underline underline-offset-4">{c.enlace}<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" /></Link>
+              </article>
+            ))}
+          </Carrusel>
+        </div>
       </section>
 
       <section className="border-t border-borde bg-fondo seccion">
