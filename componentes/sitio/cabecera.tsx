@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BotonEnlace } from "@/componentes/ui/boton";
 import { Logo } from "@/componentes/ui/Logo";
-import { PLATAFORMA_ACTIVA } from "@/lib/site";
+import { accionPrincipal, PLATAFORMA_ACTIVA } from "@/lib/site";
 import { MenuMovil } from "./menu-movil";
 
 const ENLACES = [
@@ -26,8 +26,8 @@ export function Cabecera() {
           {ACCESO.map((e) => (
             <Link key={e.href} href={e.href} className="hidden py-2 text-[0.9375rem] hover:text-rojo lg:block">{e.texto}</Link>
           ))}
-          <BotonEnlace href="/contacto" className="!min-h-10 !px-3.5 !py-2 whitespace-nowrap">Solicitar acceso</BotonEnlace>
-          <MenuMovil enlaces={[...ENLACES, { href: "/demo", texto: "Demostración" }, { href: "/nosotros", texto: "Nosotros" }, ...ACCESO]} />
+          <BotonEnlace href={accionPrincipal().href} className="!min-h-10 !px-3.5 !py-2 whitespace-nowrap">{accionPrincipal().texto}</BotonEnlace>
+          <MenuMovil enlaces={[...ENLACES, { href: "/demo", texto: "Demostración" }, { href: "/nosotros", texto: "Nosotros" }, { href: "/contacto", texto: "Contacto" }, ...ACCESO]} />
         </div>
       </div>
     </header>

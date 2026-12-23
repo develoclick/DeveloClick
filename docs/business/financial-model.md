@@ -43,6 +43,6 @@ Palancas, por impacto: subir el ARPU con la segunda aplicación, bajar el churn 
 
 ## Métricas que hay que medir cada mes
 
-Leads, demostraciones, pruebas iniciadas, empresas que registraron un movimiento en los últimos 7 días, prueba → pago, MRR, churn, ARPU, CAC y horas de soporte por cliente. El panel `/admin` ya da leads y MRR a precio de lista; el resto se lleva a mano hasta tener volumen.
+Leads, demostraciones, pruebas iniciadas, empresas que registraron un movimiento en los últimos 7 días, prueba → pago, MRR, churn, ARPU, CAC y horas de soporte por cliente. El panel `/admin` da MRR a precio de lista, avance hacia la meta, clientes que pagan, pruebas, altas y empresas con uso reciente; el resto se lleva a mano hasta tener volumen.
 
 Alerta temprana: menos de 25 % de prueba a pago o churn sobre 8 % durante dos meses obliga a parar la captación y hablar con quienes se fueron. Son umbrales propios.

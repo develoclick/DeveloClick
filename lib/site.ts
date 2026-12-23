@@ -10,3 +10,7 @@ export const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(/\D/g, 
 export const PLATAFORMA_ACTIVA = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 );
+
+/** Llamada principal de la web: registrarse si la plataforma está abierta; si no, pedir acceso. */
+export const accionPrincipal = (consulta = "") =>
+  PLATAFORMA_ACTIVA ? { href: "/registro", texto: "Probar 14 días" } : { href: `/contacto${consulta}`, texto: "Solicitar acceso" };

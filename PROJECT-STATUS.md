@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están construidos **en local, sin publicar**. Las siete migraciones están aplicadas en Supabase (las tres últimas, el 22 de diciembre; permisos revisados allí, sin recorrer aún las pantallas nuevas); el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
+Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están publicados. Las ocho migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
 
 ## Fases
 
@@ -12,11 +12,11 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | 4. Acceso, empresas y roles | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
 | 5. Inventario | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
 | 6. Cotizaciones | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
-| — Clientes y ventas, Cuentas por cobrar | Hechas y probadas con emulador. **Sin probar en Supabase real** |
+| — Clientes y ventas, Cuentas por cobrar | Hechas y probadas con emulador. Con Supabase real se registró una venta al contado y descontó bien el stock; **falta una al crédito con su abono** |
 | 7. Integración entre aplicaciones | Hecha y probada con emulador: cotización → venta → stock y deuda |
-| 8. Suscripciones y pagos | Mercado Pago construido y apagado. **Nunca se conectó al real**: faltan cuenta y claves. Se activa a mano |
+| 8. Suscripciones y pagos | Mercado Pago construido y apagado. **Nunca se conectó al real**: faltan cuenta y claves. Mientras tanto: Yape o transferencia, confirmado en `/admin` |
 | — Facturación electrónica | Construida y apagada. **Nunca se conectó a Nubefact ni a SUNAT** |
-| 9. CRM y captación | Leads con origen, estado y próxima acción. Sin automatizaciones |
+| 9. CRM y captación | Leads, avisos por correo al terminar la prueba y resumen interno con la meta mensual |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
 ## Verificado
@@ -24,8 +24,8 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | Comprobación | Resultado |
 | --- | --- |
 | Tipos, lint y build | Sin errores |
-| Pruebas unitarias y de base de datos | 161 de 161 |
-| Recorridos en Chrome, escritorio y móvil | 27 de 27. Mercado Pago y Nubefact son servidores falsos |
+| Pruebas unitarias y de base de datos | 168 de 168 |
+| Recorridos en Chrome, escritorio y móvil | 29 de 29. Mercado Pago y Nubefact son servidores falsos |
 | `npm audit` | 0 avisos |
 | Accesibilidad automática (axe, WCAG 2.1 AA) | Sin infracciones en las páginas del sitemap ni en las del panel recorridas |
 
@@ -56,6 +56,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 - La aplicación conectada a Supabase real: invitar a un empleado, roles de empleado y solo lectura, movimientos de stock, recuperar contraseña y una cotización con importes. Sí funcionaron el registro, la confirmación por correo, crear empresa y producto, y emitir y aceptar una cotización (salió en S/ 0 porque el producto no tenía precio). En la base real sí se comprobó el aislamiento entre empresas, el visitante sin sesión y que nadie se asigne un plan (22 de diciembre; todo se deshizo).
 - Dos personas emitiendo cotizaciones a la vez: la base lo ordena con un bloqueo, pero el Postgres de pruebas admite una sola conexión.
 - Envío real del formulario al receptor de AWS. Cambió de navegador a servidor; no se probó para no generar correos falsos.
+- Los avisos de vencimiento con Resend real y la tarea diaria en Vercel.
 - Mercado Pago real: suscripción, avisos, rechazo y baja. Reembolsos y contracargos se ajustan a mano.
 - Nubefact real: ningún comprobante se ha emitido, tampoco de prueba. Lista en [invoicing-specification.md](docs/products/invoicing-specification.md).
 - Dos ventas simultáneas del último producto: la base lo bloquea, pero el Postgres de pruebas admite una sola conexión.
@@ -71,6 +72,8 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 6. Mercado Pago: cuenta de vendedor verificada y credenciales, primero de prueba ([pasos](docs/architecture/subscriptions.md)).
 7. Nubefact: cuenta DEMO y `CLAVE_CIFRADO` ([pasos](docs/products/invoicing-specification.md)).
 8. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
+
+9. Decidir el IGV: la web dice que los precios no incluyen impuestos, pero el panel cobra el precio de lista exacto. Consultarlo con el contador antes del primer cobro.
 
 ## Volver atrás
 

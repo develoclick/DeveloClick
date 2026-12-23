@@ -42,3 +42,18 @@ Volver a la página después de pagar no activa nada.
 4. Pagar, rechazar y cancelar con usuarios de prueba. Después, un cobro real propio de S/ 45 y su cancelación.
 
 Por confirmar: comisión, importe mínimo en soles, qué comprobante entregamos por cada cobro y las condiciones de reembolso. El comprador debe usar el correo de su cuenta de Mercado Pago o el pago se rechaza; la pantalla lo avisa.
+
+## Yape, Plin o transferencia
+
+Funciona sin Mercado Pago. Aparece al definir `DATOS_DE_PAGO`.
+
+1. El propietario o administrador paga por fuera e informa plan, meses y número de operación (`report_payment`). No activa nada.
+2. Llega un correo a `AVISOS_EMAIL` y el pago aparece en `/admin`.
+3. El equipo confirma **solo al ver el dinero en su cuenta** (`review_payment`), o lo rechaza con un motivo que ve el cliente.
+4. Los meses se suman al final de la prueba o del plan vigente. Una operación confirmada no se puede reutilizar.
+
+No se renueva solo ni emite comprobante: eso se hace por fuera.
+
+## Avisos de vencimiento
+
+`vercel.json` llama cada día a `/api/tareas/avisos` (14:00 UTC, 9:00 en Lima). Escribe a los propietarios hasta 3 días antes y hasta 3 días después del fin de la prueba o del plan manual, una vez cada uno. Exige `CRON_SECRET`, Resend y la clave de servicio; sin ellos no envía nada. El panel también avisa durante la última semana.

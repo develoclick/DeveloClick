@@ -294,6 +294,9 @@ export const PLANES: Plan[] = [
   },
 ];
 
+/** Meta interna de ingreso mensual por suscripciones, en dólares. No es un pronóstico. */
+export const META_MRR = 5000;
+
 /** Lo que el equipo puede activar: «Una aplicación» existe en la base con cada aplicación por separado. */
 export const PLANES_ASIGNABLES = [
   ...[["inventario", "Inventario"], ["cotizaciones", "Cotizaciones"], ["ventas", "Clientes y ventas"], ["cuentas-por-cobrar", "Cuentas por cobrar"]]

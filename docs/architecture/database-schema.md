@@ -18,6 +18,7 @@ Fuente de verdad: `supabase/migrations/`.
 | `quote_settings` | Impuesto, numeración, condiciones y logo |
 | `sales`, `sale_items`, `sale_payments` | Ventas, líneas con su costo y pagos |
 | `receivables`, `receivable_payments`, `receivable_notes` | Deudas, abonos y gestiones |
+| `payment_reports`, `billing_notices` | Pagos informados por Yape o transferencia y avisos de vencimiento enviados |
 | `checkouts`, `subscription_payments` | Intenciones de compra de planes y cobros de Mercado Pago |
 | `invoice_settings`, `invoice_series`, `electronic_documents` | Credenciales cifradas de Nubefact, numeración y comprobantes |
 | `leads` | Solicitudes de la web |

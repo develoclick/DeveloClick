@@ -1,3 +1,4 @@
+import { accionPrincipal } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export default async function PaginaSector({ params }: Props) {
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Para tu negocio", href: "/soluciones" }, { nombre: s.nombre, href: `/soluciones/${s.slug}` }]} />} titulo={s.titular} entrada={s.entrada}>
         <div className="mt-8 flex flex-wrap gap-3">
-          <BotonEnlace href={`/contacto?app=inventario&sector=${s.slug}`}>Solicitar acceso</BotonEnlace>
+          <BotonEnlace href={accionPrincipal(`?app=inventario&sector=${s.slug}`).href}>{accionPrincipal().texto}</BotonEnlace>
           <BotonEnlace href="/apps/inventario" variante="secundario">Ver Inventario</BotonEnlace>
         </div>
       </Portada>

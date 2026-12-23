@@ -23,7 +23,7 @@ const FILAS: [string, (p: (typeof PLANES)[number]) => string][] = [
 
 const FAQ = [
   { p: "¿Cobran por usuario?", r: "No. El precio es por empresa e incluye los usuarios de cada plan." },
-  { p: "¿Cómo pago?", r: "Durante el acceso anticipado coordinamos el pago contigo después de la prueba. Aún no hay cobro automático con tarjeta." },
+  { p: "¿Cómo pago?", r: "En soles, por Yape o transferencia, después de la prueba. Pagas por mes o varios meses juntos y no se renueva solo. Todavía no hay cobro automático con tarjeta." },
   { p: "¿Los precios incluyen impuestos?", r: "No. Se agregan los que correspondan a tu país." },
   { p: "¿Qué pasa cuando termina la prueba?", r: "Si no contratas, el acceso a la aplicación se pausa. No se cobra nada y tus datos no se borran por eso." },
   { p: "¿Y si supero el límite de productos?", r: "No podrás crear productos nuevos hasta archivar algunos o cambiar de plan. Todo lo que ya tienes sigue funcionando." },

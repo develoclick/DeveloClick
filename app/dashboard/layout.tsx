@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AvisoPlan } from "@/componentes/panel/aviso-plan";
 import { Navegacion, type Enlace } from "@/componentes/panel/navegacion";
 import { Logo } from "@/componentes/ui/Logo";
 import { salir } from "@/lib/acceso";
@@ -11,7 +12,8 @@ import { cambiarEmpresa } from "@/modulos/organizacion/acciones";
 export const metadata: Metadata = { title: { default: "Panel", template: "%s | DeveloClick Business" }, robots: { index: false, follow: false } };
 
 export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const { empresa, empresas, usuario, apps } = await exigirEmpresa();
+  const contexto = await exigirEmpresa();
+  const { empresa, empresas, usuario, apps } = contexto;
   const enlaces: Enlace[] = [
     { href: "/dashboard", texto: "Inicio", icono: "inicio" },
     ...(apps.includes("inventario") ? [
@@ -49,7 +51,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           <button className="mt-1 min-h-8 underline underline-offset-4 hover:text-white/80">Salir</button>
         </form>
       </aside>
-      <main className="min-w-0 px-4 py-7 sm:px-8 lg:py-9"><div className="mx-auto max-w-6xl">{children}</div>
+      <main className="min-w-0 px-4 py-7 sm:px-8 lg:py-9"><div className="mx-auto max-w-6xl"><AvisoPlan c={contexto} />{children}</div>
         <form action={salir} className="mt-12 text-sm text-gris lg:hidden">{usuario.email} · <button className="min-h-11 underline underline-offset-4">Salir</button></form>
       </main>
     </div>

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { BotonEnlace } from "@/componentes/ui/boton";
 import { DIAS_PRUEBA, ETIQUETA_ESTADO, PLANES, type App, type Estado } from "@/lib/catalogo";
 import { clases } from "@/lib/clases";
-import { PLATAFORMA_ACTIVA } from "@/lib/site";
+import { accionPrincipal } from "@/lib/site";
 import { IconoApp } from "./icono-app";
 
 export function EtiquetaEstado({ estado }: { estado: Estado }) {
@@ -65,7 +65,7 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
         {PLANES.map((p, i) => (
           <div key={p.id} className={clases("flex flex-col p-6 sm:p-8", i > 0 && "border-t border-borde-fuerte lg:border-t-0 lg:border-l")}>
             <H className="titulo-3">{p.nombre}</H>
-            <p className="mt-2 min-h-12 text-[0.9375rem] text-gris">{p.para}</p>
+            <p className="mt-2 min-h-12 lg:min-h-18 text-[0.9375rem] text-gris">{p.para}</p>
             <p className="mt-6 flex items-baseline gap-2">
               <span className="text-4xl font-semibold tracking-[-0.03em] tabular-nums">US$ {p.usd}</span>
               <span className="text-gris">al mes</span>
@@ -76,18 +76,19 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
                 <li key={x} className="flex gap-2.5"><Check aria-hidden className="mt-1 size-4 shrink-0 text-verde" />{x}</li>
               ))}
             </ul>
-            <BotonEnlace href={`/contacto?plan=${p.id}`} variante={i === 0 ? "primario" : "secundario"} className="mt-auto">Solicitar acceso</BotonEnlace>
+            <BotonEnlace href={accionPrincipal(`?plan=${p.id}`).href} variante={i === 1 ? "primario" : "secundario"} className="mt-auto">{accionPrincipal().texto}</BotonEnlace>
           </div>
         ))}
       </div>
       <p className="mt-4 max-w-[75ch] text-sm text-gris">
-        Precios de lanzamiento, sin impuestos. {DIAS_PRUEBA} días de prueba sin tarjeta. Hoy están publicadas Inventario y Cotizaciones; las demás se suman a Business y Pro cuando estén listas.
+        Precios de lanzamiento, sin impuestos. {DIAS_PRUEBA} días de prueba sin tarjeta. Incluye Inventario, Cotizaciones, Clientes y ventas, y Cuentas por cobrar. Las próximas se suman a Business y Pro cuando estén listas.
       </p>
     </div>
   );
 }
 
 export function CierreCta({ titulo, texto, app }: { titulo: string; texto: string; app?: string }) {
+  const a = accionPrincipal(app ? `?app=${app}` : "");
   return (
     <section className="sobre-navy bg-navy text-white">
       <div className="contenedor grid gap-8 py-16 md:grid-cols-[1fr_auto] md:items-center md:py-20">
@@ -96,7 +97,7 @@ export function CierreCta({ titulo, texto, app }: { titulo: string; texto: strin
           <p className="mt-3 max-w-[55ch] text-lg text-white/75">{texto}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <BotonEnlace href={PLATAFORMA_ACTIVA && !app ? "/registro" : `/contacto${app ? `?app=${app}` : ""}`}>{PLATAFORMA_ACTIVA && !app ? "Probar 14 días" : "Solicitar acceso"}</BotonEnlace>
+          <BotonEnlace href={a.href}>{a.texto}</BotonEnlace>
           <BotonEnlace href="/demo" variante="contorno">Ver demostración</BotonEnlace>
         </div>
       </div>

@@ -22,6 +22,8 @@ export const ENTORNO = {
   MERCADOPAGO_API: URL_PROVEEDORES,
   MERCADOPAGO_ACCESS_TOKEN: "token-mp-local",
   MERCADOPAGO_WEBHOOK_SECRET: SECRETO_MP,
+  DATOS_DE_PAGO: "Yape: 900 000 000, cuenta de prueba | Banco de prueba: 000-000",
+  CRON_SECRET: "tarea-local",
   NUBEFACT_BASE: URL_PROVEEDORES,
   CLAVE_CIFRADO: process.env.SIN_FACTURACION ? "" : Buffer.from("clave-local-sin-valor-de-32-byte").toString("base64"),
   NEXT_TELEMETRY_DISABLED: "1",

@@ -8,7 +8,7 @@ import { IconoApp } from "@/componentes/sitio/icono-app";
 import { JsonLd, Migas, metadatos } from "@/componentes/sitio/seo";
 import { BotonEnlace } from "@/componentes/ui/boton";
 import { APPS, PLANES, appPorSlug } from "@/lib/catalogo";
-import { SITE_URL } from "@/lib/site";
+import { accionPrincipal, SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,7 +47,7 @@ export default async function PaginaApp({ params }: Props) {
         <div className="mt-8 flex flex-wrap items-center gap-3">
           {lista ? (
             <>
-              <BotonEnlace href={`/contacto?app=${app.slug}`}>Solicitar acceso</BotonEnlace>
+              <BotonEnlace href={accionPrincipal(`?app=${app.slug}`).href}>{accionPrincipal().texto}</BotonEnlace>
               <BotonEnlace href="/demo" variante="secundario">Ver demostración</BotonEnlace>
               <span className="text-gris sm:ml-3">Desde US$ {plan.usd} o S/ {plan.pen} al mes</span>
             </>

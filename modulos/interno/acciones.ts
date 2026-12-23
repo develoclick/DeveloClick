@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { enviarCorreo } from "@/lib/correo";
 import { mensajeDe } from "@/lib/errores";
+import { fechaLarga } from "@/lib/formato";
 import { exigirInterno } from "@/lib/sesion";
+import { SITE_URL } from "@/lib/site";
 import { fallo, opcional, valoresDe, type Estado } from "@/lib/validacion/comun";
 
 const fecha = z.preprocess((v) => v || undefined, z.iso.date("Fecha inválida").optional());
@@ -30,4 +33,22 @@ export async function activarPlan(_: Estado, datos: FormData): Promise<Estado> {
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   revalidatePath("/admin/clientes");
   return { ok: true, mensaje: "Suscripción actualizada." };
+}
+
+export async function revisarPago(_: Estado, datos: FormData): Promise<Estado> {
+  const { supabase } = await exigirInterno();
+  const r = z.object({ id: z.uuid(), decision: z.enum(["aprobar", "rechazar"]), motivo: opcional(200) }).safeParse(Object.fromEntries(datos));
+  if (!r.success) return fallo(r.error, datos);
+  const ok = r.data.decision === "aprobar";
+  const { data, error } = await supabase.rpc("review_payment", { p_report: r.data.id, p_approve: ok, p_reason: r.data.motivo ?? null });
+  if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  const d = data as { email: string; company: string; until: string | null; reason: string | null };
+  await enviarCorreo({
+    para: d.email, asunto: ok ? "Confirmamos tu pago" : "No pudimos confirmar tu pago",
+    texto: ok
+      ? `Hola:\n\nConfirmamos el pago de ${d.company}. Tu plan está activo hasta el ${fechaLarga(d.until!)}.\n\n${SITE_URL}/dashboard\n\nDeveloClick`
+      : `Hola:\n\nNo pudimos confirmar el pago de ${d.company}: ${d.reason}\n\nRevísalo y vuelve a informarlo aquí, o responde este correo:\n\n${SITE_URL}/dashboard/suscripcion\n\nDeveloClick`,
+  });
+  revalidatePath("/admin", "layout");
+  return { ok: true, mensaje: "Listo." };
 }

@@ -1,3 +1,4 @@
+import { PLATAFORMA_ACTIVA } from "@/lib/site";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Captura, CierreCta, FilaApp, Planes, Preguntas } from "@/componentes/sitio/bloques";
@@ -30,7 +31,7 @@ const PASOS = [
 const FAQ = [
   { p: "¿Tengo que contratar todas las aplicaciones?", r: "No. Puedes contratar solo la que necesitas y sumar otras después sin volver a cargar tus datos." },
   { p: "¿Emiten facturas electrónicas de SUNAT?", r: "Todavía no. Nuestras aplicaciones conviven con el sistema con el que hoy emites tus comprobantes. Estamos preparando la emisión desde Clientes y ventas y la anunciaremos cuando esté probada." },
-  { p: "¿Qué significa acceso anticipado?", r: "Que la aplicación funciona, pero abrimos cuentas de a poco para acompañar a cada negocio en la puesta en marcha." },
+  { p: "¿Qué significa acceso anticipado?", r: PLATAFORMA_ACTIVA ? "Que la aplicación ya funciona y puedes usarla, pero es nueva y mejora seguido con lo que nos cuentan sus primeros negocios." : "Que la aplicación funciona, pero abrimos cuentas de a poco para acompañar a cada negocio en la puesta en marcha." },
   { p: "¿Quién ve mis datos?", r: "Solo las personas que tú invitas. La separación entre empresas se aplica en la base de datos, no solo en la pantalla." },
   { p: "¿Hay contrato de permanencia?", r: "No. El pago es mensual y puedes cancelar cuando quieras; conservas el acceso hasta terminar el mes pagado." },
 ];

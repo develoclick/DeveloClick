@@ -10,7 +10,7 @@ export default function Privacidad() {
       { t: "Datos que nos das", d: ["En los formularios: nombre, correo, teléfono, empresa, sector y el mensaje que escribas.", "Al usar la aplicación: tu correo, los datos de tu empresa y la información que registres, como productos y movimientos."] },
       { t: "Datos que se recogen al navegar", d: ["Medimos visitas con Vercel Analytics, que no usa cookies ni te identifica.", "Guardamos en tu navegador, solo durante la sesión, desde qué página o campaña llegaste. Se envía junto con el formulario si decides completarlo.", "La aplicación usa cookies necesarias para mantener tu sesión iniciada. No usamos cookies publicitarias."] },
       { t: "Para qué los usamos", d: ["Para responder tu solicitud, prestarte el servicio y darte soporte. No vendemos tus datos."] },
-      { t: "Quién los trata", d: ["Usamos proveedores para alojar la web, la base de datos y el correo: Vercel, Supabase y Amazon Web Services. Pueden procesar datos fuera de tu país."] },
+      { t: "Quién los trata", d: ["Usamos proveedores para alojar la web, la base de datos y el correo: Vercel, Supabase, Resend y Amazon Web Services. Pueden procesar datos fuera de tu país."] },
       { t: "Tus derechos", d: [`Puedes pedir acceso, corrección o eliminación de tus datos escribiendo a ${SITE_EMAIL}.`] },
     ]} />
   );

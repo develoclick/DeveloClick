@@ -4,11 +4,13 @@ import { Encabezado, Panel } from "@/componentes/panel/piezas";
 import { Aviso } from "@/componentes/ui/campo";
 import { Enviar } from "@/componentes/ui/enviar";
 import { APPS, PLANES, PLANES_ASIGNABLES } from "@/lib/catalogo";
-import { cantidad, fechaLarga } from "@/lib/formato";
+import { cantidad, dinero, fechaLarga } from "@/lib/formato";
 import { exigirEmpresa } from "@/lib/sesion";
 import { SITE_EMAIL } from "@/lib/site";
-import { contratar, darDeBaja } from "@/modulos/pagos/acciones";
+import { contratar, darDeBaja, informarPago } from "@/modulos/pagos/acciones";
 import { PAGOS_ACTIVOS } from "@/modulos/pagos/mercadopago";
+import { DATOS_DE_PAGO } from "@/modulos/pagos/manual";
+import { MESES, METODOS_MANUALES, type Reporte } from "@/modulos/pagos/opciones";
 
 export const metadata: Metadata = { title: "Plan" };
 
@@ -25,6 +27,10 @@ export default async function Suscripcion({ searchParams }: { searchParams: Prom
   const vuelve = (await searchParams).pago === "recibido";
   const { data, error } = await supabase.from("subscriptions").select("id, plan_id, status, current_period_end, provider").eq("org_id", empresa.id).neq("status", "expired").order("created_at", { ascending: false });
   if (error) throw new Error("No se pudo leer el plan");
+  // Solo quien administra puede leer los pagos informados; al resto la base le devuelve vacío.
+  const { data: informes, error: fallaInformes } = await supabase.from("payment_reports").select("id, plan_id, months, amount, method, reference, status, reason, covers_until, created_at").eq("org_id", empresa.id).order("created_at", { ascending: false }).limit(12);
+  if (fallaInformes) throw new Error("No se pudieron leer los pagos");
+  const pagos = informes as Reporte[], pendiente = pagos.find((p) => p.status === "pending");
   const activo = apps.length > 0;
   const asunto = encodeURIComponent(`Contratar un plan para ${empresa.name}`);
   return (
@@ -43,15 +49,34 @@ export default async function Suscripcion({ searchParams }: { searchParams: Prom
         </Panel>
       </div>
       <h2 className="titulo-3 mt-10">Contratar o cambiar de plan</h2>
-      {PAGOS_ACTIVOS ? puedeGestionar ? (
+      {!puedeGestionar ? <p className="mt-2 text-gris">Solo el dueño o un administrador puede contratar un plan.</p> : <>{PAGOS_ACTIVOS && (
         <Formulario accion={contratar} className="mt-4 max-w-xl rounded-panel border border-borde bg-white p-5">
           <SelectorF name="plan" etiqueta="Plan" defaultValue="business">{PLANES_ASIGNABLES.map((p) => <option key={p.id} value={p.id}>{p.nombre}, S/ {p.pen} al mes</option>)}</SelectorF>
           <CampoF name="correo" type="email" etiqueta="Correo de tu cuenta de Mercado Pago" autoComplete="email" defaultValue={usuario.email} ayuda="Tiene que ser el mismo con el que entras a Mercado Pago, o rechazará el pago." />
           <Enviar enviando="Abriendo Mercado Pago…">Pagar con Mercado Pago</Enviar>
           <p className="text-sm text-gris">Se cobra cada mes en soles hasta que canceles. Pagas en la página de Mercado Pago: nosotros no vemos tu tarjeta. Los días de prueba que queden terminan al pagar.</p>
         </Formulario>
-      ) : <p className="mt-2 text-gris">Solo el dueño o un administrador puede contratar un plan.</p>
-      : <p className="mt-2 max-w-[65ch] text-gris">Todavía no cobramos con tarjeta. Escríbenos a <a href={`mailto:${SITE_EMAIL}?subject=${asunto}`} className="text-rojo underline underline-offset-4">{SITE_EMAIL}</a>, coordinamos el pago y activamos tu plan.</p>}
+      )}
+      {DATOS_DE_PAGO.length > 0 && (
+        <section aria-labelledby="t-manual" className="mt-4 max-w-3xl rounded-panel border border-borde bg-white p-5">
+          <h3 id="t-manual" className="font-semibold">Yape o transferencia</h3>
+          {pendiente ? <p className="mt-2 text-gris">Estamos revisando tu pago de {dinero(pendiente.amount, "PEN")}, operación {pendiente.reference}. Te avisamos por correo al confirmarlo.</p> : <>
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-[0.9375rem]"><li>Paga el precio de tu plan, multiplicado por los meses que elijas, a:<ul className="my-1.5 space-y-1 font-medium">{DATOS_DE_PAGO.map((d) => <li key={d}>{d}</li>)}</ul></li><li>Escribe aquí el número de operación.</li><li>Confirmamos el pago y activamos tu plan.</li></ol>
+            <Formulario accion={informarPago} className="mt-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <SelectorF id="plan-manual" name="plan" etiqueta="Plan pagado" defaultValue="business">{PLANES_ASIGNABLES.map((p) => <option key={p.id} value={p.id}>{p.nombre}, S/ {p.pen} al mes</option>)}</SelectorF>
+                <SelectorF name="meses" etiqueta="Meses" defaultValue="1">{MESES.map((m) => <option key={m} value={m}>{m === "1" ? "1 mes" : `${m} meses`}</option>)}</SelectorF>
+                <SelectorF name="metodo" etiqueta="Cómo pagaste" defaultValue="yape">{Object.entries(METODOS_MANUALES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</SelectorF>
+                <CampoF name="operacion" etiqueta="Número de operación" autoComplete="off" />
+              </div>
+              <Enviar enviando="Enviando…" variante={PAGOS_ACTIVOS ? "secundario" : undefined}>Ya pagué</Enviar>
+              <p className="text-sm text-gris">No se renueva solo. Si pagas antes de que termine tu prueba o tu plan, los días que quedan se suman.</p>
+            </Formulario>
+          </>}
+        </section>
+      )}
+      {!PAGOS_ACTIVOS && !DATOS_DE_PAGO.length && <p className="mt-2 max-w-[65ch] text-gris">Todavía no cobramos con tarjeta. Escríbenos a <a href={`mailto:${SITE_EMAIL}?subject=${asunto}`} className="text-rojo underline underline-offset-4">{SITE_EMAIL}</a>, coordinamos el pago y activamos tu plan.</p>}</>}
+      {pagos.length > 0 && <div className="mt-6 max-w-3xl"><Panel titulo="Pagos informados"><ul>{pagos.map((p) => <li key={p.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-borde px-5 py-3.5 last:border-0"><span>{fechaLarga(p.created_at)}, {dinero(p.amount, "PEN")} por {METODOS_MANUALES[p.method]}</span><span className="text-gris">{p.status === "pending" ? "En revisión" : p.status === "approved" ? `Confirmado, hasta el ${fechaLarga(p.covers_until!)}` : `No confirmado: ${p.reason}`}</span></li>)}</ul></Panel></div>}
       <div className="mt-5 grid overflow-hidden rounded-panel border border-borde bg-white md:grid-cols-3">
         {PLANES.map((p, i) => <div key={p.id} className={`p-5 ${i ? "border-t border-borde md:border-t-0 md:border-l" : ""}`}><h3 className="font-semibold">{p.nombre}</h3><p className="mt-1 text-xl font-semibold tabular-nums">US$ {p.usd} <span className="text-sm font-normal text-gris">o S/ {p.pen} al mes</span></p><p className="mt-2 text-sm text-gris">{p.usuarios} usuarios, {cantidad(p.productos)} productos</p></div>)}
       </div>

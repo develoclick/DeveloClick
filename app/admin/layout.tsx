@@ -10,7 +10,7 @@ export default async function InternoLayout({ children }: { children: ReactNode 
   await exigirInterno();
   return (
     <div className="min-h-dvh bg-fondo">
-      <header className="border-b border-borde bg-white"><div className="contenedor flex h-16 items-center gap-8"><Logo /><nav aria-label="Interno" className="flex gap-6"><Link href="/admin/leads" className="py-2 hover:text-rojo">Leads</Link><Link href="/admin/clientes" className="py-2 hover:text-rojo">Clientes</Link></nav></div></header>
+      <header className="border-b border-borde bg-white"><div className="contenedor flex h-16 items-center gap-8"><Logo /><nav aria-label="Interno" className="flex gap-6"><Link href="/admin" className="py-2 hover:text-rojo">Resumen</Link><Link href="/admin/leads" className="py-2 hover:text-rojo">Leads</Link><Link href="/admin/clientes" className="py-2 hover:text-rojo">Clientes</Link></nav></div></header>
       <main className="contenedor py-9">{children}</main>
     </div>
   );

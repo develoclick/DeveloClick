@@ -9,6 +9,7 @@ import { mensajeDe } from "@/lib/errores";
 import { COOKIE_EMPRESA, exigirEmpresa, exigirUsuario } from "@/lib/sesion";
 import { SITE_URL } from "@/lib/site";
 import { correo, fallo, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
+import { CORREO_EQUIPO } from "@/modulos/pagos/manual";
 import { PAISES } from "./paises";
 
 const nombre = texto(2, 120, "Escribe el nombre de tu empresa");
@@ -18,12 +19,13 @@ async function recordarEmpresa(id: string) {
 }
 
 export async function crearEmpresa(_: Estado, datos: FormData): Promise<Estado> {
-  const { supabase } = await exigirUsuario();
+  const { supabase, usuario } = await exigirUsuario();
   const r = z.object({ nombre, pais: z.enum(PAISES.map((p) => p.codigo), { error: "Elige un país" }) }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
   const pais = PAISES.find((p) => p.codigo === r.data.pais)!;
   const { data, error } = await supabase.rpc("create_organization", { p_name: r.data.nombre, p_country: pais.codigo, p_currency: pais.moneda });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  await enviarCorreo({ para: CORREO_EQUIPO, asunto: `Nueva empresa: ${r.data.nombre}`, texto: `${r.data.nombre} (${pais.codigo}) creó su cuenta con ${usuario.email}. Escríbele hoy para ayudarle a empezar.\n\n${SITE_URL}/admin` });
   await recordarEmpresa(data as string);
   redirect("/dashboard");
 }
