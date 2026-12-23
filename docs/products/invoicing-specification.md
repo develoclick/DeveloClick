@@ -1,6 +1,6 @@
 # Facturación electrónica (Perú)
 
-Estado: **construida y apagada.** Probada con un proveedor falso y con los importes de los ejemplos oficiales de Nubefact. **Nunca se ha conectado a Nubefact ni a SUNAT**, por eso la web no la ofrece.
+Estado: **construida; se enciende con `CLAVE_CIFRADO`.** El 23/12/2026 se emitieron en Nubefact DEMO dos boletas (recibidas) y una factura (aceptada). **Sin probar con Nubefact: nota de crédito, baja y cualquier comprobante real.** La web la ofrece solo donde está encendida.
 
 Cada empresa usa **su propia cuenta de Nubefact**, que contrata y paga aparte. DeveloClick no es PSE ni emisor.
 
@@ -33,7 +33,8 @@ RUTA y TOKEN se cifran con AES-256-GCM atados a la empresa. Ningún usuario pued
 
 2. Crear una cuenta DEMO en nubefact.com y configurarla en Comprobantes → Configuración como «De prueba».
 3. Emitir los casos de abajo y revisar cada PDF.
-4. Recién entonces cambiar el texto de la web (`lib/catalogo.ts` y la portada).
+4. Los textos de la web cambian solos al publicar con la clave (`FACTURA_ELECTRONICA` en `lib/catalogo.ts`).
+5. Usar en Production la misma clave que en local: comparten base de datos y las credenciales guardadas dependen de ella.
 
 ## Por comprobar con la cuenta DEMO
 

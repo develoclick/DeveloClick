@@ -11,7 +11,7 @@ const PRINCIPIOS = [
   { t: "Una aplicación, un problema", d: "Si una función no ayuda a resolverlo, no entra. Es la forma más segura de que alguien la aprenda en un día." },
   { t: "Publicamos lo que funciona", d: "Las capturas son del producto real y lo que está en desarrollo aparece como tal." },
   { t: "Tus datos son tuyos", d: "Puedes exportarlos a Excel en cualquier momento. Quedarte tiene que ser una decisión, no una trampa." },
-  { t: "Decimos cuándo no te conviene", d: "Si necesitas varios almacenes, contabilidad o facturación desde el primer día, hay sistemas mejores para ti y te lo diremos." },
+  { t: "Decimos cuándo no te conviene", d: "Si necesitas varios almacenes, contabilidad o guías de remisión desde el primer día, hay sistemas mejores para ti y te lo diremos." },
 ];
 
 export default function Nosotros() {

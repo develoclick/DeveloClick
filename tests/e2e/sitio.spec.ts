@@ -56,8 +56,11 @@ test("nada se declara como software disponible antes de abrirse", async ({ reque
     expect(i).toContain("Acceso anticipado");
     expect(i).not.toContain("SoftwareApplication");
   }
-  // La facturación existe, pero nadie la ha probado con SUNAT: la web no la ofrece.
-  expect(await (await request.get("/apps/ventas")).text()).toContain("Todavía no emite facturas ni boletas");
+  // Con la clave de cifrado puesta, la web ofrece facturar y dice sus límites.
+  const ventas = await (await request.get("/apps/ventas")).text();
+  expect(ventas).toContain("con tu propia cuenta de Nubefact, que se paga aparte");
+  expect(ventas).not.toContain("Todavía no emite facturas ni boletas");
+  expect(await (await request.get("/terminos")).text()).toContain("DeveloClick solo transmite los datos");
 });
 
 test("cabeceras de seguridad y privacidad del panel", async ({ request }) => {

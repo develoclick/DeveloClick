@@ -4,6 +4,9 @@
  * tests/db/catalogo.test.ts falla si dejan de coincidir.
  */
 
+/** Se anuncia solo donde está encendida: la misma clave que cifra las credenciales de Nubefact. */
+export const FACTURA_ELECTRONICA = Boolean(process.env.CLAVE_CIFRADO);
+
 export type Estado = "disponible" | "acceso-anticipado" | "en-desarrollo";
 export type Categoria = "Inventario" | "Ventas" | "Administración" | "Finanzas";
 
@@ -73,7 +76,7 @@ export const APPS: App[] = [
       "Equipos de 1 a 20 personas que trabajan sobre un mismo almacén.",
     ],
     noEs: [
-      "No emite facturas ni boletas electrónicas.",
+      FACTURA_ELECTRONICA ? "No emite facturas ni boletas: eso se hace desde Clientes y ventas." : "No emite facturas ni boletas electrónicas.",
       "Todavía no maneja varios almacenes, lotes ni fechas de vencimiento.",
     ],
     preguntas: [
@@ -170,6 +173,7 @@ export const APPS: App[] = [
       { titulo: "De la cotización a la venta", texto: "Con Cotizaciones, una cotización aceptada se convierte en venta sin volver a escribirla." },
       { titulo: "Ficha de cliente", texto: "Contacto, notas de tu equipo y todo lo que compró. También puedes vender sin registrar al cliente." },
       { titulo: "Reportes", texto: "Lo vendido por día, producto, cliente, vendedor y método de pago, con la ganancia bruta de tus productos." },
+      ...(FACTURA_ELECTRONICA ? [{ titulo: "Boletas y facturas", texto: "En Perú, emites el comprobante desde la misma venta con tu cuenta de Nubefact y descargas su PDF y XML." }] : []),
       { titulo: "Nada se borra", texto: "Una venta mal hecha se anula con su motivo: devuelve el stock y queda en el historial." },
     ],
     pasos: [
@@ -179,7 +183,9 @@ export const APPS: App[] = [
     ],
     paraQuien: ["Negocios con dos o más vendedores que necesitan compartir clientes y stock.", "Tiendas y distribuidoras que hoy anotan las ventas en un cuaderno o en Excel."],
     noEs: [
-      "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces. Sí descargas una nota de venta en PDF, que no las reemplaza.",
+      FACTURA_ELECTRONICA
+        ? "La factura electrónica es solo para Perú, en soles y con tu propia cuenta de Nubefact, que se paga aparte. No cubre detracciones, percepciones, exportación, anticipos ni guías de remisión."
+        : "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces. Sí descargas una nota de venta en PDF, que no las reemplaza.",
       "No es un punto de venta con caja registradora: no maneja turnos, arqueo ni impresora de tickets.",
       "No cobra tarjetas ni billeteras: registra cómo te pagaron.",
     ],
@@ -333,7 +339,7 @@ export const SECTORES: Sector[] = [
       { titulo: "Diferencias al contar", hoy: "Falta mercadería y no hay forma de saber desde cuándo.", con: "El kardex muestra cada movimiento con fecha y responsable. El conteo queda como ajuste." },
     ],
     empezar: ["Elige una familia de productos, por ejemplo electricidad.", "Cuéntala y pega la lista desde Excel.", "Trabaja una semana solo con esa familia antes de sumar las demás."],
-    limites: "Hoy la aplicación trabaja con un almacén por empresa y no emite comprobantes electrónicos.",
+    limites: "Hoy la aplicación trabaja con un almacén por empresa." + (FACTURA_ELECTRONICA ? "" : " No emite comprobantes electrónicos."),
   },
   {
     slug: "distribuidoras",

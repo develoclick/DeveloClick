@@ -8,6 +8,8 @@ site_url = "https://develoclick.com"
 additional_redirect_urls = [
   "https://develoclick.com/auth/confirmar**",
   "http://localhost:3100/auth/confirmar**",
+  # Temporal: web de prueba de Vercel. Quitar al abrir al público.
+  "https://develo-click-git-prueba-pagos-develo-click.vercel.app/auth/confirmar**",
 ]
 minimum_password_length = 10
 
