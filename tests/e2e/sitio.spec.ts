@@ -85,6 +85,14 @@ test("contacto: valida, guarda con origen y no se puede leer desde fuera", async
   expect(l.source).toContain("prueba");
 });
 
+test("antes de pagar se ve quién vende, el precio final y el Libro de Reclamaciones", async ({ page }) => {
+  await page.goto("/precios");
+  await expect(page.getByText("con impuestos incluidos")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Libro de Reclamaciones" })).toHaveAttribute("href", "https://libro.prueba.test/");
+  await page.goto("/terminos");
+  await expect(page.getByText("DeveloClick es un servicio de Vendedor de prueba, RUC 10000000000, Perú.")).toBeVisible();
+});
+
 test("calculadora de margen", async ({ page }) => {
   await page.goto("/recursos/margen-de-ganancia");
   const campos = page.locator("main input:visible");

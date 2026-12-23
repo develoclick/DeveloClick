@@ -57,14 +57,14 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 - Dos personas emitiendo cotizaciones a la vez: la base lo ordena con un bloqueo, pero el Postgres de pruebas admite una sola conexión.
 - Envío real del formulario al receptor de AWS. Cambió de navegador a servidor; no se probó para no generar correos falsos.
 - Los avisos de vencimiento con Resend real y la tarea diaria en Vercel.
-- Mercado Pago: renovación mensual, corrección del correo y un cobro con dinero real. Reembolsos y contracargos se ajustan a mano.
+- Mercado Pago: renovación mensual y un cobro con dinero real. Reembolsos y contracargos se ajustan a mano.
 - Nubefact real: ningún comprobante se ha emitido, tampoco de prueba. Lista en [invoicing-specification.md](docs/products/invoicing-specification.md).
 - Dos ventas simultáneas del último producto: la base lo bloquea, pero el Postgres de pruebas admite una sola conexión.
 - Safari, Firefox y celulares físicos.
 
 ## Lo que necesita al propietario
 
-1. Crear un buzón o reenvío para `hola@develoclick.com` y cargar las variables en Vercel ([README](README.md)).
+1. Cargar las variables en Vercel ([README](README.md)).
 2. Decidir sobre los artículos antiguos: autores sin confirmar, cifras sin fuente y «casos de éxito» de empresas que no son clientes. Siguen publicados, sin destacar.
 3. Confirmar precios y lo que promete el plan Pro ([pricing-strategy.md](docs/business/pricing-strategy.md)).
 4. Revisión legal de privacidad y términos.
@@ -73,7 +73,8 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 7. Nubefact: cuenta DEMO y `CLAVE_CIFRADO` ([pasos](docs/products/invoicing-specification.md)).
 8. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
 
-9. Decidir el IGV: la web dice que los precios no incluyen impuestos, pero el panel cobra el precio de lista exacto. Consultarlo con el contador antes del primer cobro.
+9. Precio decidido: final, con impuestos incluidos. Confirmar con el contador el régimen y el comprobante de cada mensualidad.
+10. Datos del vendedor (`NEXT_PUBLIC_VENDEDOR_*`) y Libro de Reclamaciones (`NEXT_PUBLIC_LIBRO_RECLAMACIONES`) antes de cobrar.
 
 ## Volver atrás
 

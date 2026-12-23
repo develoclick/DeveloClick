@@ -81,7 +81,7 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
         ))}
       </div>
       <p className="mt-4 max-w-[75ch] text-sm text-gris">
-        Precios de lanzamiento, sin impuestos. {DIAS_PRUEBA} días de prueba sin tarjeta. Incluye Inventario, Cotizaciones, Clientes y ventas, y Cuentas por cobrar. Las próximas se suman a Business y Pro cuando estén listas.
+        Precios de lanzamiento. Se paga en soles y ese es el precio final, con impuestos incluidos. {DIAS_PRUEBA} días de prueba sin tarjeta. Incluye Inventario, Cotizaciones, Clientes y ventas, y Cuentas por cobrar. Las próximas se suman a Business y Pro cuando estén listas.
       </p>
     </div>
   );

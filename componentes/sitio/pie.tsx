@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/componentes/ui/Logo";
 import { APPS, SECTORES } from "@/lib/catalogo";
-import { SITE_EMAIL, WHATSAPP } from "@/lib/site";
+import { LIBRO_RECLAMACIONES, SITE_EMAIL, VENDEDOR, WHATSAPP } from "@/lib/site";
 
 const columnas = [
   { titulo: "Aplicaciones", enlaces: APPS.map((a) => ({ href: `/apps/${a.slug}`, texto: a.nombre })) },
@@ -38,8 +38,9 @@ export function Pie() {
           ))}
         </div>
         <div className="mt-12 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-6 text-sm text-white/65">
-          <p>© 2026 DeveloClick</p>
-          <p className="flex gap-6">
+          <p>© 2026 DeveloClick{VENDEDOR.nombre && VENDEDOR.ruc && `. ${VENDEDOR.nombre}, RUC ${VENDEDOR.ruc}`}</p>
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            {LIBRO_RECLAMACIONES && <a href={LIBRO_RECLAMACIONES} className="font-medium text-white underline underline-offset-4">Libro de Reclamaciones</a>}
             <Link href="/privacidad" className="hover:text-white">Privacidad</Link>
             <Link href="/terminos" className="hover:text-white">Términos</Link>
           </p>

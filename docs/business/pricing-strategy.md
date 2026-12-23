@@ -6,7 +6,7 @@
 | Business | 29 | 109 | 5 | 10,000 |
 | Pro | 79 | 289 | 20 | 50,000 |
 
-Prueba de 14 días sin tarjeta. Precios sin impuestos.
+Prueba de 14 días sin tarjeta. El precio en soles es final, con impuestos incluidos (decisión del 23/12/2026; el efecto en el margen depende del régimen tributario).
 
 ## En qué se aparta del encargo
 

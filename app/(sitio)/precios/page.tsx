@@ -2,6 +2,8 @@ import { CierreCta, Planes, Portada, Preguntas } from "@/componentes/sitio/bloqu
 import { Migas, metadatos } from "@/componentes/sitio/seo";
 import { BotonEnlace } from "@/componentes/ui/boton";
 import { PLANES } from "@/lib/catalogo";
+import { DATOS_DE_PAGO } from "@/modulos/pagos/manual";
+import { PAGOS_ACTIVOS } from "@/modulos/pagos/mercadopago";
 
 export const metadata = metadatos({
   titulo: "Precios",
@@ -21,10 +23,15 @@ const FILAS: [string, (p: (typeof PLANES)[number]) => string][] = [
   ["Capacitación", (p) => (p.id === "pro" ? "1 videollamada" : "Guías en la web")],
 ];
 
+const MANUAL = "Por Yape o transferencia pagas uno o varios meses juntos, confirmamos el pago y no se renueva solo.";
+const COMO_PAGO = PAGOS_ACTIVOS
+  ? `En soles, después de la prueba o antes si quieres. Con Mercado Pago se cobra cada mes hasta que canceles, y cancelas desde tu cuenta.${DATOS_DE_PAGO.length ? ` ${MANUAL}` : ""}`
+  : `En soles, después de la prueba. ${MANUAL} Todavía no hay cobro automático con tarjeta.`;
+
 const FAQ = [
   { p: "¿Cobran por usuario?", r: "No. El precio es por empresa e incluye los usuarios de cada plan." },
-  { p: "¿Cómo pago?", r: "En soles, por Yape o transferencia, después de la prueba. Pagas por mes o varios meses juntos y no se renueva solo. Todavía no hay cobro automático con tarjeta." },
-  { p: "¿Los precios incluyen impuestos?", r: "No. Se agregan los que correspondan a tu país." },
+  { p: "¿Cómo pago?", r: COMO_PAGO },
+  { p: "¿Los precios incluyen impuestos?", r: "Sí. El precio en soles es lo que pagas: no se suma nada después." },
   { p: "¿Qué pasa cuando termina la prueba?", r: "Si no contratas, el acceso a la aplicación se pausa. No se cobra nada y tus datos no se borran por eso." },
   { p: "¿Y si supero el límite de productos?", r: "No podrás crear productos nuevos hasta archivar algunos o cambiar de plan. Todo lo que ya tienes sigue funcionando." },
 ];
