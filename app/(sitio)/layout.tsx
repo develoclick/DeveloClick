@@ -14,7 +14,7 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       <JsonLd datos={{
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, slogan: "Más allá del código", email: SITE_EMAIL, logo: `${SITE_URL}/imagenes/develoclick_simbolo.png` },
+          { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, slogan: "Más allá del código", email: SITE_EMAIL, areaServed: "PE", contactPoint: { "@type": "ContactPoint", contactType: "sales", email: SITE_EMAIL, url: `${SITE_URL}/contacto`, availableLanguage: "es" }, logo: `${SITE_URL}/imagenes/develoclick_simbolo.png` },
           { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, inLanguage: "es", publisher: { "@id": `${SITE_URL}/#organization` } },
         ],
       }} />

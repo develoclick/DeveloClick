@@ -108,6 +108,20 @@ test.describe("Google Analytics", () => {
   });
 });
 
+test("portada: las pestañas cambian con clic y teclado, y las preguntas publicadas coinciden con las visibles", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.getByRole("tabpanel");
+  await expect(panel.getByRole("link")).toHaveAttribute("href", "/apps/inventario");
+  await page.getByRole("tab", { name: /^Cotizaciones/ }).click();
+  await expect(panel.getByRole("link")).toHaveAttribute("href", "/apps/cotizaciones");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: /^Clientes y ventas/ })).toBeFocused();
+  await expect(panel.getByRole("link")).toHaveAttribute("href", "/apps/ventas");
+  expect(await accesibilidad(page)).toEqual([]);
+  const datos = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((j) => JSON.parse(j)).find((j) => j["@type"] === "FAQPage");
+  expect(datos.mainEntity.map((x: { name: string }) => x.name)).toEqual((await page.locator("summary").allTextContents()).map((x) => x.trim()));
+});
+
 test("contacto: valida, guarda con origen y no se puede leer desde fuera", async ({ page }, info) => {
   await page.setExtraHTTPHeaders(ipNueva());
   const correo = `lead-${info.project.name}-${Date.now()}@prueba.test`;

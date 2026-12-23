@@ -13,7 +13,7 @@ export default function Soluciones() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Para tu negocio", href: "/soluciones" }]} />} titulo="Para negocios que compran, guardan y venden productos." entrada="Empezamos por los sectores donde un error de stock cuesta una venta. Si tu negocio se parece, probablemente también te sirva." />
-      <section className="contenedor pb-24">
+      <section className="contenedor py-12 md:py-16">
         <div className="border-b border-borde">
           {SECTORES.map((s) => (
             <Link key={s.slug} href={`/soluciones/${s.slug}`} className="group grid gap-x-10 gap-y-2 border-t border-borde py-8 hover:border-navy md:grid-cols-[18rem_1fr]">

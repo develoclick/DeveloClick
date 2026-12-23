@@ -1,3 +1,4 @@
+import { Anillos } from "@/componentes/sitio/anillos";
 import { FormularioLead } from "@/componentes/sitio/formulario-lead";
 import { Migas, metadatos } from "@/componentes/sitio/seo";
 import { SITE_EMAIL, WHATSAPP } from "@/lib/site";
@@ -10,7 +11,9 @@ export const metadata = metadatos({
 
 export default function Contacto() {
   return (
-    <div className="contenedor pt-8 pb-24">
+    <section className="oscuro relative overflow-hidden border-b border-white/15">
+    <Anillos className="-bottom-64 -left-64 size-[42rem]" />
+    <div className="contenedor relative pt-8 pb-24">
       <Migas ruta={[{ nombre: "Contacto", href: "/contacto" }]} />
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_1.1fr]">
         <div>
@@ -22,10 +25,11 @@ export default function Contacto() {
             <li>2. Te la mostramos con productos parecidos a los tuyos.</li>
             <li>3. Pruebas 14 días con tus datos, sin tarjeta.</li>
           </ol>
-          <p className="mt-10">También puedes escribir a <a href={`mailto:${SITE_EMAIL}`} className="text-rojo underline underline-offset-4">{SITE_EMAIL}</a>{WHATSAPP && <> o por <a href={`https://wa.me/${WHATSAPP}`} className="text-rojo underline underline-offset-4">WhatsApp</a></>}.</p>
+          <p className="mt-10">También puedes escribir a <a href={`mailto:${SITE_EMAIL}`} className="text-white underline underline-offset-4">{SITE_EMAIL}</a>{WHATSAPP && <> o por <a href={`https://wa.me/${WHATSAPP}`} className="text-white underline underline-offset-4">WhatsApp</a></>}.</p>
         </div>
-        <FormularioLead />
+        <div className="claro"><FormularioLead /></div>
       </div>
     </div>
+    </section>
   );
 }

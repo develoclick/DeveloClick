@@ -76,6 +76,10 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 9. Precio decidido: final, con impuestos incluidos. Confirmar con el contador el régimen y el comprobante de cada mensualidad.
 10. Datos del vendedor (`NEXT_PUBLIC_VENDEDOR_*`) y Libro de Reclamaciones (`NEXT_PUBLIC_LIBRO_RECLAMACIONES`) antes de cobrar.
 
+## Diseño de la web pública (23 de diciembre)
+
+Rediseño visual sin tocar lógica ni panel: bloques azul marino, los anillos del logotipo como único recurso decorativo, recorrido por pestañas en la portada y precios en soles primero. **No hay testimonios, logotipos de clientes ni cifras de resultados** porque todavía no existen; ese lugar lo ocupan condiciones comprobables. Cuando un cliente autorice por escrito su testimonio, va después del recorrido de aplicaciones.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

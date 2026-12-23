@@ -12,7 +12,7 @@ export default function Blog() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Blog", href: "/blog" }]} />} titulo="Guías para ordenar tu negocio." entrada="Procedimientos que puedes aplicar hoy, uses o no nuestras aplicaciones." />
-      <section className="contenedor pb-24">
+      <section className="contenedor py-12 md:py-16">
         <div className="border-b border-borde">
           {getAllPosts().map((p) => (
             <Link key={p.slug} href={`/blog/${p.slug}`} className="group grid gap-x-10 gap-y-2 border-t border-borde py-7 hover:border-navy md:grid-cols-[13rem_1fr]">

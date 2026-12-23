@@ -46,12 +46,30 @@
 }
 
 /* Escala tipográfica: ningún tamaño de titular fuera de aquí. */
-@utility titulo-1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; }
-@utility titulo-2 { font-size: clamp(1.625rem, 3vw, 2.375rem); line-height: 1.15; letter-spacing: -0.025em; font-weight: 600; }
+@utility titulo-1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; }
+@utility titulo-2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 600; }
 @utility titulo-3 { font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.012em; font-weight: 600; }
 @utility entrada { font-size: 1.125rem; line-height: 1.65; color: var(--color-gris); }
 @utility contenedor { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; @media (width >= 48rem) { padding-inline: 2rem; } }
 @utility seccion { padding-block: clamp(4rem, 8vw, 6.5rem); }
+
+/* Bloques azul marino de la web pública, y tarjetas blancas dentro de ellos. */
+.oscuro { --color-gris: #b3bdcc; background: var(--color-navy); color: #fff; }
+.oscuro :focus-visible { outline-color: #fff; }
+.oscuro .claro { --color-gris: #5d6779; color: var(--color-navy); }
+.oscuro .claro :focus-visible { outline-color: var(--color-rojo); }
+
+/* Solo se mueve la posición: el texto se lee siempre, aunque el navegador no anime. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes subir { from { transform: translateY(1.75rem); } }
+  @keyframes girar { to { transform: rotate(50deg); } }
+  @keyframes entrar { from { transform: translateX(1rem); opacity: 0.4; } }
+  .panel-recorrido { animation: entrar 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @supports (animation-timeline: view()) {
+    .aparece { animation: subir linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .anillos { animation: girar linear both; animation-timeline: scroll(); animation-range: 0 1600px; }
+  }
+}
 
 /* Texto largo: blog y páginas legales. */
 .prosa { font-size: 1.0625rem; line-height: 1.75; color: #2b3648; }

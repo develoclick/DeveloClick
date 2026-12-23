@@ -6,6 +6,7 @@ No se incluyen volúmenes de búsqueda: no tenemos una fuente fiable. Se obtendr
 
 | Intención | Página |
 | --- | --- |
+| Sistema de inventario, ventas y cobranzas para pymes | `/` |
 | Programa de inventario para pequeñas empresas | `/apps/inventario` |
 | Sistema de inventario para ferreterías | `/soluciones/ferreterias` |
 | Software de inventario para distribuidoras | `/soluciones/distribuidoras` |
@@ -22,7 +23,7 @@ No se incluyen volúmenes de búsqueda: no tenemos una fuente fiable. Se obtendr
 `tests/e2e/sitio.spec.ts` recorre todo el sitemap en escritorio y móvil y falla si alguna página no da 200, repite título, no tiene descripción, canónica u Open Graph, tiene más de un `h1`, desborda, incumple una regla de axe o contiene un enlace interno roto.
 
 - Redirecciones permanentes: `/servicios` → `/apps`, `/proceso` → `/nosotros`.
-- Datos estructurados: Organization, WebSite, BreadcrumbList y Article. `SoftwareApplication` **no** se emite mientras las aplicaciones estén en acceso anticipado; aparece solo al cambiar su estado a `disponible`.
+- Datos estructurados: Organization (con contacto), WebSite, BreadcrumbList, Article y FAQPage. Google ya casi no muestra las preguntas como resultado enriquecido; se publican porque describen la página, no para ganar espacio. `SoftwareApplication` **no** se emite mientras las aplicaciones estén en acceso anticipado; aparece solo al cambiar su estado a `disponible`.
 
 ## Siguiente
 

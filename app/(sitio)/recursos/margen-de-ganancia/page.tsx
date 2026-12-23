@@ -9,7 +9,7 @@ export default function Margen() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Recursos", href: "/recursos" }, { nombre: "Margen de ganancia", href: "/recursos/margen-de-ganancia" }]} />} titulo="¿A cuánto debo venderlo?" entrada="Escribe lo que te cuesta y el margen que quieres. Los impuestos se agregan después." />
-      <div className="contenedor pb-20">
+      <div className="contenedor py-16">
         <CalculadoraMargen />
         <div className="prosa mt-16 max-w-[68ch]">
           <h2>La fórmula</h2>

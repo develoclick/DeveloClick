@@ -21,7 +21,7 @@ export default function Demo() {
         <div className="mt-8"><BotonEnlace href="/contacto?app=inventario">Pedir una demostración en vivo</BotonEnlace></div>
       </Portada>
       {PANTALLAS.map((p, i) => (
-        <section key={p.a} className={i % 2 ? "seccion" : "border-y border-borde bg-fondo seccion"}>
+        <section key={p.a} className={i % 2 ? "seccion" : "bg-fondo seccion"}>
           <div className="contenedor">
             <div className="grid gap-x-12 gap-y-3 md:grid-cols-2"><h2 className="titulo-2">{p.t}</h2><p className="entrada">{p.d}</p></div>
             <div className="mt-10"><Captura archivo={p.a} ancho={p.an} alto={p.al} alt={p.alt} prioridad={i === 0} /></div>

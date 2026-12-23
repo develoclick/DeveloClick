@@ -23,7 +23,7 @@ export function Migas({ ruta }: { ruta: Miga[] }) {
           {todas.map((m, i) => (
             <li key={m.href} className="flex items-center gap-1.5">
               {i > 0 && <ChevronRight aria-hidden className="size-3.5" />}
-              {i === todas.length - 1 ? <span aria-current="page">{m.nombre}</span> : <Link href={m.href} className="hover:text-navy">{m.nombre}</Link>}
+              {i === todas.length - 1 ? <span aria-current="page">{m.nombre}</span> : <Link href={m.href} className="underline-offset-4 hover:underline">{m.nombre}</Link>}
             </li>
           ))}
         </ol>

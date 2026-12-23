@@ -2,6 +2,7 @@ import { Check, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Anillos } from "@/componentes/sitio/anillos";
 import { Captura, CierreCta, EtiquetaEstado, Preguntas } from "@/componentes/sitio/bloques";
 import { FormularioLead } from "@/componentes/sitio/formulario-lead";
 import { IconoApp } from "@/componentes/sitio/icono-app";
@@ -36,10 +37,12 @@ export default async function PaginaApp({ params }: Props) {
           offers: { "@type": "Offer", price: plan.usd, priceCurrency: "USD" },
         }} />
       )}
-      <section className="contenedor pt-8 pb-14 md:pb-20">
+      <section className={`oscuro relative overflow-hidden ${app.capturas ? "pb-40 md:pb-72" : "pb-16"}`}>
+        <Anillos className="-top-88 -right-88 size-[38rem] md:-top-32 md:-right-32" />
+        <div className="contenedor relative pt-8">
         <Migas ruta={[{ nombre: "Aplicaciones", href: "/apps" }, { nombre: app.nombre, href: `/apps/${app.slug}` }]} />
         <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="flex items-center gap-2.5 text-lg font-medium"><span className="text-rojo"><IconoApp icono={app.icono} /></span>{app.nombre}</span>
+          <span className="flex items-center gap-2.5 text-lg font-medium"><span><IconoApp icono={app.icono} /></span>{app.nombre}</span>
           <EtiquetaEstado estado={app.estado} />
         </div>
         <h1 className="titulo-1 mt-4 max-w-[20ch]">{app.titular}</h1>
@@ -48,21 +51,22 @@ export default async function PaginaApp({ params }: Props) {
           {lista ? (
             <>
               <BotonEnlace href={accionPrincipal(`?app=${app.slug}`).href}>{accionPrincipal().texto}</BotonEnlace>
-              <BotonEnlace href="/demo" variante="secundario">Ver demostración</BotonEnlace>
-              <span className="text-gris sm:ml-3">Desde US$ {plan.usd} o S/ {plan.pen} al mes</span>
+              <BotonEnlace href="/demo" variante="contorno">Ver demostración</BotonEnlace>
+              <span className="text-gris sm:ml-3">Desde S/ {plan.pen} al mes</span>
             </>
           ) : (
             <BotonEnlace href="#interes">Quiero que me avisen</BotonEnlace>
           )}
         </div>
+        </div>
+      </section>
+
+      <section className="border-b border-borde bg-fondo seccion">
         {app.capturas && (
-          <div className="mt-14">
+          <div className="contenedor relative -mt-52 mb-16 md:-mt-88 md:mb-24">
             <Captura {...app.capturas.principal} prioridad pie="Captura de la aplicación con datos ficticios." />
           </div>
         )}
-      </section>
-
-      <section className="border-y border-borde bg-fondo seccion">
         <div className="contenedor grid gap-10 lg:grid-cols-[1fr_1.6fr]">
           <h2 className="titulo-2">El problema</h2>
           <ul className="space-y-5 text-lg">{app.problema.map((p) => <li key={p} className="border-t border-borde-fuerte pt-5">{p}</li>)}</ul>
@@ -70,7 +74,7 @@ export default async function PaginaApp({ params }: Props) {
       </section>
 
       <section className="contenedor seccion">
-        <h2 className="titulo-2">{lista ? "Qué incluye" : "Qué queremos que incluya"}</h2>
+        <h2 className="titulo-2">{lista ? `Qué incluye ${app.nombre}` : "Qué queremos que incluya"}</h2>
         <div className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {app.funciones.map((f) => (
             <div key={f.titulo}><h3 className="titulo-3">{f.titulo}</h3><p className="mt-2 text-gris">{f.texto}</p></div>

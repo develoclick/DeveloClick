@@ -28,7 +28,7 @@ export default async function PaginaSector({ params }: Props) {
           <BotonEnlace href="/apps/inventario" variante="secundario">Ver Inventario</BotonEnlace>
         </div>
       </Portada>
-      <section className="border-y border-borde bg-fondo seccion">
+      <section className="border-b border-borde bg-fondo seccion">
         <div className="contenedor">
           <h2 className="titulo-2">Situaciones de todos los días</h2>
           <div className="mt-10 space-y-10">

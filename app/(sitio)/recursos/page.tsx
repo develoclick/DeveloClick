@@ -19,7 +19,7 @@ export default function Recursos() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Recursos", href: "/recursos" }]} />} titulo="Herramientas para decidir con números." entrada="Gratis, sin registro y sin dejar tu correo." />
-      <section className="contenedor pb-20">
+      <section className="contenedor py-16 md:py-20">
         <h2 className="titulo-2">Calculadoras</h2>
         <div className="mt-6 border-b border-borde">{HERRAMIENTAS.map((h) => (
           <Link key={h.href} href={h.href} className="group grid gap-x-10 gap-y-1 border-t border-borde py-6 hover:border-navy md:grid-cols-[20rem_1fr]"><h3 className="titulo-3 group-hover:text-rojo">{h.t}</h3><p className="text-gris">{h.d}</p></Link>

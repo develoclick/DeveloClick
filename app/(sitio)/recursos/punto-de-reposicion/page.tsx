@@ -9,7 +9,7 @@ export default function Reposicion() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Recursos", href: "/recursos" }, { nombre: "Punto de reposición", href: "/recursos/punto-de-reposicion" }]} />} titulo="¿Cuándo toca volver a comprar?" entrada="Ni tan pronto que el dinero duerma en el almacén, ni tan tarde que pierdas la venta." />
-      <div className="contenedor pb-20">
+      <div className="contenedor py-16">
         <CalculadoraReposicion />
         <div className="prosa mt-16 max-w-[68ch]">
           <h2>La fórmula</h2>

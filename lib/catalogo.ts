@@ -52,7 +52,7 @@ export const APPS: App[] = [
       "Registra entradas, salidas y conteos desde el celular o la computadora. El saldo se actualiza solo y cada movimiento queda con fecha y responsable.",
     tituloSeo: "Programa de inventario para pequeñas empresas",
     descripcionSeo:
-      "Controla stock, entradas, salidas y productos por reponer. Pega tu lista desde Excel y empieza el mismo día. Desde US$ 12 al mes.",
+      "Controla stock, entradas, salidas y productos por reponer. Pega tu lista desde Excel y empieza el mismo día. Desde S/ 45 al mes.",
     problema: [
       "La hoja de Excel dice 14 y en el estante hay 9. Nadie sabe en qué momento dejó de cuadrar.",
       "Te enteras de que un producto se acabó cuando un cliente lo pide.",
@@ -108,7 +108,7 @@ export const APPS: App[] = [
       "Arma la cotización con los precios de tu catálogo, descárgala en PDF con tu logo y mira en una lista cuáles esperan respuesta y cuáles están por vencer.",
     tituloSeo: "Software de cotizaciones y presupuestos para pymes",
     descripcionSeo:
-      "Haz cotizaciones en PDF con tu logo, impuestos, descuentos y vencimiento, y dales seguimiento. Úsala sola o con tu inventario. Desde US$ 12 al mes.",
+      "Haz cotizaciones en PDF con tu logo, impuestos, descuentos y vencimiento, y dales seguimiento. Úsala sola o con tu inventario. Desde S/ 45 al mes.",
     problema: [
       "Cada cotización empieza copiando la anterior, con el riesgo de dejar el nombre o el precio de otro cliente.",
       "Nadie recuerda qué cotizaciones se enviaron la semana pasada ni cuáles están por vencer.",
@@ -161,7 +161,7 @@ export const APPS: App[] = [
       "Registra la venta con sus productos y cómo te pagaron. El stock se descuenta en el mismo paso y la compra queda en la ficha del cliente.",
     tituloSeo: "Control de ventas y clientes para pequeñas empresas",
     descripcionSeo:
-      "Registra ventas que descuentan stock, guarda el historial de cada cliente y mira lo vendido por día, producto y vendedor. Desde US$ 12 al mes.",
+      "Registra ventas que descuentan stock, guarda el historial de cada cliente y mira lo vendido por día, producto y vendedor. Desde S/ 45 al mes.",
     problema: [
       "Los datos de los clientes están repartidos entre el celular de cada vendedor.",
       "Para saber cuánto se vendió en el día hay que juntar cuadernos y mensajes.",
@@ -213,7 +213,7 @@ export const APPS: App[] = [
       "Cada deuda con su vencimiento, sus abonos y lo que te respondió el cliente. La lista empieza por lo que más tiempo lleva vencido.",
     tituloSeo: "Control de cuentas por cobrar para pymes",
     descripcionSeo:
-      "Créditos, abonos y vencimientos por cliente en una lista ordenada por atraso, con el registro de cada llamada. Desde US$ 12 al mes.",
+      "Créditos, abonos y vencimientos por cliente en una lista ordenada por atraso, con el registro de cada llamada. Desde S/ 45 al mes.",
     problema: [
       "Las deudas se anotan en un cuaderno y los pagos parciales, en otro.",
       "Se le vuelve a vender al crédito a quien ya tiene una deuda vencida.",

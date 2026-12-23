@@ -8,8 +8,8 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "DeveloClick: aplicaciones sencillas para tu negocio", template: "%s | DeveloClick" },
-  description: "Aplicaciones empresariales sencillas para controlar inventario y organizar la operación de tu negocio.",
+  title: { default: "Sistema de inventario, ventas y cobranzas para pymes | DeveloClick", template: "%s | DeveloClick" },
+  description: "Controla stock, cotizaciones, ventas y cuentas por cobrar desde el celular o la computadora.",
   applicationName: SITE_NAME,
   icons: { icon: "/imagenes/favicon.png", apple: "/imagenes/develoclick_simbolo.png" },
   verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined },

@@ -18,7 +18,7 @@ export default function Nosotros() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Nosotros", href: "/nosotros" }]} />} titulo="Hacemos software que se entiende sin manual." entrada="DeveloClick nació desarrollando software a medida. Hoy nos dedicamos a crear productos: aplicaciones pequeñas para negocios que ya no caben en un Excel y a los que un ERP les queda grande." />
-      <section className="border-y border-borde bg-fondo seccion">
+      <section className="bg-fondo seccion">
         <div className="contenedor">
           <h2 className="titulo-2">Cómo trabajamos</h2>
           <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">{PRINCIPIOS.map((p) => <div key={p.t} className="border-t-2 border-navy pt-5"><h3 className="titulo-3">{p.t}</h3><p className="mt-2 max-w-[50ch] text-gris">{p.d}</p></div>)}</div>

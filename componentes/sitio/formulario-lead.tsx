@@ -42,7 +42,7 @@ export function FormularioLead({ app }: { app?: string }) {
 
   if (estado.ok) {
     return (
-      <div role="status" className="self-start rounded-panel border border-verde/30 bg-verde/5 p-8">
+      <div role="status" className="self-start rounded-panel border border-verde/30 bg-white p-8">
         <h2 className="titulo-2">Recibimos tu solicitud.</h2>
         <p className="mt-3 text-gris">Te responderemos al correo que dejaste. Si no lo ves, revisa la carpeta de spam.</p>
       </div>

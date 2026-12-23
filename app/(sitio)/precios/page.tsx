@@ -6,8 +6,8 @@ import { DATOS_DE_PAGO } from "@/modulos/pagos/manual";
 import { PAGOS_ACTIVOS } from "@/modulos/pagos/mercadopago";
 
 export const metadata = metadatos({
-  titulo: "Precios",
-  descripcion: "Desde US$ 12 o S/ 45 al mes por empresa, no por usuario. 14 días de prueba, sin tarjeta y sin permanencia.",
+  titulo: "Precios del sistema de inventario y ventas",
+  descripcion: "Desde S/ 45 al mes por empresa, no por usuario. 14 días de prueba, sin tarjeta y sin permanencia.",
   ruta: "/precios",
 });
 
@@ -40,7 +40,7 @@ export default function Precios() {
   return (
     <>
       <Portada migas={<Migas ruta={[{ nombre: "Precios", href: "/precios" }]} />} titulo="Un precio por empresa, no por persona." entrada="Empieza con una aplicación y cambia de plan cuando lo necesites. Sin permanencia." />
-      <section className="contenedor pb-20">
+      <section className="contenedor py-16 md:py-20">
         <h2 className="sr-only">Planes</h2>
         <Planes />
         <h2 className="titulo-2 mt-20">Qué cambia entre planes</h2>
