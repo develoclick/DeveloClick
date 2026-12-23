@@ -1,6 +1,7 @@
 import { ArrowRight, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BotonGoogle } from "@/componentes/acceso/boton-google";
 import { CampoClave } from "@/componentes/acceso/campo-clave";
 import { CampoF, Formulario } from "@/componentes/panel/formulario";
 import { BotonEnlace } from "@/componentes/ui/boton";
@@ -30,6 +31,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
       <p className="mt-2 text-gris">Entra con tu correo y tu contraseña.</p>
       <div className="mt-8">
         {q.aviso === "enlace" && <div className="mb-5"><Aviso>El enlace venció o ya se usó. Entra con tu contraseña o pide uno nuevo.</Aviso></div>}
+        {q.aviso === "google" && <div className="mb-5"><Aviso>No se completó el acceso con Google. Inténtalo otra vez o entra con tu contraseña.</Aviso></div>}
         <Formulario accion={entrar}>
           <input type="hidden" name="siguiente" value={siguiente} />
           <CampoF name="correo" type="email" etiqueta="Correo electrónico" icono={<Mail aria-hidden className="size-[1.125rem]" strokeWidth={1.7} />} placeholder="nombre@empresa.com" autoComplete="email" />
@@ -37,6 +39,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
           <p className="text-right text-[0.9375rem]"><Link href="/recuperar-password" className="text-rojo underline-offset-4 hover:underline">¿Olvidaste tu contraseña?</Link></p>
           <Enviar enviando="Entrando…" className="group w-full">Iniciar sesión<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" /></Enviar>
         </Formulario>
+        <BotonGoogle siguiente={siguiente} />
       </div>
       <p className="mt-8 border-t border-borde-fuerte pt-6 text-center text-[0.9375rem]">
         ¿No tienes una cuenta? <Link href={`/registro?siguiente=${encodeURIComponent(siguiente)}`} className="font-medium text-rojo underline underline-offset-4">Crear una cuenta</Link>

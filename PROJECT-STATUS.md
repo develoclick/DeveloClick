@@ -80,6 +80,12 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 
 Rediseño visual sin tocar lógica ni panel: bloques azul marino, los anillos del logotipo como único recurso decorativo, recorrido por pestañas en la portada y precios en soles primero. Suma carrusel de situaciones, cuadrícula de integración, calculadora de tiempo (multiplica lo que escribe el visitante, no promete ahorro) y parallax en CSS; con «reducir movimiento» no se anima nada. **No hay testimonios, logotipos de clientes ni cifras de resultados** porque todavía no existen; ese lugar lo ocupan condiciones comprobables. Cuando un cliente autorice por escrito su testimonio, va después del recorrido de aplicaciones.
 
+Las pantallas de acceso usan dos mitades (formulario y producto).
+
+## Acceso con Google
+
+Programado y probado con el emulador; **apagado** hasta poner las credenciales en Supabase ([pasos](docs/architecture/authentication.md)). El botón aparece solo al encenderlo. Sin probar con Google real.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

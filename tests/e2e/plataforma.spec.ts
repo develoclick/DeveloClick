@@ -145,6 +145,55 @@ test("pantallas de acceso: accesibles, sin desborde y con la contraseña a la vi
   await expect(clave).toHaveValue("una-clave-cualquiera");
 });
 
+test("entrar con Google: cuenta nueva, cuenta existente, cancelar y enlace ajeno", async ({ page, browser }) => {
+  const correo = correoNuevo("google");
+  const elegir = async (cuenta: string) => { await page.getByLabel("Cuenta").fill(cuenta); await page.getByRole("button", { name: "Seguir" }).click(); };
+  const google = page.getByRole("link", { name: "Continuar con Google" });
+
+  // Cancelar vuelve al acceso con una explicación.
+  await page.goto("/login?siguiente=/dashboard/inventario");
+  await google.click();
+  await elegir("");
+  await expect(page).toHaveURL(/\/login\?aviso=google&siguiente=%2Fdashboard%2Finventario$/);
+  await expect(page.getByText("No se completó el acceso con Google")).toBeVisible();
+  expect(await accesibilidad(page)).toEqual([]);
+
+  // Cuenta nueva: crea su empresa.
+  await page.goto("/registro");
+  await google.click();
+  await elegir(correo);
+  await crearEmpresa(page, "Empresa Google");
+
+  // La misma persona, otra vez desde el registro: a su panel, no a crear otra empresa.
+  await page.context().clearCookies();
+  await page.goto("/registro");
+  await google.click();
+  await elegir(correo);
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  // Quien se registró con contraseña entra con Google a la misma cuenta y a la página pedida.
+  const conClave = correoNuevo("mixta");
+  await page.context().clearCookies();
+  await registrar(page, conClave);
+  await crearEmpresa(page, "Empresa mixta");
+  await page.context().clearCookies();
+  await page.goto("/login?siguiente=/dashboard/usuarios");
+  await google.click();
+  await elegir(conClave);
+  await expect(page).toHaveURL(/\/dashboard\/usuarios$/);
+  expect(await sql("select id from auth.users where email = $1", [conClave])).toHaveLength(1);
+
+  // Un regreso copiado a otro navegador no abre sesión, y no se puede salir del sitio.
+  const otro = await browser.newContext({ extraHTTPHeaders: ipNueva() });
+  const ajena = await otro.newPage();
+  await ajena.goto("/auth/confirmar?siguiente=/dashboard&via=google&code=inventado");
+  await expect(ajena).toHaveURL(/aviso=google/);
+  const r = await otro.request.get("/auth/google?siguiente=https://malo.test", { maxRedirects: 0 });
+  expect(r.status()).toBe(303);
+  expect(new URL(r.headers().location).searchParams.get("redirect_to")).toMatch(/siguiente=%2Fdashboard&via=google$/);
+  await otro.close();
+});
+
 test("recuperar contraseña y rechazar enlaces usados", async ({ page }) => {
   const correo = correoNuevo("clave");
   await registrar(page, correo);

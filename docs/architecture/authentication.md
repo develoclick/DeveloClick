@@ -25,6 +25,21 @@ Restablecer contraseña:
 
 `RedirectTo` siempre incluye `?siguiente=…`, por eso se agrega con `&`.
 
+## Acceso con Google
+
+`/auth/google` pide a Supabase la dirección de Google (PKCE) y la vuelta entra por `/auth/confirmar?siguiente=…&via=google`. El botón aparece solo cuando Google está encendido en Supabase (`lib/google.ts`, con un minuto de memoria), sin variables nuevas.
+
+Para encenderlo:
+
+1. **Google Cloud**, proyecto propio de DeveloClick → **Google Auth Platform**. En *Branding*: nombre, correo de soporte, `https://develoclick.com`, `/privacidad`, `/terminos` y dominio autorizado `develoclick.com`. En *Audience*: externo. En *Data Access*: `openid`, `userinfo.email` y `userinfo.profile`, nada más.
+2. **Clients → Create client → Web application.** Origen: `https://develoclick.com`. Dirección de regreso: la que muestra Supabase, `https://<proyecto>.supabase.co/auth/v1/callback`.
+3. **Supabase → Authentication → Providers → Google:** pegar Client ID y Client Secret y activar. El secreto no pasa por el repositorio ni por Vercel.
+4. **Audience → Publish app.** En modo de prueba solo entran los correos de la lista.
+
+La pantalla de Google puede mostrar `<proyecto>.supabase.co` en lugar de la marca hasta que Google la verifique.
+
+Un correo que ya tiene cuenta entra a la misma. Si esa cuenta nunca se confirmó, Supabase descarta su contraseña: nadie puede reservar el correo de otro.
+
 ## Detalles
 
 - `?siguiente=` solo admite rutas internas (`lib/rutas.ts`).

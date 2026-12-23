@@ -6,7 +6,7 @@
  * políticas RLS reales. Sirve para desarrollo y pruebas; antes de abrir la
  * plataforma hay que repetir las pruebas contra un proyecto de Supabase.
  */
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { crearBase } from "../db/ayuda.ts";
 import { ANON, PUERTO_EMULADOR, SERVICIO } from "./entorno.mts";
@@ -18,6 +18,8 @@ const SECRETO = randomBytes(32);
 const claves = new Map<string, string>();
 const refrescos = new Map<string, string>();
 const enlaces = new Map<string, { id: string; tipo: string }>();
+/** Códigos de Google pendientes de canje, con el reto PKCE que debe cumplir quien los canjee. */
+const codigos = new Map<string, { id: string; reto: string }>();
 const correos: { para: string; tipo: string; token_hash: string; redirect_to: string | null }[] = [];
 
 class Fallo extends Error {
@@ -81,6 +83,13 @@ async function auth(req: IncomingMessage, url: URL, d: Record<string, string>) {
     const id = refrescos.get(d.refresh_token);
     if (!id) throw errorAuth(400, "refresh_token_not_found");
     return sesion(id);
+  }
+  if (ruta === "settings") return { external: { google: true, email: true } };
+  if (ruta === "token" && url.searchParams.get("grant_type") === "pkce") {
+    const c = codigos.get(d.auth_code);
+    codigos.delete(d.auth_code);
+    if (!c || createHash("sha256").update(d.code_verifier ?? "").digest("base64url") !== c.reto) throw errorAuth(400, "bad_code_verifier");
+    return sesion(c.id);
   }
   if (ruta === "verify") {
     const e = enlaces.get(d.token_hash);
@@ -235,6 +244,22 @@ createServer(async (req, res) => {
     // Ayudas de prueba, inexistentes en Supabase.
     if (url.pathname === "/_correos") return responder(200, JSON.stringify(correos));
     if (url.pathname === "/_sql") return responder(200, JSON.stringify((await db.query(datos.sql, datos.params ?? [])).rows));
+    // Hace de Google: una página con la cuenta a elegir y otra opción para cancelar.
+    if (url.pathname === "/auth/v1/authorize") {
+      const q = url.searchParams, volver = new URL(q.get("redirect_to")!), correo = q.get("cuenta");
+      if (q.get("provider") !== "google" || q.get("code_challenge_method") !== "s256") throw new Fallo(400, { message: "se esperaba Google con PKCE" });
+      if (correo === null) return res.writeHead(200, { "Content-Type": "text/html" }).end(`<form>${[...q].map(([k, v]) => `<input type="hidden" name="${k}" value="${v.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`).join("")}<label>Cuenta <input name="cuenta"></label><button>Seguir</button></form>`);
+      if (correo) {
+        // Como Supabase: el mismo correo es la misma cuenta, y la contraseña de una cuenta sin confirmar se descarta.
+        const previa = (await db.query<{ id: string; email_confirmed_at: string | null }>("select id, email_confirmed_at from auth.users where email = $1", [correo])).rows[0];
+        if (previa && !previa.email_confirmed_at) { claves.delete(previa.id); await db.query("update auth.users set email_confirmed_at = now() where id = $1", [previa.id]); }
+        const id = previa?.id ?? (await db.query<{ id: string }>("insert into auth.users (email, email_confirmed_at) values ($1, now()) returning id", [correo])).rows[0].id;
+        const code = randomUUID();
+        codigos.set(code, { id, reto: q.get("code_challenge")! });
+        volver.searchParams.set("code", code);
+      } else volver.searchParams.set("error", "access_denied");
+      return res.writeHead(302, { Location: volver.href }).end();
+    }
     if (url.pathname.startsWith("/auth/v1/")) return responder(200, JSON.stringify(await auth(req, url, datos)));
     const s = await rest(req, url, datos);
     responder(s.estado ?? 200, s.cuerpo, s.rango ? { "Content-Range": s.rango } : {});
