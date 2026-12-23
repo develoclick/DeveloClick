@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { clases } from "@/lib/clases";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 py-2.5 text-[0.9375rem] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "boton inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 py-2.5 text-[0.9375rem] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 const variantes = {
   primario: "bg-rojo text-white hover:bg-rojo-oscuro",
   secundario: "border border-borde-fuerte bg-white text-navy hover:border-navy",

@@ -122,6 +122,27 @@ test("portada: las pestañas cambian con clic y teclado, y las preguntas publica
   expect(datos.mainEntity.map((x: { name: string }) => x.name)).toEqual((await page.locator("summary").allTextContents()).map((x) => x.trim()));
 });
 
+test("portada: el carrusel avanza y vuelve, y la calculadora usa los números escritos", async ({ page }) => {
+  await page.goto("/");
+  const pista = page.getByRole("list", { name: "Situaciones que resuelve DeveloClick" });
+  const [anterior, siguiente] = [page.getByRole("button", { name: "Anterior" }), page.getByRole("button", { name: "Siguiente" })];
+  const x = () => pista.evaluate((e) => e.scrollLeft);
+  await expect(anterior).toHaveAttribute("aria-disabled", "true");
+  await siguiente.click();
+  await expect.poll(x).toBeGreaterThan(200);
+  await expect(anterior).toHaveAttribute("aria-disabled", "false");
+  await pista.evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: "instant" }));
+  await expect(siguiente).toHaveAttribute("aria-disabled", "true");
+
+  await page.getByLabel(/^Horas a la semana/).fill("6");
+  await page.getByLabel(/^Lo que te cuesta una hora/).fill("15");
+  const resultado = page.locator("[aria-live]").filter({ hasText: "al mes" });
+  await expect(resultado).toContainText("S/ 390"); // 6 × 15 × 52 / 12
+  await expect(resultado).toContainText("3.0 horas al mes"); // 45 / 15
+  await page.getByLabel(/^Lo que te cuesta una hora/).fill("0");
+  await expect(resultado).toContainText("Escribe cuánto te cuesta la hora");
+});
+
 test("contacto: valida, guarda con origen y no se puede leer desde fuera", async ({ page }, info) => {
   await page.setExtraHTTPHeaders(ipNueva());
   const correo = `lead-${info.project.name}-${Date.now()}@prueba.test`;

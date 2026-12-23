@@ -33,14 +33,22 @@ export function Captura({ archivo, alt, ancho, alto, prioridad, pie, sizes }: { 
   );
 }
 
-export function FilaApp({ app }: { app: App }) {
+export function TarjetaApp({ app, nivel: H = "h3" }: { app: App; nivel?: "h2" | "h3" }) {
   return (
-    <Link href={`/apps/${app.slug}`} className="group grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-2 border-t border-borde py-6 transition-colors hover:border-navy sm:grid-cols-[2.5rem_13rem_1fr_auto_1.25rem] sm:items-baseline">
-      <span className="text-rojo sm:self-center"><IconoApp icono={app.icono} /></span>
-      <h3 className="titulo-3 group-hover:text-rojo">{app.nombre}</h3>
-      <p className="col-start-2 text-gris sm:col-start-auto">{app.resumen}</p>
-      <span className="col-start-2 sm:col-start-auto"><EtiquetaEstado estado={app.estado} /></span>
-      <ArrowRight aria-hidden className="hidden size-5 self-center text-gris transition-transform group-hover:translate-x-1 group-hover:text-rojo sm:block" />
+    <Link href={`/apps/${app.slug}`} className="group flex h-full flex-col overflow-hidden rounded-panel border border-borde-fuerte bg-white transition-[border-color,box-shadow] hover:border-navy hover:shadow-captura">
+      <div className="flex-1 p-6 sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <span className="text-rojo"><IconoApp icono={app.icono} /></span>
+          <EtiquetaEstado estado={app.estado} />
+        </div>
+        <H className="mt-4 flex items-center gap-2 text-2xl font-semibold tracking-[-0.025em]">{app.nombre}<ArrowRight aria-hidden className="size-5 text-rojo transition-transform group-hover:translate-x-1" /></H>
+        <p className="mt-2 text-gris">{app.resumen}</p>
+      </div>
+      {app.capturas && (
+        <div className="ml-6 h-44 overflow-hidden rounded-tl-panel border-t border-l border-borde-fuerte sm:ml-7 sm:h-52">
+          <Image src={`/producto/${app.capturas.principal.archivo}`} alt="" width={app.capturas.principal.ancho} height={app.capturas.principal.alto} sizes="(min-width: 48rem) 560px, 100vw" className="h-auto w-full max-w-none origin-top-left transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+        </div>
+      )}
     </Link>
   );
 }
@@ -97,7 +105,7 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
 export function CierreCta({ titulo, texto, app }: { titulo: string; texto: string; app?: string }) {
   const a = accionPrincipal(app ? `?app=${app}` : "");
   return (
-    <section className="oscuro relative overflow-hidden border-b border-white/15">
+    <section className="oscuro relative overflow-clip border-b border-white/15">
       <Anillos className="-top-80 -right-80 size-[36rem] md:-top-24 md:-right-20" />
       <div className="contenedor relative py-20 md:py-28">
         <h2 className="titulo-1 max-w-[18ch]">{titulo}</h2>
@@ -115,7 +123,7 @@ export function CierreCta({ titulo, texto, app }: { titulo: string; texto: strin
 /** Cabecera azul de las páginas interiores. */
 export function Portada({ migas, titulo, entrada, children }: { migas: ReactNode; titulo: string; entrada: string; children?: ReactNode }) {
   return (
-    <section className="oscuro relative overflow-hidden">
+    <section className="oscuro relative overflow-clip">
       <Anillos className="-top-88 -right-88 size-[38rem] md:-top-32 md:-right-32" />
       <div className="contenedor relative pt-8 pb-16 md:pb-20">
         {migas}

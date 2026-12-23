@@ -11,7 +11,7 @@ export const metadata = metadatos({
 
 export default function Contacto() {
   return (
-    <section className="oscuro relative overflow-hidden border-b border-white/15">
+    <section className="oscuro relative overflow-clip border-b border-white/15">
     <Anillos className="-bottom-64 -left-64 size-[42rem]" />
     <div className="contenedor relative pt-8 pb-24">
       <Migas ruta={[{ nombre: "Contacto", href: "/contacto" }]} />

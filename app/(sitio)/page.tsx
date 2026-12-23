@@ -1,14 +1,16 @@
-import { ArrowRight, Check } from "lucide-react";
-import { getImageProps } from "next/image";
+import { ArrowRight, Boxes, CalendarClock, Check, FileText, ShoppingCart } from "lucide-react";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Anillos } from "@/componentes/sitio/anillos";
 import { Captura, CierreCta, EtiquetaEstado, Planes, Preguntas } from "@/componentes/sitio/bloques";
+import { CalculadoraTiempo } from "@/componentes/sitio/calculadora-tiempo";
+import { Carrusel } from "@/componentes/sitio/carrusel";
 import { IconoApp } from "@/componentes/sitio/icono-app";
 import { Recorrido } from "@/componentes/sitio/recorrido";
 import { metadatos } from "@/componentes/sitio/seo";
 import { BotonEnlace } from "@/componentes/ui/boton";
 import { clases } from "@/lib/clases";
-import { APPS, DIAS_PRUEBA, FACTURA_ELECTRONICA, PLANES } from "@/lib/catalogo";
+import { APPS, DIAS_PRUEBA, FACTURA_ELECTRONICA, PLANES, SECTORES } from "@/lib/catalogo";
 import { accionPrincipal, PLATAFORMA_ACTIVA } from "@/lib/site";
 import { PAGOS_ACTIVOS } from "@/modulos/pagos/mercadopago";
 
@@ -40,11 +42,37 @@ const RESPALDO = [
   { t: "Decimos los límites", d: "Cada aplicación publica lo que no hace. Si no te conviene, lo sabrás antes de pagar." },
 ];
 
-const PROBLEMAS = [
-  { hoy: "El Excel dice 14, en el estante hay 9.", con: "Cada movimiento queda registrado con fecha y responsable.", href: "/apps/inventario", app: "Inventario" },
-  { hoy: "Te enteras de que falta un producto cuando lo piden.", con: "Una lista con todo lo que llegó a su mínimo.", href: "/apps/inventario", app: "Inventario" },
-  { hoy: "No sabes qué cotizaciones siguen sin respuesta.", con: "Todas en una lista, con su vencimiento.", href: "/apps/cotizaciones", app: "Cotizaciones" },
-  { hoy: "Vendes al crédito a quien todavía te debe.", con: "La deuda del cliente a la vista antes de vender.", href: "/apps/cuentas-por-cobrar", app: "Cuentas por cobrar con Ventas" },
+type Caso = { titulo: string; hoy: string; con: string; href: string; enlace: string };
+const deSector = (slug: string, n: number): Caso => {
+  const x = SECTORES.find((y) => y.slug === slug)!;
+  return { ...x.situaciones[n], href: `/soluciones/${slug}`, enlace: x.nombre };
+};
+const CASOS: Caso[] = [
+  { titulo: "El stock no cuadra", hoy: "El Excel dice 14, en el estante hay 9.", con: "Cada movimiento queda registrado con fecha y responsable.", href: "/apps/inventario", enlace: "Inventario" },
+  { titulo: "Cotizaciones olvidadas", hoy: "No sabes qué cotizaciones siguen sin respuesta.", con: "Todas en una lista, con su vencimiento y la próxima acción.", href: "/apps/cotizaciones", enlace: "Cotizaciones" },
+  deSector("ferreterias", 1),
+  { titulo: "Créditos a ciegas", hoy: "Vendes al crédito a quien todavía te debe.", con: "La deuda del cliente a la vista antes de vender.", href: "/apps/cuentas-por-cobrar", enlace: "Cuentas por cobrar con Ventas" },
+  deSector("distribuidoras", 0),
+  deSector("ferreterias", 2),
+  deSector("distribuidoras", 1),
+  { titulo: "El cierre del día", hoy: "Para saber cuánto vendiste, juntas cuadernos y mensajes.", con: "Lo vendido por día, producto y vendedor, ya sumado.", href: "/apps/ventas", enlace: "Clientes y ventas" },
+];
+
+const FLUJO = [
+  { I: FileText, t: "Cotización aceptada", d: "Pasa a venta sin volver a escribirla" },
+  { I: ShoppingCart, t: "Venta registrada", d: "Con uno o varios métodos de pago" },
+  { I: Boxes, t: "Stock descontado", d: "En el mismo paso" },
+  { I: CalendarClock, t: "Saldo por cobrar", d: "Con su fecha de vencimiento" },
+];
+
+const ROLES = [
+  ["Propietario", "todo, incluido el plan"], ["Administrador", "anula, configura e invita"], ["Empleado", "registra y vende"], ["Solo lectura", "consulta y exporta"],
+];
+
+const TRANQUILIDAD = [
+  { t: "Al terminar la prueba no se cobra nada", d: "Nunca pedimos tu tarjeta para empezar. Si no contratas, el acceso se pausa." },
+  { t: "Tus datos no se borran por eso", d: "Si vuelves, los encuentras como estaban. Si te vas, puedes pedirnos una copia." },
+  { t: "Cancelas cuando quieras", d: "Sin permanencia. Conservas el acceso hasta terminar el mes pagado." },
 ];
 
 const PASOS = [
@@ -54,6 +82,8 @@ const PASOS = [
 ];
 
 const FAQ = [
+  { p: "¿Necesito instalar algo o comprar un equipo?", r: "No. Funciona en el navegador del celular, la tablet o la computadora que ya tienes. Sí necesitas internet." },
+  { p: "¿Cuánto demoro en empezar?", r: "Depende de tu lista. Si la tienes en Excel, la pegas y ves los errores marcados antes de guardar. También puedes empezar solo con una familia de productos." },
   { p: "¿Tengo que contratar todas las aplicaciones?", r: "No. Puedes contratar solo la que necesitas y sumar otras después sin volver a cargar tus datos." },
   { p: "¿Emiten facturas electrónicas de SUNAT?", r: FACTURA_ELECTRONICA ? "Sí, en soles y desde Clientes y ventas. Necesitas tu propia cuenta de Nubefact, que se contrata y paga aparte. No cubre detracciones, percepciones, exportación ni guías de remisión." : "Todavía no. Nuestras aplicaciones conviven con el sistema con el que hoy emites tus comprobantes. Estamos preparando la emisión desde Clientes y ventas y la anunciaremos cuando esté probada." },
   { p: "¿Qué significa acceso anticipado?", r: PLATAFORMA_ACTIVA ? "Que la aplicación ya funciona y puedes usarla, pero es nueva y mejora seguido con lo que nos cuentan sus primeros negocios." : "Que la aplicación funciona, pero abrimos cuentas de a poco para acompañar a cada negocio en la puesta en marcha." },
@@ -69,7 +99,7 @@ export default function Inicio() {
   const { props: escritorio } = getImageProps({ src: "/producto/productos.png", width: 2400, height: 1440, sizes: "(min-width: 64rem) 800px, 100vw", alt, loading: "eager", fetchPriority: "high" });
   return (
     <>
-      <section className="oscuro relative overflow-hidden">
+      <section className="oscuro relative overflow-clip">
         <Anillos className="-right-80 -bottom-72 size-[52rem] lg:-top-24 lg:right-auto lg:bottom-auto lg:left-1/2" />
         <div className="contenedor relative grid gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14 lg:py-24">
           <div>
@@ -83,7 +113,7 @@ export default function Inicio() {
               {["Sin tarjeta", "Sin instalar nada", "Sin permanencia"].map((x) => <li key={x} className="flex items-center gap-2"><Check aria-hidden className="size-4 text-white" />{x}</li>)}
             </ul>
           </div>
-          <figure>
+          <figure className="parallax-inicio">
             <div className="relative mx-auto max-w-[280px] sm:max-w-none lg:-mr-[max(8rem,calc((100vw-74rem)/2+6rem))]">
               <picture>
                 <source media="(max-width: 639px)" srcSet={celular.srcSet} sizes={celular.sizes} width={580} height={1160} />
@@ -133,19 +163,65 @@ export default function Inicio() {
       </section>
 
       <section className="contenedor seccion">
-        <h2 className="titulo-2">Lo que cambia en tu día a día.</h2>
-        <div className="mt-12 overflow-hidden rounded-panel border border-borde-fuerte">
-          <div aria-hidden className="hidden grid-cols-2 text-sm font-medium md:grid"><span className="bg-fondo px-8 py-4 text-gris">Hoy</span><span className="bg-navy px-8 py-4 text-white">Con DeveloClick</span></div>
-          {PROBLEMAS.map((p, i) => (
-            <div key={p.hoy} className={clases("grid md:grid-cols-2", i > 0 && "border-t border-borde-fuerte md:border-borde")}>
-              <p className="bg-fondo px-6 py-5 text-lg text-gris md:px-8 md:py-7"><span className="mb-1 block text-sm md:hidden">Hoy</span>{p.hoy}</p>
-              <div className="px-6 py-5 md:px-8 md:py-7">
-                <p className="text-lg font-medium"><span className="mb-1 block text-sm font-normal text-gris md:hidden">Con DeveloClick</span>{p.con}</p>
-                <Link href={p.href} className="mt-1.5 inline-block text-[0.9375rem] text-rojo underline underline-offset-4 hover:text-rojo-oscuro">{p.app}</Link>
+        <Carrusel etiqueta="Situaciones que resuelve DeveloClick" titulo={<h2 className="titulo-2 max-w-[20ch]">¿Cuál de estas te pasó esta semana?</h2>}>
+          {CASOS.map((c) => (
+            <article key={c.titulo} className="flex w-full flex-col overflow-hidden rounded-panel border border-borde-fuerte">
+              <div className="bg-fondo p-6"><h3 className="text-sm text-gris">{c.titulo}</h3><p className="mt-3 min-h-20 text-lg text-gris">{c.hoy}</p></div>
+              <div className="flex flex-1 flex-col bg-navy p-6 text-white">
+                <p className="text-sm text-white/70">Con DeveloClick</p>
+                <p className="mt-3 text-lg font-medium">{c.con}</p>
+                <Link href={c.href} className="mt-auto pt-6 text-[0.9375rem] underline underline-offset-4 focus-visible:outline-white">{c.enlace}</Link>
+              </div>
+            </article>
+          ))}
+        </Carrusel>
+      </section>
+
+      <section className="border-t border-borde bg-fondo seccion">
+        <div className="contenedor">
+          <h2 className="titulo-2 max-w-[22ch]">Lo escribes una vez y se actualiza todo.</h2>
+          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+            <div className="rounded-panel border border-borde-fuerte bg-white p-6 sm:p-8 lg:col-span-2">
+              <h3 className="text-2xl font-semibold tracking-[-0.025em]">De la cotización a la cobranza</h3>
+              <p className="mt-2 max-w-[52ch] text-gris">Con las cuatro aplicaciones, cada paso deja listo el siguiente.</p>
+              <ol className="mt-8 grid gap-6 sm:grid-cols-4 sm:gap-4">
+                {FLUJO.map(({ I, t, d }, i) => (
+                  <li key={t} className="relative flex gap-4 sm:block">
+                    {i < FLUJO.length - 1 && <span aria-hidden className="traza absolute top-6 left-12 hidden h-0.5 w-[calc(100%-2rem)] bg-rojo sm:block" />}
+                    <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-navy text-white"><I aria-hidden className="size-5" strokeWidth={1.7} /></span>
+                    <div className="sm:mt-4"><p className="font-semibold">{t}</p><p className="mt-1 text-[0.9375rem] text-gris">{d}</p></div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="relative h-[30rem] overflow-clip rounded-panel bg-navy p-6 text-white sm:p-8 lg:row-span-2 lg:h-auto">
+              <h3 className="text-2xl font-semibold tracking-[-0.025em]">En el mostrador, el almacén o la calle</h3>
+              <p className="mt-2 text-white/75">Todos miran el mismo stock desde su celular.</p>
+              <div className="parallax absolute inset-x-0 top-40 mx-auto w-[15.5rem] sm:top-36 lg:top-44 [--desde:4rem] [--hasta:-2rem]">
+                <Image src="/producto/movil.png" alt="Lista de productos de Inventario en un celular." width={580} height={1160} sizes="248px" className="h-auto w-full rounded-[1.5rem] border-4 border-navy-soft" />
               </div>
             </div>
-          ))}
+            <div className="rounded-panel border border-borde-fuerte bg-white p-6 sm:p-8">
+              <h3 className="text-xl font-semibold tracking-[-0.02em]">Cada persona con su acceso</h3>
+              <dl className="mt-5">{ROLES.map(([rol, que]) => <div key={rol} className="flex justify-between gap-4 border-t border-borde py-2.5 text-[0.9375rem]"><dt className="font-medium">{rol}</dt><dd className="text-right text-gris">{que}</dd></div>)}</dl>
+            </div>
+            <div className="flex flex-col overflow-hidden rounded-panel border border-borde-fuerte bg-white">
+              <div className="p-6 sm:p-8 sm:pb-6"><h3 className="text-xl font-semibold tracking-[-0.02em]">Reportes ya sumados</h3><p className="mt-2 text-gris">Ventas, ganancia bruta y lo que más sale.</p></div>
+              <div className="relative ml-6 min-h-48 flex-1 overflow-hidden rounded-tl-panel border-t border-l border-borde-fuerte sm:ml-8">
+                <Image src="/producto/reportes.png" alt="Reporte de ventas del mes con totales y ganancia bruta." width={2000} height={1300} sizes="640px" className="absolute top-0 -left-[6.85rem] h-auto w-[36rem] max-w-none" />
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <section className="contenedor seccion">
+        <div className="grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:items-end">
+          <h2 className="titulo-2 max-w-[18ch]">¿Cuánto te cuesta llevarlo a mano?</h2>
+          <p className="entrada max-w-[48ch]">Cambia el ejemplo por tus números. No guardamos lo que escribes.</p>
+        </div>
+        <div className="mt-10"><CalculadoraTiempo plan={PLANES[0].pen} /></div>
+        <BotonEnlace href={accion.href} className="group mt-8 min-h-12 px-7">Comprobarlo gratis<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" /></BotonEnlace>
       </section>
 
       <section className="border-t border-borde bg-fondo seccion">
@@ -167,7 +243,7 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="oscuro relative overflow-hidden seccion">
+      <section className="oscuro relative overflow-clip seccion">
         <Anillos className="-bottom-72 -left-64 hidden size-[40rem] lg:block" />
         <div className="contenedor relative grid gap-12 lg:grid-cols-[1fr_1.7fr]">
           <div>
@@ -186,6 +262,9 @@ export default function Inicio() {
           <Link href="/precios" className="group inline-flex items-center gap-1.5 font-medium text-rojo underline-offset-4 hover:underline">Comparar los planes <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" /></Link>
         </div>
         <div className="mt-12"><Planes /></div>
+        <ul className="mt-16 grid gap-8 md:grid-cols-3">
+          {TRANQUILIDAD.map((x) => <li key={x.t} className="border-t-2 border-navy pt-5"><h3 className="titulo-3">{x.t}</h3><p className="mt-2 text-gris">{x.d}</p></li>)}
+        </ul>
       </section>
 
       <section className="border-t border-borde bg-fondo seccion">

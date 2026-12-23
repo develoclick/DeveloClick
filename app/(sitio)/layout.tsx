@@ -9,7 +9,7 @@ import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export default function SitioLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="sitio">
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-4 focus:py-2">Saltar al contenido</a>
       <JsonLd datos={{
         "@context": "https://schema.org",
@@ -24,6 +24,6 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       <Origen />
       <Analitica />
       {process.env.VERCEL && <Analytics />}
-    </>
+    </div>
   );
 }

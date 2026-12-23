@@ -18,7 +18,7 @@ export function ListaApps({ filas, categorias }: { filas: { slug: string; catego
           </button>
         ))}
       </div>
-      <div className="mt-8 border-b border-borde">
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
         {filas.map((f) => <div key={f.slug} hidden={activa !== null && !f.categorias.includes(activa)}>{f.fila}</div>)}
       </div>
     </>

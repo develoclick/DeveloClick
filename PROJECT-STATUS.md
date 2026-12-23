@@ -78,7 +78,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 
 ## Diseño de la web pública (23 de diciembre)
 
-Rediseño visual sin tocar lógica ni panel: bloques azul marino, los anillos del logotipo como único recurso decorativo, recorrido por pestañas en la portada y precios en soles primero. **No hay testimonios, logotipos de clientes ni cifras de resultados** porque todavía no existen; ese lugar lo ocupan condiciones comprobables. Cuando un cliente autorice por escrito su testimonio, va después del recorrido de aplicaciones.
+Rediseño visual sin tocar lógica ni panel: bloques azul marino, los anillos del logotipo como único recurso decorativo, recorrido por pestañas en la portada y precios en soles primero. Suma carrusel de situaciones, cuadrícula de integración, calculadora de tiempo (multiplica lo que escribe el visitante, no promete ahorro) y parallax en CSS; con «reducir movimiento» no se anima nada. **No hay testimonios, logotipos de clientes ni cifras de resultados** porque todavía no existen; ese lugar lo ocupan condiciones comprobables. Cuando un cliente autorice por escrito su testimonio, va después del recorrido de aplicaciones.
 
 ## Volver atrás
 

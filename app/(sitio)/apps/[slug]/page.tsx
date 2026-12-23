@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Anillos } from "@/componentes/sitio/anillos";
-import { Captura, CierreCta, EtiquetaEstado, Preguntas } from "@/componentes/sitio/bloques";
+import { Captura, CierreCta, EtiquetaEstado, Preguntas, TarjetaApp } from "@/componentes/sitio/bloques";
 import { FormularioLead } from "@/componentes/sitio/formulario-lead";
 import { IconoApp } from "@/componentes/sitio/icono-app";
 import { JsonLd, Migas, metadatos } from "@/componentes/sitio/seo";
@@ -21,6 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return app ? metadatos({ titulo: app.tituloSeo, descripcion: app.descripcionSeo, ruta: `/apps/${app.slug}` }) : {};
 }
 
+/** Filas de tres; las que sobran al final se reparten el ancho para no dejar huecos. */
+const celda = (i: number, n: number) => {
+  const sobra = n % 3;
+  if (sobra === 1 && i >= n - 4) return "sm:col-span-3";
+  if (sobra === 2 && i >= n - 2) return "sm:col-span-3";
+  return "sm:col-span-3 lg:col-span-2";
+};
+
 export default async function PaginaApp({ params }: Props) {
   const app = appPorSlug((await params).slug);
   if (!app) notFound();
@@ -37,7 +45,7 @@ export default async function PaginaApp({ params }: Props) {
           offers: { "@type": "Offer", price: plan.usd, priceCurrency: "USD" },
         }} />
       )}
-      <section className={`oscuro relative overflow-hidden ${app.capturas ? "pb-40 md:pb-72" : "pb-16"}`}>
+      <section className={`oscuro relative overflow-clip ${app.capturas ? "pb-40 md:pb-72" : "pb-16"}`}>
         <Anillos className="-top-88 -right-88 size-[38rem] md:-top-32 md:-right-32" />
         <div className="contenedor relative pt-8">
         <Migas ruta={[{ nombre: "Aplicaciones", href: "/apps" }, { nombre: app.nombre, href: `/apps/${app.slug}` }]} />
@@ -75,9 +83,9 @@ export default async function PaginaApp({ params }: Props) {
 
       <section className="contenedor seccion">
         <h2 className="titulo-2">{lista ? `Qué incluye ${app.nombre}` : "Qué queremos que incluya"}</h2>
-        <div className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {app.funciones.map((f) => (
-            <div key={f.titulo}><h3 className="titulo-3">{f.titulo}</h3><p className="mt-2 text-gris">{f.texto}</p></div>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-panel border border-borde-fuerte bg-borde-fuerte sm:grid-cols-6">
+          {app.funciones.map((f, i) => (
+            <div key={f.titulo} className={`bg-white p-6 transition-colors hover:bg-fondo sm:p-7 ${celda(i, app.funciones.length)}`}><h3 className="titulo-3">{f.titulo}</h3><p className="mt-2 text-gris">{f.texto}</p></div>
           ))}
         </div>
       </section>
@@ -126,6 +134,14 @@ export default async function PaginaApp({ params }: Props) {
               <ul className="mt-3 space-y-2">{app.lecturas.map((l) => <li key={l.href}><Link href={l.href} className="text-rojo underline underline-offset-4 hover:text-rojo-oscuro">{l.texto}</Link></li>)}</ul>
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="border-t border-borde bg-fondo seccion">
+        <div className="contenedor">
+          <h2 className="titulo-2">Combínala con</h2>
+          <p className="entrada mt-3 max-w-[55ch]">Cada una funciona sola. Juntas comparten productos y clientes.</p>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">{APPS.filter((a) => a.slug !== app.slug).map((a) => <TarjetaApp key={a.slug} app={a} />)}</div>
         </div>
       </section>
 
