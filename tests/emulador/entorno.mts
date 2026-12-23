@@ -24,6 +24,7 @@ export const ENTORNO = {
   MERCADOPAGO_WEBHOOK_SECRET: SECRETO_MP,
   DATOS_DE_PAGO: "Yape: 900 000 000, cuenta de prueba | Banco de prueba: 000-000",
   CRON_SECRET: "tarea-local",
+  NEXT_PUBLIC_GA_ID: "G-PRUEBA0000",
   NEXT_PUBLIC_VENDEDOR_NOMBRE: "Vendedor de prueba",
   NEXT_PUBLIC_VENDEDOR_RUC: "10000000000",
   NEXT_PUBLIC_LIBRO_RECLAMACIONES: "https://libro.prueba.test/",

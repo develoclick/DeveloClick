@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PreferenciaCookies } from "@/componentes/sitio/analitica";
 import { Logo } from "@/componentes/ui/Logo";
 import { APPS, SECTORES } from "@/lib/catalogo";
 import { LIBRO_RECLAMACIONES, SITE_EMAIL, VENDEDOR, WHATSAPP } from "@/lib/site";
@@ -43,6 +44,7 @@ export function Pie() {
             {LIBRO_RECLAMACIONES && <a href={LIBRO_RECLAMACIONES} className="font-medium text-white underline underline-offset-4">Libro de Reclamaciones</a>}
             <Link href="/privacidad" className="hover:text-white">Privacidad</Link>
             <Link href="/terminos" className="hover:text-white">Términos</Link>
+            <PreferenciaCookies />
           </p>
         </div>
       </div>

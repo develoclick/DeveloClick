@@ -15,7 +15,8 @@ export default defineConfig({
   workers: 4,
   fullyParallel: true,
   reporter: "list",
-  use: { baseURL: URL_WEB, channel: "chrome", locale: "es-PE", timezoneId: "America/Lima", trace: "retain-on-failure" },
+  // Sin aviso de cookies ni Google Analytics, salvo en su propia prueba.
+  use: { storageState: { cookies: [], origins: [{ origin: URL_WEB, localStorage: [{ name: "dc_analitica", value: "no" }] }] }, baseURL: URL_WEB, channel: "chrome", locale: "es-PE", timezoneId: "America/Lima", trace: "retain-on-failure" },
   projects: [
     { name: "escritorio", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "movil", testMatch: "sitio.spec.ts", use: { ...devices["Pixel 7"], channel: "chrome" } },

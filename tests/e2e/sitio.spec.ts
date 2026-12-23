@@ -70,6 +70,44 @@ test("cabeceras de seguridad y privacidad del panel", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/dashboard/);
 });
 
+test.describe("Google Analytics", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test("solo se carga con permiso, se puede retirar y no llega al panel", async ({ page, request }) => {
+    const pedidos: string[] = [];
+    await page.route(/googletagmanager|google-analytics/, (r) => { pedidos.push(r.request().url()); return r.fulfill({ contentType: "text/javascript", body: "" }); });
+    const errores = vigilarConsola(page);
+    const aviso = page.getByRole("region", { name: "Aviso de cookies" });
+    const apagado = () => page.evaluate(() => (window as unknown as Record<string, unknown>)["ga-disable-G-PRUEBA0000"]);
+    const eventos = () => page.evaluate(() => ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? []).map((a) => String(a[1])));
+
+    await page.goto("/precios");
+    await expect(aviso).toBeVisible();
+    expect(await accesibilidad(page)).toEqual([]);
+    expect(pedidos).toEqual([]);
+    await aviso.getByRole("button", { name: "Rechazar" }).click();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Cookies" })).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+    expect(pedidos).toEqual([]);
+
+    await page.getByRole("button", { name: "Cookies" }).click();
+    await aviso.getByRole("button", { name: "Aceptar" }).click();
+    await expect.poll(() => pedidos.length).toBe(1);
+    expect(pedidos[0]).toContain("id=G-PRUEBA0000");
+    expect(await apagado()).toBe(false);
+
+    // Al pasar al registro sin recargar, se cuenta el clic y se deja de medir.
+    await page.getByRole("main").getByRole("link", { name: "Probar 14 días" }).first().click();
+    await expect(page).toHaveURL(/\/registro/);
+    await expect.poll(apagado).toBe(true);
+    expect(await eventos()).toContain("ir_a_registro");
+    expect(errores).toEqual([]);
+
+    expect((await request.get("/")).headers()["content-security-policy"]).toContain("googletagmanager");
+    expect((await request.get("/dashboard", { maxRedirects: 0 })).headers()["content-security-policy"] ?? "").not.toContain("google");
+  });
+});
+
 test("contacto: valida, guarda con origen y no se puede leer desde fuera", async ({ page }, info) => {
   await page.setExtraHTTPHeaders(ipNueva());
   const correo = `lead-${info.project.name}-${Date.now()}@prueba.test`;

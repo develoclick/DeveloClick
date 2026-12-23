@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { ReactNode } from "react";
+import { Analitica } from "@/componentes/sitio/analitica";
 import { Cabecera } from "@/componentes/sitio/cabecera";
 import { Origen } from "@/componentes/sitio/origen";
 import { Pie } from "@/componentes/sitio/pie";
@@ -21,6 +22,7 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       <main id="contenido">{children}</main>
       <Pie />
       <Origen />
+      <Analitica />
       {process.env.VERCEL && <Analytics />}
     </>
   );

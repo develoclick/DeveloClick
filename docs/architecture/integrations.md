@@ -6,6 +6,7 @@
 | AWS (aviso de leads) | Ya existía. Ahora se llama desde el servidor; **envío real no probado** | `LEADS_ENDPOINT=off` lo apaga |
 | Resend | Funciona: llegó la confirmación de registro | No envía ni lo aparenta; la invitación muestra un enlace para copiar |
 | Vercel Analytics | Activa desde antes | — |
+| Google Analytics 4 | ID en `lib/analitica.ts`. Solo en la web pública y con permiso del visitante. La captura automática de datos de formularios debe estar apagada en Google | — |
 | Search Console | Variable lista | No se agrega la etiqueta |
 | WhatsApp | Variable lista | No se muestra |
 | Mercado Pago | Probado con cuentas de prueba; apagado en producción. Ver [subscriptions.md](subscriptions.md) | La pantalla Plan pide escribirnos; el webhook responde 404 |

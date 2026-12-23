@@ -4,6 +4,7 @@ import { track } from "@vercel/analytics";
 import { useActionState, useEffect, useRef } from "react";
 import { Area, Aviso, Campo, Selector } from "@/componentes/ui/campo";
 import { Enviar } from "@/componentes/ui/enviar";
+import { evento } from "@/lib/analitica";
 import { enviarLead } from "@/lib/leads";
 
 const APPS = [
@@ -37,7 +38,7 @@ export function FormularioLead({ app }: { app?: string }) {
     } catch { /* sin almacenamiento */ }
   }, []);
 
-  useEffect(() => { if (estado.ok) track("lead_enviado"); }, [estado.ok]);
+  useEffect(() => { if (estado.ok) { track("lead_enviado"); evento("generate_lead"); } }, [estado.ok]);
 
   if (estado.ok) {
     return (

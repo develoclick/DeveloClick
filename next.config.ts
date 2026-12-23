@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { GA_ID } from "./lib/analitica";
 
 /**
  * Content Security Policy — variante compatible con generación estática.
@@ -19,7 +20,8 @@ import type { NextConfig } from "next";
  */
 const esDesarrollo = process.env.NODE_ENV === "development";
 
-const csp = [
+/** Google Analytics solo se permite si está configurado, y nunca en el panel. */
+const csp = (ga: boolean) => [
   "default-src 'self'",
   // 'unsafe-inline' es necesario aquí: Next inyecta scripts inline propios
   // (payload RSC) cuyo contenido cambia en cada build, así que no se pueden
@@ -29,16 +31,16 @@ const csp = [
   // del overlay de errores, y va.vercel-scripts.com es la build de depuración
   // de la analítica. En producción la analítica se sirve desde /_vercel/, es
   // decir mismo origen, así que no hace falta ningún dominio externo.
-  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}${ga ? " https://www.googletagmanager.com" : ""}`,
   // next/image y React escriben atributos style en línea.
   "style-src 'self' 'unsafe-inline'",
   // data: y blob: los necesita next/image para los placeholders.
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${ga ? " https://www.googletagmanager.com https://*.google-analytics.com" : ""}`,
   // next/font autoaloja las tipografías en build: sin dominio externo.
   "font-src 'self'",
-  // El navegador solo habla con este dominio: Supabase, el correo y el
+  // Salvo la medición, el navegador solo habla con este dominio: Supabase, el correo y el
   // receptor de leads se llaman siempre desde el servidor.
-  "connect-src 'self'",
+  `connect-src 'self'${ga ? " https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -47,7 +49,7 @@ const csp = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
+  { key: "Content-Security-Policy", value: csp(Boolean(GA_ID)) },
   // Evita que el navegador adivine el tipo MIME (vector clásico de XSS).
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Impide que el sitio se incruste en iframes de terceros (clickjacking).
@@ -84,7 +86,11 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
 
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Gana la última regla que coincide.
+      ...["/dashboard/:path*", "/admin/:path*"].map((source) => ({ source, headers: [{ key: "Content-Security-Policy", value: csp(false) }] })),
+    ];
   },
 
   /**
