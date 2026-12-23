@@ -10,7 +10,7 @@ type Doc = Record<string, unknown> & { items: { subtotal: string; igv: string; t
 const suscripciones = new Map<string, Record<string, unknown>>();
 const cobros = new Map<string, Record<string, unknown>>();
 const documentos = new Map<string, { cuerpo: Doc; aceptado: boolean; baja?: boolean }>();
-/** Por cuenta de Nubefact: normal | caido (registra pero no responde) | sunat (SUNAT demora). */
+/** Por cuenta de Nubefact: normal | caido (registra pero no responde) | sunat (SUNAT demora) | sinbaja (SUNAT rechaza la baja). */
 const modos = new Map<string, string>();
 const c2 = (x: unknown) => Math.round(Number(x || 0) * 100);
 
@@ -36,7 +36,7 @@ function nubefact(cuenta: string, d: Doc): [number, object] | null {
   }
   if (!ya) return [400, { errors: "El documento no existe", codigo: 24 }];
   if (d.operacion === "generar_anulacion") { ya.baja = true; return [200, { sunat_ticket_numero: "1", aceptada_por_sunat: false }]; }
-  if (d.operacion === "consultar_anulacion") return [200, { aceptada_por_sunat: true }];
+  if (d.operacion === "consultar_anulacion") return [200, modo === "sinbaja" ? { aceptada_por_sunat: false, sunat_description: "Comprobante a dar de baja no se encuentra registrado en SUNAT" } : { aceptada_por_sunat: true }];
   if (modo !== "sunat") ya.aceptado = true;
   return [200, respuesta(ya)];
 }

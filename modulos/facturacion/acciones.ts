@@ -126,11 +126,13 @@ export async function anularDocumento(_: Estado, datos: FormData): Promise<Estad
   const r = z.object({ id: z.uuid(), motivo: texto(3, 100, "Escribe el motivo") }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
   const d = await documento(c, r.data.id);
-  if (!d || (d.status !== "accepted" && d.status !== "sent")) return { ok: false, mensaje: mensajeDe({ message: "estado_invalido" }) };
+  if (!d) return { ok: false, mensaje: mensajeDe({ message: "no_encontrado" }) };
+  // SUNAT solo da de baja lo que ya tiene registrado.
+  if (d.status !== "accepted") return { ok: false, mensaje: "Para comunicar la baja, SUNAT debe haber aceptado el comprobante. Consulta su estado y vuelve a intentarlo.", valores: valoresDe(datos) };
   try {
     const problema = await pedirBaja(c.empresa.id, d, r.data.motivo);
     refrescar();
-    return problema ? { ok: false, mensaje: problema, valores: valoresDe(datos) } : { ok: true, mensaje: "Baja enviada a SUNAT." };
+    return problema ? { ok: false, mensaje: problema, valores: valoresDe(datos) } : { ok: true, mensaje: "Baja enviada. Consulta el estado para saber si SUNAT la aceptó." };
   } catch { return CAIDA; }
 }
 

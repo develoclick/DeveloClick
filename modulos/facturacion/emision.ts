@@ -2,7 +2,7 @@ import "server-only";
 import { descifrar } from "@/lib/cifrado";
 import { fechaEn } from "@/lib/cotizacion";
 import { clienteServicio } from "@/lib/supabase/servicio";
-import { armar, esElMismo, estadoDe, type EstadoDocumento, type Respuesta, type VentaFacturable } from "./comprobante";
+import { armar, esElMismo, estadoBaja, estadoDe, type EstadoDocumento, type Respuesta, type VentaFacturable } from "./comprobante";
 import type { Documento } from "./datos";
 import { llamar, type Resultado } from "./nubefact";
 
@@ -21,6 +21,7 @@ async function abrir(org: string) {
   };
   return { credenciales, guardar, prueba: data.is_demo as boolean, codigoSinImpuesto: data.zero_tax_code as number };
 }
+const mensajeBaja = (r: Respuesta) => (estadoBaja(r) === "accepted" ? `SUNAT no aceptó la baja, así que el comprobante sigue vigente. ${texto(r) ?? ""}`.trim() : texto(r));
 const referencia = (d: Documento) => ({ tipo_de_comprobante: d.type, serie: d.series, numero: d.number });
 
 /**
@@ -66,7 +67,7 @@ export async function consultarEstado(org: string, d: Documento) {
   const baja = d.status === "voiding";
   const r = await llamar(credenciales, { operacion: baja ? "consultar_anulacion" : "consultar_comprobante", ...referencia(d) });
   if (r.tipo !== "ok") return r.mensaje;
-  if (baja) await guardar(d.id, r.datos.aceptada_por_sunat ? "voided" : "voiding", { message: texto(r.datos) });
+  if (baja) await guardar(d.id, estadoBaja(r.datos), { message: mensajeBaja(r.datos) });
   else await guardar(d.id, estadoDe(r.datos), { message: texto(r.datos), pdf_url: enlace(r.datos.enlace_del_pdf), xml_url: enlace(r.datos.enlace_del_xml), cdr_url: enlace(r.datos.enlace_del_cdr) });
   return null;
 }
@@ -76,6 +77,8 @@ export async function pedirBaja(org: string, d: Documento, motivo: string) {
   if (prueba !== d.is_demo) return "La cuenta de Nubefact cambió entre prueba y real desde que se emitió.";
   const r = await llamar(credenciales, { operacion: "generar_anulacion", ...referencia(d), motivo, codigo_unico: "" });
   if (r.tipo !== "ok") return `Nubefact no registró la baja: ${r.mensaje}`;
-  await guardar(d.id, r.datos.aceptada_por_sunat ? "voided" : "voiding", { message: texto(r.datos), reason: motivo });
+  // Primero queda en trámite: la base solo deja volver a «aceptado» desde ahí.
+  await guardar(d.id, "voiding", { message: texto(r.datos), reason: motivo });
+  if (estadoBaja(r.datos) !== "voiding") await guardar(d.id, estadoBaja(r.datos), { message: mensajeBaja(r.datos) });
   return null;
 }

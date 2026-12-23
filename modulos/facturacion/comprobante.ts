@@ -121,6 +121,16 @@ export function estadoDe(r: Respuesta): EstadoDocumento {
 }
 
 /**
+ * Cómo va una baja. Si SUNAT la rechaza, el comprobante sigue vigente.
+ * El texto cubre lo visto en la cuenta DEMO: rechazo por comprobante no registrado.
+ */
+export function estadoBaja(r: Respuesta): "voided" | "voiding" | "accepted" {
+  if (r.aceptada_por_sunat) return "voided";
+  const codigo = Number(r.sunat_responsecode || 0);
+  return (codigo >= 2000 && codigo < 4000) || /no se encuentra registrad|no existe/i.test(`${r.sunat_description ?? ""} ${r.sunat_note ?? ""}`) ? "accepted" : "voiding";
+}
+
+/**
  * Si Nubefact ya tenía ese número, ¿es este comprobante o uno hecho en su panel?
  * El QR lleva RUC | tipo | serie | número | IGV | total | fecha | …
  */

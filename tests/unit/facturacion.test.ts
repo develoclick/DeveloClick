@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { armar, esElMismo, estadoDe, impedimento, repartir, rucValido, type VentaFacturable } from "@/modulos/facturacion/comprobante";
+import { armar, esElMismo, estadoBaja, estadoDe, impedimento, repartir, rucValido, type VentaFacturable } from "@/modulos/facturacion/comprobante";
 
 vi.mock("server-only", () => ({}));
 
@@ -85,6 +85,15 @@ it("interpreta la respuesta sin dar por aceptado lo que no lo está", () => {
   expect(estadoDe({ aceptada_por_sunat: true, anulado: true })).toBe("voided");
   const qr = "20600695771 | 01 | F001 | 000007 | 108.00 | 708.00 | 04-11-2026 | 6 | 20600695771 | hash";
   expect([esElMismo({ cadena_para_codigo_qr: qr }, 708), esElMismo({ cadena_para_codigo_qr: qr }, 700), esElMismo({}, 708)]).toEqual([true, false, null]);
+});
+
+it("una baja rechazada por SUNAT deja vigente el comprobante", () => {
+  expect(estadoBaja({ aceptada_por_sunat: true })).toBe("voided");
+  expect(estadoBaja({ aceptada_por_sunat: false, sunat_description: null })).toBe("voiding");
+  expect(estadoBaja({ aceptada_por_sunat: false, sunat_responsecode: "2105" })).toBe("accepted");
+  expect(estadoBaja({ aceptada_por_sunat: false, sunat_note: "comprobante 20600695771-01-F001-1 no existe" })).toBe("accepted");
+  expect(estadoBaja({ aceptada_por_sunat: false, sunat_soap_error: "Servicio no disponible" })).toBe("voiding");
+  expect(estadoBaja({ aceptada_por_sunat: false, sunat_description: "Comprobante a dar de baja no se encuentra registrado en SUNAT | comprobante 20600695771-01-F001-1 no existe" })).toBe("accepted");
 });
 
 it("el servidor solo llama a Nubefact", async () => {

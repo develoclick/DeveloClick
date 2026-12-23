@@ -54,10 +54,10 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, escribe
         <details className="border-t border-borde">
           <summary className="cursor-pointer px-5 py-4 font-medium">Anular el comprobante</summary>
           <div className="space-y-6 px-5 pb-5">
-            <Formulario accion={anularDocumento}><input type="hidden" name="id" value={activo.id} />
+            {activo.status === "sent" ? <p className="text-sm text-gris">Para comunicar la baja, SUNAT debe haber aceptado el comprobante. Usa «Consultar estado».</p> : <Formulario accion={anularDocumento}><input type="hidden" name="id" value={activo.id} />
               <p className="text-sm text-gris">Comunica la baja a SUNAT. Solo se acepta dentro del plazo; si ya pasó, usa la nota de crédito.</p>
               <CampoF id="motivo-baja" name="motivo" etiqueta="Motivo de la baja" maxLength={100} autoComplete="off" /><Enviar variante="peligro" enviando="Enviando…">Comunicar baja</Enviar>
-            </Formulario>
+            </Formulario>}
             <Formulario accion={emitir} className="border-t border-borde pt-5"><input type="hidden" name="venta" value={venta} /><input type="hidden" name="tipo" value="3" />
               <p className="text-sm text-gris">Anula la operación por el importe total. Para notas parciales usa el panel de Nubefact.</p>
               <CampoF id="motivo-nota" name="motivo" etiqueta="Motivo de la nota" maxLength={100} autoComplete="off" /><Enviar variante="peligro" enviando="Emitiendo…">Emitir nota de crédito</Enviar>

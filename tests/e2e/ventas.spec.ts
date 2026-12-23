@@ -250,13 +250,26 @@ test("comprobantes: boleta, factura, red caída sin duplicar, nota de crédito y
   await vender(page, "Martillo", "1");
   await page.getByRole("button", { name: "Boleta" }).click();
   await expect(page.getByText("Enviado, falta SUNAT")).toBeVisible();
+  await page.getByText("Anular el comprobante").click();
+  await expect(page.getByLabel("Motivo de la nota")).toBeVisible();
+  await expect(page.getByLabel("Motivo de la baja")).toHaveCount(0);
   await modo("normal");
   await page.getByRole("button", { name: "Consultar estado" }).click();
   await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
-  await page.getByText("Anular el comprobante").click();
-  await page.getByLabel("Motivo de la baja").fill("Error de precio");
-  await page.getByRole("button", { name: "Comunicar baja" }).click();
-  await expect(page.getByText("Baja en trámite")).toBeVisible();
+  const darDeBaja = async () => {
+    if (!(await page.getByLabel("Motivo de la baja").isVisible())) await page.getByText("Anular el comprobante").click();
+    await page.getByLabel("Motivo de la baja").fill("Error de precio");
+    await page.getByRole("button", { name: "Comunicar baja" }).click();
+    await expect(page.getByText("Baja en trámite")).toBeVisible();
+  };
+  // Si SUNAT rechaza la baja, el comprobante vuelve a estar vigente y se puede repetir.
+  await modo("sinbaja");
+  await darDeBaja();
+  await page.getByRole("button", { name: "Consultar estado" }).click();
+  await expect(page.getByText(/SUNAT no aceptó la baja, así que el comprobante sigue vigente/)).toBeVisible();
+  await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
+  await modo("normal");
+  await darDeBaja();
   await page.getByRole("button", { name: "Consultar estado" }).click();
   await expect(page.getByText("Anulado", { exact: true })).toBeVisible();
 

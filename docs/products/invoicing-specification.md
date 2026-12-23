@@ -1,6 +1,6 @@
 # Facturación electrónica (Perú)
 
-Estado: **construida; se enciende con `CLAVE_CIFRADO`.** El 23/12/2026 se emitieron en Nubefact DEMO dos boletas (recibidas) y una factura (aceptada). **Sin probar con Nubefact: nota de crédito, baja y cualquier comprobante real.** La web la ofrece solo donde está encendida.
+Estado: **construida; se enciende con `CLAVE_CIFRADO`.** El 23/12/2026 se emitieron en Nubefact DEMO dos boletas (recibidas) y una factura (aceptada). Ese día, la nota de crédito y la baja de FFF1-1 se enviaron y el entorno de prueba las rechazó («no existe»); falta saber si es un límite de la DEMO. **Ninguna anulación se ha aceptado todavía ni hay comprobantes reales.** La web la ofrece solo donde está encendida.
 
 Cada empresa usa **su propia cuenta de Nubefact**, que contrata y paga aparte. DeveloClick no es PSE ni emisor.
 
@@ -18,6 +18,7 @@ Fuera: detracción, percepción, ISC, exportación, dólares, anticipos, operaci
 2. Si no hay respuesta, queda «Sin confirmar». **Reintentar** primero pregunta si ya existe y nunca cambia el número.
 3. Si Nubefact ya tenía ese número, se compara el importe con el del QR: si no coincide, no se da por bueno.
 4. Lo que Nubefact rechaza sin registrar se puede descartar; si era el último número, se reutiliza.
+5. Si SUNAT rechaza una baja, el comprobante vuelve a «Aceptado» con el motivo. Solo se pide la baja de lo ya aceptado.
 
 ## Credenciales
 
