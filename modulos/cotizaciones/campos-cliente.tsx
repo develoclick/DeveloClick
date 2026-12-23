@@ -1,4 +1,4 @@
-import { CampoF } from "@/componentes/panel/formulario";
+import { AreaF, CampoF } from "@/componentes/panel/formulario";
 import type { Cliente } from "./datos";
 
 export function CamposCliente({ c, fiscal }: { c?: Cliente; fiscal: string }) {
@@ -12,6 +12,7 @@ export function CamposCliente({ c, fiscal }: { c?: Cliente; fiscal: string }) {
         <CampoF name="correo" type="email" etiqueta="Correo" opcional defaultValue={c?.email ?? ""} />
       </div>
       <CampoF name="direccion" etiqueta="Dirección" opcional defaultValue={c?.address ?? ""} />
+      <AreaF name="notas" etiqueta="Notas internas" opcional maxLength={4000} defaultValue={c?.notes ?? ""} ayuda="Solo las ve tu equipo." />
     </>
   );
 }

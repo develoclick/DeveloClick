@@ -12,17 +12,20 @@ import { cambiarEstado, copiarCotizacion, eliminarBorrador, guardarSeguimiento }
 import { leerCliente, leerCotizacion, stockDe, versiones } from "@/modulos/cotizaciones/datos";
 import { ESTADOS } from "@/modulos/cotizaciones/estados";
 import { EtiquetaCotizacion } from "@/modulos/cotizaciones/tabla";
+import { ventaDeCotizacion } from "@/modulos/ventas/datos";
 
 export const metadata: Metadata = { title: "Cotización" };
 
 export default async function PaginaCotizacion({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase, empresa, puedeEscribir } = await exigirApp("cotizaciones");
+  const { supabase, empresa, apps, puedeEscribir } = await exigirApp("cotizaciones");
   const { id } = await params;
   const x = await leerCotizacion(supabase, empresa.id, id);
   if (!x) notFound();
   const { cotizacion: c, lineas } = x;
   const [cliente, otras, stock] = await Promise.all([c.customer_data ?? leerCliente(supabase, empresa.id, c.customer_id), versiones(supabase, empresa.id, c), stockDe(supabase, empresa.id, lineas)]);
   const borrador = c.state === "draft", enviada = c.state === "sent" || c.state === "expired", cerrada = c.state === "accepted" || c.state === "rejected";
+  const conVentas = apps.includes("ventas");
+  const venta = conVentas && c.state === "accepted" ? await ventaDeCotizacion(supabase, empresa.id, id) : null;
   const oculto = <input type="hidden" name="id" value={id} />;
   const conDescuento = lineas.some((l) => l.discount > 0);
 
@@ -97,8 +100,10 @@ export default async function PaginaCotizacion({ params }: { params: Promise<{ i
           )}
           {cerrada && (
             <Panel titulo={ESTADOS[c.state].texto}>
-              <div className="p-5"><p className="text-gris">{c.closed_at && `Registrado el ${fechaLarga(c.closed_at)}.`}{c.state === "accepted" && " El stock no se descuenta solo: registra la salida cuando entregues."}</p>
-                {puedeEscribir && <Formulario accion={cambiarEstado} className="mt-3">{oculto}<input type="hidden" name="estado" value="sent" /><Enviar variante="secundario">Volver a «Enviada»</Enviar></Formulario>}</div>
+              <div className="p-5"><p className="text-gris">{c.closed_at && `Registrado el ${fechaLarga(c.closed_at)}.`}{c.state === "accepted" && !conVentas && " El stock no se descuenta solo: registra la salida cuando entregues."}</p>
+                {venta ? <p className="mt-3">Vendida en <Link href={`/dashboard/ventas/${venta.id}`} className="text-rojo underline underline-offset-4">{venta.code}</Link>.</p>
+                  : conVentas && c.state === "accepted" && puedeEscribir && <BotonEnlace href={`/dashboard/ventas/nueva?cotizacion=${id}`} className="mt-3 w-full">Convertir en venta</BotonEnlace>}
+                {puedeEscribir && !venta && <Formulario accion={cambiarEstado} className="mt-3">{oculto}<input type="hidden" name="estado" value="sent" /><Enviar variante="secundario">Volver a «Enviada»</Enviar></Formulario>}</div>
             </Panel>
           )}
           {(borrador || enviada) && (puedeEscribir || c.next_action) && (

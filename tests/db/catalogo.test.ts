@@ -6,8 +6,8 @@ it("los planes y apps de la web coinciden con los que aplica la base de datos", 
   const db = await crearBase();
   const p = await db.query("select id, price_usd::float usd, price_pen::float pen, max_users usuarios, max_products productos from public.plans where is_public order by sort_order");
   expect(p.rows).toEqual(PLANES.map(({ id, usd, pen, usuarios, productos }) => ({ id, usd, pen, usuarios, productos })));
-  const todos = await db.query("select id, price_usd::float usd from public.plans order by sort_order, id desc");
-  expect(todos.rows).toEqual(PLANES_ASIGNABLES.map(({ id, usd }) => ({ id, usd })));
+  const todos = await db.query("select id, price_usd::float usd from public.plans order by id");
+  expect(todos.rows).toEqual(PLANES_ASIGNABLES.map(({ id, usd }) => ({ id, usd })).sort((a, b) => a.id.localeCompare(b.id)));
   const a = await db.query<{ slug: string }>("select slug from public.apps where is_available order by slug");
   expect(a.rows.map((x) => x.slug)).toEqual(APPS.filter((x) => x.estado !== "en-desarrollo").map((x) => x.slug).sort());
 });

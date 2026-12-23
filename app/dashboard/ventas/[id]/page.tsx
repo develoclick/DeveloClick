@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CampoF, Formulario } from "@/componentes/panel/formulario";
+import { Encabezado, Panel, td, th } from "@/componentes/panel/piezas";
+import { BotonEnlace } from "@/componentes/ui/boton";
+import { Aviso } from "@/componentes/ui/campo";
+import { Enviar } from "@/componentes/ui/enviar";
+import { cantidad, dinero, fechaHora, fechaLarga, precioUnitario } from "@/lib/formato";
+import { exigirApp } from "@/lib/sesion";
+import { deudaDeVenta } from "@/modulos/cobranzas/datos";
+import { ajustesFactura, documentosDeVenta, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
+import { PanelComprobantes } from "@/modulos/facturacion/panel";
+import { anularVenta } from "@/modulos/ventas/acciones";
+import { leerVenta } from "@/modulos/ventas/datos";
+import { METODOS } from "@/modulos/ventas/metodos";
+
+export const metadata: Metadata = { title: "Venta" };
+// Emitir puede esperar a Nubefact más que el límite normal de una petición.
+export const maxDuration = 60;
+
+export default async function PaginaVenta({ params }: { params: Promise<{ id: string }> }) {
+  const { supabase, empresa, apps, puedeEscribir, puedeGestionar } = await exigirApp("ventas");
+  const { id } = await params;
+  const x = await leerVenta(supabase, empresa.id, id);
+  if (!x) notFound();
+  const { venta: v, lineas, pagos } = x;
+  const factura = empresa.country === "PE" && v.currency === "PEN" && FACTURACION_ACTIVA;
+  const [deuda, ajustes, documentos] = await Promise.all([
+    v.credit > 0 ? deudaDeVenta(supabase, empresa.id, id) : null, factura ? ajustesFactura(supabase, empresa.id) : null, documentosDeVenta(supabase, empresa.id, id),
+  ]);
+  const vigente = v.status === "completed";
+  const conDescuento = lineas.some((l) => l.discount > 0);
+  return (
+    <>
+      <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
+        {puedeEscribir && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
+      </Encabezado>
+      {!vigente && <div className="mb-5"><Aviso>Anulada el {fechaLarga(v.voided_at!)} por {v.voided_by_email ?? "una cuenta eliminada"}. Motivo: {v.void_reason}</Aviso></div>}
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
+        <div className="space-y-6">
+          <Panel>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[0.9375rem]">
+                <thead className="border-b border-borde"><tr>
+                  <th scope="col" className={th}>Descripción</th><th scope="col" className={`${th} text-right`}>Cantidad</th><th scope="col" className={`${th} hidden text-right sm:table-cell`}>Precio unitario</th>
+                  {conDescuento && <th scope="col" className={`${th} hidden text-right sm:table-cell`}>Desc.</th>}<th scope="col" className={`${th} text-right`}>Importe</th>
+                </tr></thead>
+                <tbody>{lineas.map((l, i) => (
+                  <tr key={i} className="border-b border-borde last:border-0">
+                    <td className={td}>{l.description}{l.sku && <span className="block text-sm text-gris">{l.sku}</span>}<span className="block text-sm text-gris sm:hidden">{precioUnitario(l.unit_price, v.currency)}{l.discount > 0 && `, −${cantidad(l.discount)} %`}</span></td>
+                    <td className={`${td} text-right whitespace-nowrap tabular-nums`}>{cantidad(l.quantity)} <span className="text-sm text-gris">{l.unit}</span></td>
+                    <td className={`${td} hidden text-right tabular-nums sm:table-cell`}>{precioUnitario(l.unit_price, v.currency)}</td>
+                    {conDescuento && <td className={`${td} hidden text-right tabular-nums sm:table-cell`}>{l.discount > 0 ? `${cantidad(l.discount)} %` : "—"}</td>}
+                    <td className={`${td} text-right whitespace-nowrap tabular-nums`}>{dinero(l.total, v.currency)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <dl aria-label="Totales" className="ml-auto max-w-xs space-y-1.5 px-5 py-4 tabular-nums">
+              {v.tax_rate > 0 && <><div className="flex justify-between text-gris"><dt>Subtotal</dt><dd>{dinero(v.subtotal, v.currency)}</dd></div>
+                <div className="flex justify-between text-gris"><dt>{v.tax_name} ({cantidad(v.tax_rate)} %)</dt><dd>{dinero(v.tax, v.currency)}</dd></div></>}
+              <div className="flex justify-between text-lg font-semibold"><dt>Total</dt><dd>{dinero(v.total, v.currency)}</dd></div>
+            </dl>
+          </Panel>
+          {v.note && <Panel titulo="Nota interna"><p className="px-5 py-4 whitespace-pre-line">{v.note}</p></Panel>}
+        </div>
+        <div className="space-y-6">
+          <Panel titulo="Cliente"><div className="p-5">{v.customer_id ? <><Link href={`/dashboard/clientes/${v.customer_id}`} className="font-semibold hover:text-rojo">{v.customer_name}</Link><span className="block text-sm text-gris">{[v.customer_data?.tax_id, v.customer_data?.phone].filter(Boolean).join(" · ")}</span></> : <p className="text-gris">Venta sin cliente.</p>}
+            {v.quote_id && apps.includes("cotizaciones") && <Link href={`/dashboard/cotizaciones/${v.quote_id}`} className="mt-3 inline-block text-sm text-rojo underline underline-offset-4">Ver la cotización</Link>}</div></Panel>
+          <Panel titulo="Pago">
+            <dl className="space-y-2 p-5 tabular-nums">
+              {pagos.map((p) => <div key={p.id} className="flex justify-between gap-4"><dt>{METODOS[p.method]}{p.reference && <span className="block text-sm text-gris">{p.reference}</span>}</dt><dd className="whitespace-nowrap">{dinero(p.amount, v.currency)}</dd></div>)}
+              {v.credit > 0 && <div className="flex justify-between gap-4 text-ambar"><dt>Al crédito</dt><dd className="whitespace-nowrap">{dinero(v.credit, v.currency)}</dd></div>}
+              {!pagos.length && v.credit === 0 && <p className="text-gris">Sin importe por cobrar.</p>}
+            </dl>
+            {deuda && vigente && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
+          </Panel>
+          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} ajustes={ajustes} documentos={documentos} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
+          {puedeGestionar && vigente && (
+            <details className="rounded-panel border border-borde bg-white">
+              <summary className="cursor-pointer px-5 py-4 font-medium">Anular la venta</summary>
+              <Formulario accion={anularVenta} className="px-5 pb-5"><input type="hidden" name="id" value={id} />
+                <p className="text-sm text-gris">{lineas.some((l) => l.moved_stock) ? "Devuelve el stock y deja la venta marcada como anulada." : "La venta queda marcada como anulada."} No se puede deshacer.</p>
+                <CampoF name="motivo" etiqueta="Motivo" maxLength={300} autoComplete="off" /><Enviar variante="peligro" enviando="Anulando…">Anular venta</Enviar>
+              </Formulario>
+            </details>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

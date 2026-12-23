@@ -4,7 +4,7 @@ import { Encabezado, Paginas, Panel, td, th, Vacio } from "@/componentes/panel/p
 import { Boton, BotonEnlace } from "@/componentes/ui/boton";
 import { estiloControl } from "@/componentes/ui/campo";
 import { clases } from "@/lib/clases";
-import { exigirApp } from "@/lib/sesion";
+import { CON_CLIENTES, exigirApp } from "@/lib/sesion";
 import { listarClientes, POR_PAGINA } from "@/modulos/cotizaciones/datos";
 
 export const metadata: Metadata = { title: "Clientes" };
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Clientes" };
 type Q = { q?: string; ver?: string; pagina?: string };
 
 export default async function Clientes({ searchParams }: { searchParams: Promise<Q> }) {
-  const { supabase, empresa, puedeEscribir } = await exigirApp("cotizaciones");
+  const { supabase, empresa, puedeEscribir } = await exigirApp(...CON_CLIENTES);
   const f = await searchParams;
   const ver = f.ver === "archivados" ? "archivados" : "";
   const pagina = Math.max(1, Math.min(10_000, Number.parseInt(f.pagina ?? "1", 10) || 1));
@@ -38,7 +38,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
         </div>
         {clientes.length === 0 ? (f.q || ver
           ? <Vacio titulo="Sin resultados" texto="Ningún cliente coincide con esta vista."><BotonEnlace href="/dashboard/clientes" variante="secundario">Ver todos</BotonEnlace></Vacio>
-          : <Vacio titulo="Todavía no hay clientes" texto="También puedes crearlos mientras haces una cotización.">{puedeEscribir && <BotonEnlace href="/dashboard/clientes/nuevo">Crear el primero</BotonEnlace>}</Vacio>
+          : <Vacio titulo="Todavía no hay clientes" texto="También puedes crearlos mientras cotizas o vendes.">{puedeEscribir && <BotonEnlace href="/dashboard/clientes/nuevo">Crear el primero</BotonEnlace>}</Vacio>
         ) : (
           <div className="overflow-x-auto"><table className="w-full text-[0.9375rem]">
             <thead className="border-b border-borde"><tr><th scope="col" className={th}>Cliente</th><th scope="col" className={`${th} hidden sm:table-cell`}>Contacto</th><th scope="col" className={th}>Teléfono</th></tr></thead>

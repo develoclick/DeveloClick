@@ -13,16 +13,22 @@ Fuente de verdad: `supabase/migrations/`.
 | `platform_admins` | Equipo de DeveloClick. Solo se edita por SQL |
 | `categories`, `products` | Catálogo de cada empresa |
 | `stock_movements` | Kardex, solo se agrega |
-| `customers` | Clientes de cada empresa. La usará también Ventas |
+| `customers` | Clientes de cada empresa. La comparten Cotizaciones, Ventas y Cuentas por cobrar |
 | `quotes`, `quote_items` | Cotizaciones y sus líneas |
 | `quote_settings` | Impuesto, numeración, condiciones y logo |
+| `sales`, `sale_items`, `sale_payments` | Ventas, líneas con su costo y pagos |
+| `receivables`, `receivable_payments`, `receivable_notes` | Deudas, abonos y gestiones |
+| `checkouts`, `subscription_payments` | Intenciones de compra de planes y cobros de Mercado Pago |
+| `invoice_settings`, `invoice_series`, `electronic_documents` | Credenciales cifradas de Nubefact, numeración y comprobantes |
 | `leads` | Solicitudes de la web |
 
-Vistas `movement_log` (movimientos con producto y responsable) y `quote_list` (cotizaciones con cliente y vencimiento calculado). Usan `security_invoker`, así que aplican el RLS de quien consulta.
+Vistas `movement_log` (movimientos con producto y responsable) y `quote_list` (cotizaciones con cliente y vencimiento calculado). `sale_list` y `receivable_list` hacen lo mismo con ventas y deudas. Usan `security_invoker`, así que aplican el RLS de quien consulta.
 
 ## Funciones que llama la aplicación
 
-`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `admin_set_subscription`, `am_i_platform_admin`.
+`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `am_i_platform_admin`.
+
+Solo el servidor, con la clave de servicio: `attach_checkout`, `apply_subscription_payment`, `sync_subscription`, `finish_document`.
 
 ## Reglas
 
@@ -32,6 +38,7 @@ Vistas `movement_log` (movimientos con producto y responsable) y `quote_list` (c
 - SKU y código de barras son únicos por empresa. El SKU no distingue mayúsculas.
 - Un producto o un cliente no se borra, se archiva.
 - Una cotización emitida no cambia. Solo se borran borradores.
+- Una venta, un abono o una deuda no se borran ni se editan: se anulan con motivo.
 - El número de cotización se asigna al emitir, de una en una por empresa.
 
 Las migraciones ya aplicadas no se editan: se crea otra.

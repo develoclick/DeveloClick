@@ -4,8 +4,12 @@
 | --- | --- |
 | Ver datos de otra empresa | RLS, permisos por columna y pruebas. Ver [multi-tenancy.md](multi-tenancy.md) |
 | Subir de rol | Los roles solo cambian con funciones que comprueban quién llama |
-| Clave de servicio | Solo en el servidor (`server-only`) y con un único uso: guardar leads |
+| Clave de servicio | Solo en el servidor (`server-only`) y con tres usos: guardar leads, registrar cobros verificados y guardar resultados de Nubefact |
 | Token de invitación robado de la base | Se guarda el hash |
+| Aviso de pago falso | Firma verificada antes de leer; importe y estado se consultan en la API |
+| Aviso repetido o por otro importe | Identificador único; un importe distinto no activa el plan |
+| Credenciales de Nubefact | Cifradas y atadas a la empresa; ningún usuario puede leerlas |
+| Que el servidor visite una dirección interna | La RUTA solo admite `api.nubefact.com` y `*.pse.pe`; no sigue redirecciones |
 | Redirección a otro dominio | `rutaSegura` |
 | Fórmulas en CSV exportado | Se neutralizan |
 | Inyección en filtros de búsqueda | Se limpian los caracteres con significado y la API parametriza |
@@ -22,8 +26,9 @@
 - [ ] CSP con nonce en `/dashboard` y `/admin`.
 - [ ] Copias de seguridad: el plan gratuito de Supabase no basta para datos de clientes. Hacer una restauración de prueba.
 - [ ] Revisión legal de privacidad y términos según la Ley 29733.
+- [ ] Probar Mercado Pago y Nubefact con cuentas de prueba antes de cargar claves reales.
 - [ ] Segundo factor para el equipo interno.
 
 ## Secretos
 
-Van en Vercel, nunca en el repositorio. Si `SUPABASE_SERVICE_ROLE_KEY` se filtra, se rota de inmediato: salta todo el RLS.
+Van en Vercel, nunca en el repositorio. Si `SUPABASE_SERVICE_ROLE_KEY` se filtra, se rota de inmediato: salta todo el RLS. Si se filtra `CLAVE_CIFRADO`, hay que cambiarla y pedir a cada empresa que genere otro token en Nubefact.

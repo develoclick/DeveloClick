@@ -11,15 +11,17 @@ El orden manda; las fechas dependen de la validación.
 | 5 | Inventario | Hecha en local; base creada en Supabase, falta probar la aplicación conectada |
 | — | **Abrir acceso anticipado y hacer 15 entrevistas** | **Siguiente** |
 | 6 | Cotizaciones | Hecha en local; base creada en Supabase, falta probar la aplicación conectada |
-| 7 | Integración entre aplicaciones | Pendiente |
-| 8 | Pagos con Mercado Pago | Diseñada; hoy se activa a mano |
+| 7 | Integración entre aplicaciones | Hecha en local: cotización → venta → stock y deuda |
+| — | Clientes y ventas, Cuentas por cobrar | Hechas en local |
+| 8 | Pagos con Mercado Pago | Código hecho y apagado: faltan cuenta y claves |
+| — | Facturación electrónica con Nubefact | Código hecho y apagado: falta cuenta de prueba |
 | 9 | CRM y captación | Leads y seguimiento hechos; sin automatizaciones |
 | 10 | Pruebas y lanzamiento | Pruebas automáticas hechas; lanzamiento pendiente |
 
 ## Sobre el orden
 
-Cotizaciones se adelantó por decisión del propietario, antes de las entrevistas. Antes de construir la siguiente aplicación conviene que tres empresas usen una de las dos durante dos semanas.
+Cotizaciones se adelantó por decisión del propietario, antes de las entrevistas. Ventas, Cuentas por cobrar, el cobro en línea y la facturación también. Con cuatro aplicaciones construidas, **no conviene construir otra hasta que tres empresas usen alguna durante dos semanas.**
 
 ## Fuera de alcance por ahora
 
-Varios almacenes, lotes y vencimientos, facturación SUNAT, punto de venta, app nativa y modo sin conexión.
+Varios almacenes, lotes y vencimientos, punto de venta con caja, app nativa y modo sin conexión.

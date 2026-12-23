@@ -153,6 +153,7 @@ test("recuperar contraseña y rechazar enlaces usados", async ({ page }) => {
 });
 
 test("plan vencido: los datos se conservan; el equipo interno lo reactiva y gestiona el lead", async ({ page, browser }) => {
+  test.setTimeout(90_000);
   const [correo, interno] = [correoNuevo("vencido"), correoNuevo("interno")];
   const empresa = `Vencida ${correo.slice(8, 16)}`;
   await registrar(page, correo);

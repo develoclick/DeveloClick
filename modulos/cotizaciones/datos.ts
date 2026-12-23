@@ -6,7 +6,7 @@ import { PAISES } from "@/modulos/organizacion/paises";
 import type { EstadoCotizacion } from "./estados";
 
 export type DatosCliente = { name: string; tax_id: string | null; contact: string | null; email: string | null; phone: string | null; address: string | null };
-export type Cliente = DatosCliente & { id: string; archived_at: string | null };
+export type Cliente = DatosCliente & { id: string; archived_at: string | null; notes: string | null };
 export type Emisor = { name: string; tax_id: string | null; phone: string | null; address: string | null; country: string };
 export type FilaCotizacion = {
   id: string; code: string | null; version: number; subject: string | null; currency: string; total: number; valid_until: string; created_at: string;
@@ -27,7 +27,7 @@ export type Resumen = { total: number; open: number; expiring: number; expired: 
 
 export const POR_PAGINA = 50;
 const FILA = "id, code, version, subject, currency, total, valid_until, created_at, sent_at, customer_id, customer_name, state, expiring, follow_up, next_action, next_action_on, created_by_email";
-const CLIENTE = "id, name, tax_id, contact, email, phone, address, archived_at";
+const CLIENTE = "id, name, tax_id, contact, email, phone, address, archived_at, notes";
 export const esId = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
 
 export type Filtros = { q?: string; ver?: string; cliente?: string };

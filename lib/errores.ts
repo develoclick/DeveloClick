@@ -22,16 +22,38 @@ const MENSAJES: Record<string, string> = {
   version_aceptada: "El cliente ya aceptó otra versión de esta cotización. Reábrela antes de emitir esta.",
   estado_invalido: "La cotización cambió mientras la mirabas. Recarga la página.",
   sin_ajustes: "Guarda primero los ajustes de cotizaciones.",
+  pago_invalido: "Revisa los pagos: falta el importe o el método.",
+  pago_excede: "Lo pagado supera el total de la venta.",
+  credito_sin_app: "Para vender al crédito necesitas la aplicación Cuentas por cobrar en tu plan.",
+  credito_sin_cliente: "Para vender al crédito elige a quién le vendes.",
+  vencimiento_invalido: "Revisa las fechas: el vencimiento no puede ser anterior a la venta o la deuda.",
+  cotizacion_no_aceptada: "Solo se vende una cotización aceptada. Márcala como aceptada primero.",
+  cotizacion_vendida: "Esta cotización ya se convirtió en venta.",
+  falta_motivo: "Escribe el motivo, con al menos 3 letras.",
+  venta_con_abonos: "El cliente ya abonó a esta venta. Anula primero los abonos en Cuentas por cobrar.",
+  venta_con_comprobante: "Esta venta tiene un comprobante vigente. Anúlalo o emite su nota de crédito primero.",
+  abono_excede: "El abono supera lo que falta pagar.",
+  fecha_invalida: "Revisa la fecha.",
+  ya_suscrito: "Ya tienes una suscripción activa que cubre esto. Cancélala antes de contratar otra.",
+  facturacion_sin_configurar: "Falta configurar la facturación electrónica.",
+  faltan_credenciales: "Escribe la RUTA y el TOKEN de tu cuenta de Nubefact.",
+  solo_peru: "La facturación electrónica está disponible solo para empresas de Perú.",
+  comprobante_solo_soles: "Por ahora solo emitimos comprobantes de ventas en soles.",
+  comprobante_en_cero: "Una venta en cero no lleva comprobante de venta.",
+  comprobante_ya_existe: "Esta venta ya tiene otro tipo de comprobante en curso.",
+  comprobante_no_emitido: "Primero tiene que existir una factura o boleta emitida.",
+  numero_repetido: "Ese número ya se usó. Corrige el siguiente número en la configuración de facturación.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };
 
-type ErrorBase = { code?: string; message?: string };
+type ErrorBase = { code?: string; message?: string; details?: string | null };
 
 export const codigoDe = (e: ErrorBase) => (e.message && MENSAJES[e.message] ? e.message : e.code === "23505" ? (e.message?.includes("customers_tax_idx") ? "cliente_repetido" : "codigo_repetido") : null);
 
 /** Traduce el error de la base. Lo desconocido se registra y no se muestra. */
 export function mensajeDe(e: ErrorBase) {
   const c = codigoDe(e);
+  if (c === "stock_insuficiente" && e.details) return `No hay stock suficiente de «${e.details}». Revisa la cantidad.`;
   if (c) return MENSAJES[c];
   if (e.code === "42501") return MENSAJES.sin_permiso;
   console.error("Error de base de datos", e.code, e.message);

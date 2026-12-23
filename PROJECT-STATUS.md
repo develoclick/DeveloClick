@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatro migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
+Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están construidos **en local, sin publicar**. Las siete migraciones están aplicadas en Supabase (las tres últimas, el 22 de diciembre; permisos revisados allí, sin recorrer aún las pantallas nuevas); el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
 
 ## Fases
 
@@ -12,8 +12,10 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatr
 | 4. Acceso, empresas y roles | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
 | 5. Inventario | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
 | 6. Cotizaciones | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
-| 7. Integración entre aplicaciones | Cotizaciones usa productos, precios y stock de Inventario. Falta convertir en venta |
-| 8. Suscripciones y pagos | Planes y límites funcionan; se activan a mano. **No hay cobro en línea** |
+| — Clientes y ventas, Cuentas por cobrar | Hechas y probadas con emulador. **Sin probar en Supabase real** |
+| 7. Integración entre aplicaciones | Hecha y probada con emulador: cotización → venta → stock y deuda |
+| 8. Suscripciones y pagos | Mercado Pago construido y apagado. **Nunca se conectó al real**: faltan cuenta y claves. Se activa a mano |
+| — Facturación electrónica | Construida y apagada. **Nunca se conectó a Nubefact ni a SUNAT** |
 | 9. CRM y captación | Leads con origen, estado y próxima acción. Sin automatizaciones |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
@@ -22,8 +24,8 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Las cuatr
 | Comprobación | Resultado |
 | --- | --- |
 | Tipos, lint y build | Sin errores |
-| Pruebas unitarias y de base de datos | 119 de 119 |
-| Recorridos en Chrome, escritorio y móvil | 23 de 23 |
+| Pruebas unitarias y de base de datos | 161 de 161 |
+| Recorridos en Chrome, escritorio y móvil | 27 de 27. Mercado Pago y Nubefact son servidores falsos |
 | `npm audit` | 0 avisos |
 | Accesibilidad automática (axe, WCAG 2.1 AA) | Sin infracciones en las páginas del sitemap ni en las del panel recorridas |
 
@@ -43,6 +45,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 
 ## Errores encontrados al probar, ya corregidos
 
+- El menú lateral se desbordaba en pantallas bajas y «Salir» quedaba ilegible.
 - **Una salida se guardaba como entrada** si el intento anterior había fallado.
 - Los desplegables de contacto perdían lo elegido tras un error.
 - El buscador de productos se aplastaba en el celular.
@@ -53,7 +56,9 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 - La aplicación conectada a Supabase real: invitar a un empleado, roles de empleado y solo lectura, movimientos de stock, recuperar contraseña y una cotización con importes. Sí funcionaron el registro, la confirmación por correo, crear empresa y producto, y emitir y aceptar una cotización (salió en S/ 0 porque el producto no tenía precio). En la base real sí se comprobó el aislamiento entre empresas, el visitante sin sesión y que nadie se asigne un plan (22 de diciembre; todo se deshizo).
 - Dos personas emitiendo cotizaciones a la vez: la base lo ordena con un bloqueo, pero el Postgres de pruebas admite una sola conexión.
 - Envío real del formulario al receptor de AWS. Cambió de navegador a servidor; no se probó para no generar correos falsos.
-- Resend.
+- Mercado Pago real: suscripción, avisos, rechazo y baja. Reembolsos y contracargos se ajustan a mano.
+- Nubefact real: ningún comprobante se ha emitido, tampoco de prueba. Lista en [invoicing-specification.md](docs/products/invoicing-specification.md).
+- Dos ventas simultáneas del último producto: la base lo bloquea, pero el Postgres de pruebas admite una sola conexión.
 - Safari, Firefox y celulares físicos.
 
 ## Lo que necesita al propietario
@@ -62,8 +67,10 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 2. Decidir sobre los artículos antiguos: autores sin confirmar, cifras sin fuente y «casos de éxito» de empresas que no son clientes. Siguen publicados, sin destacar.
 3. Confirmar precios y lo que promete el plan Pro ([pricing-strategy.md](docs/business/pricing-strategy.md)).
 4. Revisión legal de privacidad y términos.
-5. Confirmar con un contador lo relativo a SUNAT.
-6. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
+5. Confirmar con un contador lo relativo a SUNAT ([lista](docs/products/invoicing-specification.md)).
+6. Mercado Pago: cuenta de vendedor verificada y credenciales, primero de prueba ([pasos](docs/architecture/subscriptions.md)).
+7. Nubefact: cuenta DEMO y `CLAVE_CIFRADO` ([pasos](docs/products/invoicing-specification.md)).
+8. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
 
 ## Volver atrás
 
@@ -71,4 +78,4 @@ La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambi
 
 ## Siguiente paso recomendado
 
-Conectar Supabase, repetir las pruebas ahí y abrir el acceso anticipado a cinco ferreterías antes de construir otra aplicación. En adelante: **primero la migración, después el código**.
+Publicar, repetir las pruebas en Supabase real y abrir el acceso anticipado a cinco negocios antes de construir nada más. En adelante: **primero la migración, después el código**.

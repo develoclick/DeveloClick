@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { Navegacion, type Enlace } from "@/componentes/panel/navegacion";
 import { Logo } from "@/componentes/ui/Logo";
 import { salir } from "@/lib/acceso";
-import { exigirEmpresa } from "@/lib/sesion";
+import { CON_CLIENTES, exigirEmpresa } from "@/lib/sesion";
+import { FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
 import { cambiarEmpresa } from "@/modulos/organizacion/acciones";
 
 export const metadata: Metadata = { title: { default: "Panel", template: "%s | DeveloClick Business" }, robots: { index: false, follow: false } };
@@ -17,10 +18,11 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       { href: "/dashboard/inventario", texto: "Productos", icono: "productos" } as const,
       { href: "/dashboard/inventario/movimientos", texto: "Movimientos", icono: "movimientos" } as const,
     ] : []),
-    ...(apps.includes("cotizaciones") ? [
-      { href: "/dashboard/cotizaciones", texto: "Cotizaciones", icono: "cotizaciones" } as const,
-      { href: "/dashboard/clientes", texto: "Clientes", icono: "clientes" } as const,
-    ] : []),
+    ...(apps.includes("cotizaciones") ? [{ href: "/dashboard/cotizaciones", texto: "Cotizaciones", icono: "cotizaciones" } as const] : []),
+    ...(apps.includes("ventas") ? [{ href: "/dashboard/ventas", texto: "Ventas", icono: "ventas" } as const] : []),
+    ...(apps.includes("ventas") && empresa.country === "PE" && FACTURACION_ACTIVA ? [{ href: "/dashboard/ventas/comprobantes", texto: "Comprobantes", icono: "comprobantes" } as const] : []),
+    ...(apps.includes("cuentas-por-cobrar") ? [{ href: "/dashboard/cobranzas", texto: "Por cobrar", icono: "cobranzas" } as const] : []),
+    ...(CON_CLIENTES.some((a) => apps.includes(a)) ? [{ href: "/dashboard/clientes", texto: "Clientes", icono: "clientes" } as const] : []),
     { href: "/dashboard/usuarios", texto: "Equipo", icono: "equipo" },
     { href: "/dashboard/organizacion", texto: "Empresa", icono: "empresa" },
     { href: "/dashboard/suscripcion", texto: "Plan", icono: "plan" },
@@ -42,7 +44,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           </div>
         </div>
         <Navegacion enlaces={enlaces} />
-        <form action={salir} className="hidden border-t border-white/12 px-5 py-4 text-sm lg:mt-auto lg:block">
+        <form action={salir} className="hidden shrink-0 border-t border-white/12 px-5 py-4 text-sm lg:mt-auto lg:block">
           <p className="truncate text-white/65">{usuario.email}</p>
           <button className="mt-1 min-h-8 underline underline-offset-4 hover:text-white/80">Salir</button>
         </form>

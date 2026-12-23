@@ -4,8 +4,9 @@
 | --- | --- | --- |
 | Inventario | Acceso anticipado | — |
 | Cotizaciones | Acceso anticipado | — |
-| Clientes y ventas | En desarrollo: solo especificada | 1 |
-| Cuentas por cobrar | En evaluación | Según demanda |
+| [Clientes y ventas](sales-specification.md) | Acceso anticipado | — |
+| [Cuentas por cobrar](receivables-specification.md) | Acceso anticipado | — |
+| [Facturación electrónica](invoicing-specification.md) | Construida y apagada; parte de Clientes y ventas | Probar con cuenta DEMO |
 
 `lib/catalogo.ts` es la fuente única. El estado cambia lo que se publica:
 

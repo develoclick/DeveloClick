@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test } from "@playwright/test";
-import { cotizar, crearEmpresa, elegirMovimiento, importar, registrar, sql } from "../e2e/ayuda";
+import { clienteNuevo, cotizar, crearEmpresa, elegirMovimiento, importar, registrar, sql } from "../e2e/ayuda";
 
 // Catálogo ficticio. No corresponde a ningún negocio real.
 const PRODUCTOS: [string, string, string, string, number, number, number, number][] = [
@@ -20,7 +20,7 @@ const PRODUCTOS: [string, string, string, string, number, number, number, number
 ];
 
 test("capturas", async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const c = await browser.newContext({ viewport: { width: 1200, height: 720 }, deviceScaleFactor: 2 });
   const p = await c.newPage();
   // Libera el correo si el emulador ya lo usó en una pasada anterior.
@@ -83,6 +83,60 @@ test("capturas", async ({ browser }) => {
   const q = await otra(1440, 900, 2400 / 1440);
   await q.goto(cotizacion);
   await q.screenshot({ path: "public/producto/cotizacion.png" });
+
+  // Ventas y cobranzas, con los mismos clientes ficticios.
+  const dia = (n: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(Date.now() + n * 86_400_000);
+  const vender = async (productos: [string, string][], cliente?: string, credito?: { paga: string; vence: number }) => {
+    await k.goto("/dashboard/ventas/nueva");
+    for (const [i, [texto, n]] of productos.entries()) {
+      await k.getByLabel("Agregar de tu inventario").fill(texto);
+      await k.getByRole("button", { name: new RegExp(texto) }).click();
+      await k.getByLabel(`Cantidad de la línea ${i + 1}`).fill(n);
+    }
+    if (cliente) {
+      await k.getByLabel("Buscar cliente (opcional)").fill(cliente);
+      await k.getByRole("button", { name: new RegExp(cliente) }).click();
+    }
+    if (credito) {
+      await k.getByText("Varios métodos o al crédito").click();
+      await k.getByRole("button", { name: "Agregar pago" }).click();
+      await k.getByLabel("Importe del pago 1").fill(credito.paga);
+      await k.getByLabel("Método del pago 1").selectOption("transfer");
+      await k.getByLabel("Debe pagar hasta").fill(dia(credito.vence));
+    }
+    await k.getByRole("button", { name: /^Registrar venta/ }).click();
+    await k.getByRole("heading", { level: 1, name: /^V-/ }).waitFor();
+  };
+  await vender([["Martillo", "2"], ["Clavo", "3"]]);
+  await vender([["Foco LED", "20"]], "Minimarket Doña Rosa");
+  await vender([["Lija", "25"], ["Cinta aislante", "6"]]);
+  await vender([["Tubo PVC", "20"], ["Cable THW", "150"], ["Disco de corte", "6"], ["Clavo", "12"]], "Constructora Ejemplo", { paga: "300", vence: 15 });
+  const venta = k.url();
+  const anotar = async (cliente: string, telefono: string, concepto: string, importe: string, fecha: number, vence: number) => {
+    await k.goto("/dashboard/cobranzas/nueva");
+    await clienteNuevo(k, cliente);
+    await k.getByLabel(/^Teléfono/).fill(telefono);
+    await k.getByLabel("De qué es la deuda").fill(concepto);
+    await k.getByLabel("Falta pagar").fill(importe);
+    await k.getByLabel("Fecha de la deuda").fill(dia(fecha));
+    await k.getByLabel("Debe pagar hasta").fill(dia(vence));
+    await k.getByRole("button", { name: "Guardar deuda" }).click();
+    await k.getByText("Deuda inicial").waitFor();
+  };
+  await anotar("Carpintería El Roble", "999 000 002", "Saldo de noviembre", "164.50", -52, -37);
+  await anotar("Hostal Mirador", "999 000 003", "Pintura del segundo piso", "448.00", -10, 5);
+  await anotar("Obras Menores Ejemplo", "999 000 001", "Materiales de baño", "620.00", -40, -12);
+  await k.getByLabel(/^Importe en/).fill("200");
+  await k.getByLabel("Método de pago").selectOption("wallet");
+  await k.getByRole("button", { name: "Registrar abono" }).click();
+  await k.getByText("Abono registrado.").waitFor();
+  await k.getByLabel("Qué te respondió").fill("Paga el resto cuando le depositen la valorización.");
+  await k.getByLabel(/^Volver a llamar/).fill(dia(2));
+  await k.getByRole("button", { name: "Guardar gestión" }).click();
+  await k.getByText("Gestión anotada.").waitFor();
+  const deuda = k.url();
+  for (const [ruta, archivo] of [[deuda, "deuda"], ["/dashboard/ventas/reportes", "reportes"]]) { await k.goto(ruta); await k.screenshot({ path: `public/producto/${archivo}.png` }); }
+  for (const [ruta, archivo] of [[venta, "venta"], ["/dashboard/cobranzas", "cobranzas"]]) { await q.goto(ruta); await q.screenshot({ path: `public/producto/${archivo}.png` }); }
 
   const og = await (await browser.newContext({ viewport: { width: 1200, height: 630 } })).newPage();
   const foto = readFileSync("public/producto/productos.png").toString("base64");

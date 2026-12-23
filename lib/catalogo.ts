@@ -131,7 +131,7 @@ export const APPS: App[] = [
     noEs: [
       "No es un comprobante de pago: una cotización no reemplaza a la factura.",
       "No envía el PDF por ti ni recibe pagos o firmas en línea.",
-      "No reserva ni descuenta stock al aceptarse. Todavía no convierte la cotización en venta.",
+      "No reserva stock al aceptarse. Con Clientes y ventas la conviertes en venta y el stock se descuenta ahí.",
     ],
     preguntas: [
       { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes las líneas a mano. Con Inventario, además, buscas tus productos y ves el stock." },
@@ -149,74 +149,100 @@ export const APPS: App[] = [
   {
     slug: "ventas",
     nombre: "Clientes y ventas",
-    estado: "en-desarrollo",
+    estado: "acceso-anticipado",
     categorias: ["Ventas", "Administración"],
     icono: "personas",
     resumen: "El historial de cada cliente y lo que vendiste hoy.",
     titular: "Lo que cada cliente compró, en un solo lugar.",
     entrada:
-      "Una base de clientes con su historial de compras y un registro de ventas sencillo que descuenta el stock. Es lo siguiente en nuestra hoja de ruta.",
+      "Registra la venta con sus productos y cómo te pagaron. El stock se descuenta en el mismo paso y la compra queda en la ficha del cliente.",
     tituloSeo: "Control de ventas y clientes para pequeñas empresas",
     descripcionSeo:
-      "Base de clientes, historial y registro de ventas que descuenta stock. En desarrollo: cuéntanos cómo registras tus ventas hoy.",
+      "Registra ventas que descuentan stock, guarda el historial de cada cliente y mira lo vendido por día, producto y vendedor. Desde US$ 12 al mes.",
     problema: [
       "Los datos de los clientes están repartidos entre el celular de cada vendedor.",
       "Para saber cuánto se vendió en el día hay que juntar cuadernos y mensajes.",
-      "Cuando un vendedor se va, se lleva la relación con sus clientes.",
+      "Se vende algo y nadie lo descuenta del inventario hasta el próximo conteo.",
     ],
     funciones: [
-      { titulo: "Ficha de cliente", texto: "Contacto, notas e historial de compras y cotizaciones." },
-      { titulo: "Registro de ventas", texto: "Productos, cantidades y método de pago, con descuento automático del stock." },
-      { titulo: "Reportes básicos", texto: "Ventas por día, por producto y por cliente." },
+      { titulo: "Descuenta el stock", texto: "Con Inventario, la venta y la salida son un solo paso. Si no hay stock suficiente, avisa antes de registrar." },
+      { titulo: "Varios métodos en un pago", texto: "Parte en efectivo, parte por Yape o transferencia. Calcula el vuelto mientras cobras." },
+      { titulo: "De la cotización a la venta", texto: "Con Cotizaciones, una cotización aceptada se convierte en venta sin volver a escribirla." },
+      { titulo: "Ficha de cliente", texto: "Contacto, notas de tu equipo y todo lo que compró. También puedes vender sin registrar al cliente." },
+      { titulo: "Reportes", texto: "Lo vendido por día, producto, cliente, vendedor y método de pago, con la ganancia bruta de tus productos." },
+      { titulo: "Nada se borra", texto: "Una venta mal hecha se anula con su motivo: devuelve el stock y queda en el historial." },
     ],
     pasos: [
-      { titulo: "Registra la venta", texto: "Cliente, productos y cómo pagó." },
-      { titulo: "El stock se descuenta", texto: "Sin anotarlo dos veces si también usas Inventario." },
-      { titulo: "Revisa el día", texto: "Total vendido y qué se vendió." },
+      { titulo: "Agrega lo que vendes", texto: "Buscas el producto y pones la cantidad. El total sale solo." },
+      { titulo: "Registra el pago", texto: "Un método, varios o al crédito si usas Cuentas por cobrar." },
+      { titulo: "Revisa el día", texto: "Total vendido, qué salió y quién lo vendió." },
     ],
-    paraQuien: ["Negocios con dos o más vendedores que necesitan compartir clientes y stock."],
-    noEs: ["No será un punto de venta con caja registradora ni emitirá comprobantes electrónicos en su primera versión."],
+    paraQuien: ["Negocios con dos o más vendedores que necesitan compartir clientes y stock.", "Tiendas y distribuidoras que hoy anotan las ventas en un cuaderno o en Excel."],
+    noEs: [
+      "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces.",
+      "No es un punto de venta con caja registradora: no maneja turnos, arqueo ni impresora de tickets.",
+      "No cobra tarjetas ni billeteras: registra cómo te pagaron.",
+    ],
     preguntas: [
-      { p: "¿Cuándo estará lista?", r: "Es la siguiente que construiremos. Publicaremos la fecha cuando esté en pruebas." },
-      { p: "¿Es un CRM?", r: "Cubre lo básico: clientes, historial y seguimiento. No incluye campañas ni automatizaciones de marketing." },
+      { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes a mano lo que vendes. Con Inventario, además, buscas tus productos y el stock se descuenta." },
+      { p: "¿Puedo vender al crédito?", r: "Sí, si también tienes Cuentas por cobrar: el saldo pasa allí con su fecha de vencimiento." },
+      { p: "¿Puedo corregir una venta?", r: "No se edita. La anulas con un motivo, el stock vuelve, y registras la correcta. Solo pueden anular el dueño y los administradores." },
+      { p: "¿Es un CRM?", r: "Cubre lo básico: clientes, historial y notas. No incluye campañas ni automatizaciones de marketing." },
     ],
-    lecturas: [{ href: "/blog/crm-para-empresas-guia", texto: "Cómo elegir e implementar un CRM" }],
+    lecturas: [{ href: "/blog/crm-para-empresas-guia", texto: "Cómo elegir e implementar un CRM" }, { href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
+    capturas: {
+      principal: { archivo: "venta.png", ancho: 2400, alto: 1500, alt: "Venta registrada con sus productos, impuesto, total, pago inicial y saldo al crédito." },
+      uso: { archivo: "reportes.png", ancho: 2000, alto: 1300, alt: "Reporte de ventas del mes con totales, ganancia bruta y ventas por día y por producto." },
+    },
   },
   {
     slug: "cuentas-por-cobrar",
     nombre: "Cuentas por cobrar",
-    estado: "en-desarrollo",
+    estado: "acceso-anticipado",
     categorias: ["Finanzas"],
     icono: "calendario",
     resumen: "Quién te debe, cuánto y desde cuándo.",
     titular: "Cobra a tiempo porque sabes a quién llamar hoy.",
     entrada:
-      "Registro de ventas al crédito, pagos parciales y vencimientos. Queremos construirla con negocios que ya venden al crédito: si es tu caso, conversemos.",
+      "Cada deuda con su vencimiento, sus abonos y lo que te respondió el cliente. La lista empieza por lo que más tiempo lleva vencido.",
     tituloSeo: "Control de cuentas por cobrar para pymes",
     descripcionSeo:
-      "Créditos, pagos parciales y vencimientos por cliente en una lista. En desarrollo: ayúdanos a definirla con tu caso.",
+      "Créditos, abonos y vencimientos por cliente en una lista ordenada por atraso, con el registro de cada llamada. Desde US$ 12 al mes.",
     problema: [
       "Las deudas se anotan en un cuaderno y los pagos parciales, en otro.",
       "Se le vuelve a vender al crédito a quien ya tiene una deuda vencida.",
       "Cobras cuando te falta efectivo, no cuando vence el plazo.",
     ],
     funciones: [
-      { titulo: "Deuda por cliente", texto: "Saldo, vencimientos y pagos parciales en una sola ficha." },
-      { titulo: "Lista del día", texto: "Lo que vence hoy, esta semana y lo que ya venció." },
-      { titulo: "Registro de gestiones", texto: "Qué te respondió el cliente y cuándo volver a llamar." },
+      { titulo: "Lista por prioridad", texto: "Lo vencido, lo que vence en 7 días y a quién toca llamar hoy, cada uno en su vista." },
+      { titulo: "Abonos parciales", texto: "Anotas cuánto pagó, cómo y cuándo. El saldo se recalcula y no acepta más de lo que falta." },
+      { titulo: "Registro de gestiones", texto: "Qué te respondió y cuándo volver a llamar. Si acuerdan otra fecha, la anterior queda guardada." },
+      { titulo: "Cuánto y hace cuánto", texto: "Lo vencido separado en 1 a 30 días, 31 a 60 y más de 60, en soles y en dólares." },
+      { titulo: "Aviso al vender", texto: "Con Clientes y ventas, al elegir a un cliente ves si todavía te debe y cuántos días lleva atrasado." },
+      { titulo: "Exporta a Excel", texto: "Descarga la lista con teléfonos, saldos y días de atraso." },
     ],
     pasos: [
-      { titulo: "Registra el crédito", texto: "Cliente, monto y fecha de vencimiento." },
-      { titulo: "Anota los pagos", texto: "El saldo se actualiza con cada abono." },
+      { titulo: "Trae tus deudas", texto: "Cliente, saldo y vencimiento. Las ventas al crédito nuevas llegan solas si usas Clientes y ventas." },
+      { titulo: "Anota los abonos", texto: "El saldo se actualiza con cada pago." },
       { titulo: "Cobra por prioridad", texto: "Empieza por lo que más días lleva vencido." },
     ],
-    paraQuien: ["Distribuidoras y mayoristas que venden a 7, 15 o 30 días."],
-    noEs: ["No reportará a centrales de riesgo ni gestionará cobranza judicial."],
+    paraQuien: ["Distribuidoras y mayoristas que venden a 7, 15 o 30 días.", "Negocios de barrio que fían y hoy lo llevan en un cuaderno."],
+    noEs: [
+      "No envía recordatorios por ti: te dice a quién llamar y guarda qué respondió.",
+      "No calcula intereses ni moras.",
+      "No reporta a centrales de riesgo ni gestiona cobranza judicial.",
+    ],
     preguntas: [
-      { p: "¿Cuándo estará lista?", r: "No tiene fecha. La prioridad depende de cuántos negocios nos la pidan." },
-      { p: "¿Enviará recordatorios por WhatsApp?", r: "Lo estamos evaluando. No lo incluiremos en la descripción hasta que funcione." },
+      { p: "¿Funciona sola?", r: "Sí. Anotas las deudas a mano. Con Clientes y ventas, cada venta al crédito crea la suya." },
+      { p: "¿Puedo cargar deudas que ya están vencidas?", r: "Sí. Escribes el saldo de hoy y la fecha en que debió pagar, y aparece con sus días de atraso." },
+      { p: "¿Envía recordatorios por WhatsApp?", r: "No. Lo estamos evaluando y no lo incluiremos en la descripción hasta que funcione." },
+      { p: "¿Quién puede anular un abono?", r: "El dueño y los administradores, con un motivo. El abono anulado queda a la vista." },
     ],
     lecturas: [],
+    capturas: {
+      principal: { archivo: "cobranzas.png", ancho: 2400, alto: 1500, alt: "Lista de deudas ordenada por atraso, con los totales por cobrar y vencidos." },
+      uso: { archivo: "deuda.png", ancho: 2000, alto: 1300, alt: "Deuda de un cliente con su saldo, abonos y registro de llamadas." },
+    },
   },
 ];
 
@@ -243,7 +269,7 @@ export const PLANES: Plan[] = [
     pen: 45,
     usuarios: 2,
     productos: 1000,
-    para: "Para resolver una sola cosa: Inventario o Cotizaciones.",
+    para: "Para resolver una sola cosa: inventario, cotizaciones, ventas o cobranzas.",
     incluye: ["1 aplicación, la que elijas", "2 usuarios", "1,000 productos con Inventario", "Exportación a Excel y CSV", "Soporte por correo"],
   },
   {
@@ -253,7 +279,7 @@ export const PLANES: Plan[] = [
     pen: 109,
     usuarios: 5,
     productos: 10000,
-    para: "Para un equipo que quiere sumar aplicaciones según se publiquen.",
+    para: "Para un equipo que quiere que inventario, cotizaciones, ventas y cobranzas compartan datos.",
     incluye: ["Todas las aplicaciones publicadas", "5 usuarios", "10,000 productos", "Exportación a Excel y CSV", "Soporte por correo"],
   },
   {
@@ -270,9 +296,9 @@ export const PLANES: Plan[] = [
 
 /** Lo que el equipo puede activar: «Una aplicación» existe en la base con cada aplicación por separado. */
 export const PLANES_ASIGNABLES = [
-  { id: "inventario", nombre: "Una aplicación (Inventario)", usd: 12 },
-  { id: "cotizaciones", nombre: "Una aplicación (Cotizaciones)", usd: 12 },
-  ...PLANES.slice(1).map(({ id, nombre, usd }) => ({ id, nombre, usd })),
+  ...[["inventario", "Inventario"], ["cotizaciones", "Cotizaciones"], ["ventas", "Clientes y ventas"], ["cuentas-por-cobrar", "Cuentas por cobrar"]]
+    .map(([id, app]) => ({ id, nombre: `Una aplicación (${app})`, usd: PLANES[0].usd, pen: PLANES[0].pen })),
+  ...PLANES.slice(1).map(({ id, nombre, usd, pen }) => ({ id, nombre, usd, pen })),
 ];
 
 export type Sector = {

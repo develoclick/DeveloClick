@@ -18,7 +18,7 @@ const PROBLEMAS = [
   { hoy: "El Excel dice 14, en el estante hay 9.", con: "Cada movimiento queda registrado con fecha y responsable.", href: "/apps/inventario", app: "Inventario" },
   { hoy: "Te enteras de que falta un producto cuando lo piden.", con: "Una lista con todo lo que llegó a su mínimo.", href: "/apps/inventario", app: "Inventario" },
   { hoy: "No sabes qué cotizaciones siguen sin respuesta.", con: "Todas en una lista, con su vencimiento.", href: "/apps/cotizaciones", app: "Cotizaciones" },
-  { hoy: "Vendes al crédito a quien todavía te debe.", con: "La deuda del cliente a la vista antes de vender.", href: "/apps/cuentas-por-cobrar", app: "Cuentas por cobrar, en desarrollo" },
+  { hoy: "Vendes al crédito a quien todavía te debe.", con: "La deuda del cliente a la vista antes de vender.", href: "/apps/cuentas-por-cobrar", app: "Cuentas por cobrar con Ventas" },
 ];
 
 const PASOS = [
@@ -29,7 +29,7 @@ const PASOS = [
 
 const FAQ = [
   { p: "¿Tengo que contratar todas las aplicaciones?", r: "No. Puedes contratar solo la que necesitas y sumar otras después sin volver a cargar tus datos." },
-  { p: "¿Emiten facturas electrónicas de SUNAT?", r: "No por ahora. Nuestras aplicaciones conviven con el sistema con el que hoy emites tus comprobantes. Si algún día lo ofrecemos será como módulo aparte." },
+  { p: "¿Emiten facturas electrónicas de SUNAT?", r: "Todavía no. Nuestras aplicaciones conviven con el sistema con el que hoy emites tus comprobantes. Estamos preparando la emisión desde Clientes y ventas y la anunciaremos cuando esté probada." },
   { p: "¿Qué significa acceso anticipado?", r: "Que la aplicación funciona, pero abrimos cuentas de a poco para acompañar a cada negocio en la puesta en marcha." },
   { p: "¿Quién ve mis datos?", r: "Solo las personas que tú invitas. La separación entre empresas se aplica en la base de datos, no solo en la pantalla." },
   { p: "¿Hay contrato de permanencia?", r: "No. El pago es mensual y puedes cancelar cuando quieras; conservas el acceso hasta terminar el mes pagado." },
@@ -42,7 +42,7 @@ export default function Inicio() {
         <div className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.25fr_1fr]">
           <h1 className="titulo-1">Tu negocio necesita menos complicaciones y mejores herramientas.</h1>
           <div>
-            <p className="entrada">Aplicaciones sencillas para pequeñas y medianas empresas. Empieza por el inventario o las cotizaciones y suma otras cuando las necesites.</p>
+            <p className="entrada">Aplicaciones sencillas para pequeñas y medianas empresas. Empieza por el inventario, las cotizaciones, las ventas o las cobranzas y suma otras cuando las necesites.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <BotonEnlace href="/apps">Explorar aplicaciones</BotonEnlace>
               <BotonEnlace href="/demo" variante="secundario">Ver demostración</BotonEnlace>
@@ -63,7 +63,7 @@ export default function Inicio() {
         <div className="contenedor">
           <h2 className="titulo-2 max-w-[24ch]">Aplicaciones que resuelven una cosa y la resuelven bien.</h2>
           <div className="mt-10 border-b border-borde">{APPS.map((a) => <FilaApp key={a.slug} app={a} />)}</div>
-          <p className="mt-6 text-gris">Publicamos una aplicación cuando ya funciona. Las que están en desarrollo lo dicen.</p>
+          <p className="mt-6 text-gris">Cada una funciona sola. Juntas comparten productos y clientes, sin escribir nada dos veces.</p>
         </div>
       </section>
 

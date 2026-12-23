@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { Encabezado, Panel, TablaMovimientos, Vacio } from "@/componentes/panel/piezas";
 import { BotonEnlace } from "@/componentes/ui/boton";
+import { fechaEn } from "@/lib/cotizacion";
 import { cantidad, dinero } from "@/lib/formato";
 import { exigirEmpresa } from "@/lib/sesion";
+import { listarDeudas, resumenDeudas } from "@/modulos/cobranzas/datos";
+import { TablaDeudas } from "@/modulos/cobranzas/tabla";
 import { listarCotizaciones, resumenCotizaciones } from "@/modulos/cotizaciones/datos";
 import { TablaCotizaciones } from "@/modulos/cotizaciones/tabla";
 import { listarMovimientos, listarProductos, resumen } from "@/modulos/inventario/datos";
+import { listarVentas, porMoneda, reporteVentas } from "@/modulos/ventas/datos";
+import { TablaVentas } from "@/modulos/ventas/tabla";
 
 type Contexto = Awaited<ReturnType<typeof exigirEmpresa>>;
 type Cifra = { t: string; v: string; href?: string };
@@ -70,10 +75,48 @@ async function Cotizaciones({ c, r }: { c: Contexto; r: Awaited<ReturnType<typeo
   );
 }
 
+async function Ventas({ c, ultimas }: { c: Contexto; ultimas: Awaited<ReturnType<typeof listarVentas>> }) {
+  const hoy = fechaEn(c.empresa.country), mes = `${hoy.slice(0, 8)}01`;
+  const [d, m] = await Promise.all([reporteVentas(c.supabase, c.empresa.id, hoy, hoy), reporteVentas(c.supabase, c.empresa.id, mes, hoy)]);
+  const cuantas = (r: typeof d) => cantidad(r.totals.reduce((t, x) => t + x.sales, 0));
+  return (
+    <section aria-labelledby="t-ventas">
+      <h2 id="t-ventas" className="titulo-3 mb-4">Ventas</h2>
+      <Cifras cifras={[
+        { t: "Vendido hoy", v: porMoneda(d.totals, dinero), href: `/dashboard/ventas/reportes?desde=${hoy}&hasta=${hoy}` },
+        { t: "Ventas de hoy", v: cuantas(d) },
+        { t: "Vendido este mes", v: porMoneda(m.totals, dinero), href: "/dashboard/ventas/reportes" },
+        { t: "Ventas del mes", v: cuantas(m) },
+      ]} />
+      <div className="mt-6"><Panel titulo="Últimas ventas" accion={<Link href="/dashboard/ventas" className={verTodo}>Ver todas</Link>}><TablaVentas ventas={ultimas.ventas} /></Panel></div>
+    </section>
+  );
+}
+
+async function Cobranzas({ c, r }: { c: Contexto; r: Awaited<ReturnType<typeof resumenDeudas>> }) {
+  const vista = r.contact_today ? "llamar" : r.overdue ? "vencidas" : "";
+  const { deudas } = await listarDeudas(c.supabase, c.empresa.id, { ver: vista }, 1, 5);
+  const suma = (k: "pending" | "overdue" | "week") => porMoneda(r.amounts.filter((a) => a[k] > 0).map((a) => ({ currency: a.currency, total: a[k] })), dinero);
+  return (
+    <section aria-labelledby="t-cobranzas">
+      <h2 id="t-cobranzas" className="titulo-3 mb-4">Por cobrar</h2>
+      <Cifras cifras={[
+        { t: "Te deben", v: suma("pending"), href: "/dashboard/cobranzas" },
+        { t: "Vencido", v: suma("overdue"), href: "/dashboard/cobranzas?ver=vencidas" },
+        { t: "Vence en 7 días", v: suma("week"), href: "/dashboard/cobranzas?ver=semana" },
+        { t: "Toca llamar hoy", v: cantidad(r.contact_today), href: "/dashboard/cobranzas?ver=llamar" },
+      ]} />
+      <div className="mt-6"><Panel titulo={vista === "llamar" ? "Llamar hoy" : vista ? "Lo más atrasado" : "Lo próximo a vencer"} accion={<Link href="/dashboard/cobranzas" className={verTodo}>Ver todo</Link>}>
+        {deudas.length ? <TablaDeudas deudas={deudas} /> : <p className="px-5 py-6 text-gris">Nadie te debe por ahora.</p>}
+      </Panel></div>
+    </section>
+  );
+}
+
 export default async function Inicio() {
   const c = await exigirEmpresa();
-  const [conInventario, conCotizaciones] = [c.apps.includes("inventario"), c.apps.includes("cotizaciones")];
-  if (!conInventario && !conCotizaciones) {
+  const [conInventario, conCotizaciones, conVentas, conCobranzas] = ["inventario", "cotizaciones", "ventas", "cuentas-por-cobrar"].map((a) => c.apps.includes(a));
+  if (c.apps.length === 0) {
     return (
       <>
         <Encabezado titulo={c.empresa.name} />
@@ -81,27 +124,37 @@ export default async function Inicio() {
       </>
     );
   }
-  const [inv, cot] = await Promise.all([
+  const [inv, cot, ven, deu] = await Promise.all([
     conInventario ? resumen(c.supabase, c.empresa.id) : null,
     conCotizaciones ? resumenCotizaciones(c.supabase, c.empresa.id) : null,
+    conVentas ? listarVentas(c.supabase, c.empresa.id, {}, 1, 5) : null,
+    conCobranzas ? resumenDeudas(c.supabase, c.empresa.id) : null,
   ]);
-  const vacio = !inv?.products && !cot?.total;
+  const vacio = !inv?.products && !cot?.total && !ven?.total && !deu?.total;
+  const pasos = [
+    inv && !inv.products && { t: "Carga tus productos", d: "Copia las celdas de tu Excel y pégalas, o crea los primeros a mano.", href: "/dashboard/inventario/importar", b: "Pegar mi lista", otro: { href: "/dashboard/inventario/nuevo", b: "Crear un producto" } },
+    ven && !ven.total && { t: "Registra tu primera venta", d: "Qué vendiste y cómo te pagaron. El cliente es opcional.", href: "/dashboard/ventas/nueva", b: "Vender" },
+    cot && !cot.total && { t: "Haz tu primera cotización", d: "Cliente, líneas y PDF. El cliente lo creas en el momento.", href: "/dashboard/cotizaciones/nueva", b: "Cotizar" },
+    deu && !deu.total && { t: "Trae las deudas de tu cuaderno", d: "Quién te debe, cuánto y hasta cuándo. Las ventas al crédito llegan solas.", href: "/dashboard/cobranzas/nueva", b: "Anotar una deuda" },
+  ].filter((x) => !!x);
 
   return (
     <>
       <Encabezado titulo={vacio ? "Empieza por aquí" : c.empresa.name} descripcion={vacio ? "Elige lo que más te urge. Lo demás puede esperar." : undefined}>
         {c.puedeEscribir && !vacio && <>
-          {inv && inv.products > 0 && <BotonEnlace href="/dashboard/inventario" variante={cot ? "secundario" : "primario"}>Registrar movimiento</BotonEnlace>}
-          {cot && <BotonEnlace href="/dashboard/cotizaciones/nueva">Nueva cotización</BotonEnlace>}
+          {inv && inv.products > 0 && <BotonEnlace href="/dashboard/inventario" variante={cot || ven ? "secundario" : "primario"}>Registrar movimiento</BotonEnlace>}
+          {cot && <BotonEnlace href="/dashboard/cotizaciones/nueva" variante={ven ? "secundario" : "primario"}>Nueva cotización</BotonEnlace>}
+          {ven && <BotonEnlace href="/dashboard/ventas/nueva">Nueva venta</BotonEnlace>}
         </>}
       </Encabezado>
       <div className="space-y-10">
+        {ven && ven.total > 0 && <Ventas c={c} ultimas={ven} />}
+        {deu && deu.total > 0 && <Cobranzas c={c} r={deu} />}
         {cot && cot.total > 0 && <Cotizaciones c={c} r={cot} />}
         {inv && inv.products > 0 && <Inventario c={c} r={inv} />}
-        {((inv && !inv.products) || (cot && !cot.total)) && (
+        {pasos.length > 0 && (
           <div className="grid gap-5 md:grid-cols-2">
-            {cot && !cot.total && <Panel><div className="p-6"><h2 className="titulo-3">Haz tu primera cotización</h2><p className="mt-2 mb-6 text-gris">Cliente, líneas y PDF. El cliente lo creas en el momento.</p><BotonEnlace href="/dashboard/cotizaciones/nueva">Cotizar</BotonEnlace></div></Panel>}
-            {inv && !inv.products && <Panel><div className="p-6"><h2 className="titulo-3">Carga tus productos</h2><p className="mt-2 mb-6 text-gris">Copia las celdas de tu Excel y pégalas, o crea los primeros a mano.</p><div className="flex flex-wrap gap-3"><BotonEnlace href="/dashboard/inventario/importar">Pegar mi lista</BotonEnlace><BotonEnlace href="/dashboard/inventario/nuevo" variante="secundario">Crear un producto</BotonEnlace></div></div></Panel>}
+            {pasos.map((x) => <Panel key={x.t}><div className="p-6"><h2 className="titulo-3">{x.t}</h2><p className="mt-2 mb-6 text-gris">{x.d}</p><div className="flex flex-wrap gap-3"><BotonEnlace href={x.href} variante={vacio ? "primario" : "secundario"}>{x.b}</BotonEnlace>{x.otro && <BotonEnlace href={x.otro.href} variante="secundario">{x.otro.b}</BotonEnlace>}</div></div></Panel>)}
           </div>
         )}
       </div>

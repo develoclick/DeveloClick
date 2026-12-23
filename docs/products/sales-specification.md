@@ -1,24 +1,27 @@
-# Clientes y ventas (por construir)
+# Clientes y ventas
 
 **Problema:** los clientes están en el celular de cada vendedor y el total del día se arma juntando cuadernos.
 
-## Primera versión
+Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/dashboard/ventas`.
 
-- Ficha de cliente con notas e historial (comparte `customers` con Cotizaciones).
-- Venta con productos, cantidades, descuento y método de pago.
-- Descuento automático de stock si Inventario está activo.
-- Convertir una cotización aceptada en venta.
-- Reportes por día, producto, cliente y vendedor.
+## Qué hace
+
+- Venta con productos del inventario o líneas libres, descuento por línea, impuesto y hasta 10 pagos de distinto método.
+- Cliente opcional. La ficha (`customers`) se comparte con Cotizaciones y Cuentas por cobrar, con notas e historial.
+- Cotización aceptada → venta, una sola vez.
+- Saldo al crédito, si la empresa tiene Cuentas por cobrar.
+- Reportes por día, producto, cliente, vendedor y método, con ganancia bruta. Exportación a Excel y CSV.
 
 ## Reglas
 
-- Venta y salida de stock ocurren en la misma transacción: ambas o ninguna.
-- Anular no borra: crea el movimiento inverso y pide motivo.
-- El costo del momento se guarda en la línea, para que el margen histórico no cambie.
-- Registrar dos veces el mismo envío no duplica la venta.
+- Venta, pagos, salida de stock y deuda ocurren en una transacción (`register_sale`): todo o nada.
+- Sin stock suficiente no se registra. El mensaje dice de qué producto.
+- Una venta no se edita. Anular pide motivo, devuelve el stock y solo lo hacen propietario y administradores.
+- No se anula si el cliente ya abonó o si tiene un comprobante real vigente.
+- El costo del momento queda en la línea: el margen histórico no cambia.
+- El formulario lleva una clave única: enviarlo dos veces registra una venta.
+- El importe lo calcula la base. El vuelto es solo de pantalla y no se guarda.
 
-## Datos
+## Límites
 
-`sales`, `sale_items` y `sale_payments` (admite pago mixto y deja lista la base de Cuentas por cobrar).
-
-Fuera: caja y arqueo, comprobantes electrónicos, comisiones, campañas de marketing.
+Sin caja ni arqueo, impresora de tickets, devoluciones parciales, comisiones ni cobro con tarjeta. La ganancia bruta solo cuenta productos con costo y ventas en la moneda de la empresa.

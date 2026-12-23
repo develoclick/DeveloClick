@@ -1,0 +1,27 @@
+import { z } from "zod";
+import { opcional } from "@/lib/validacion/comun";
+import { esquemaCotizacion, type ClienteNuevo, type LineaEntrada } from "@/modulos/cotizaciones/esquema";
+import { leerNumero } from "@/lib/validacion/comun";
+import { esMetodo } from "./metodos";
+
+export type PagoEntrada = { metodo: string; importe: string; referencia: string };
+export type EntradaVenta = {
+  clave: string; cotizacion?: string; cliente?: string; nuevo?: ClienteNuevo; moneda: string; impuesto: string; tasa: string; incluido: boolean; nota: string;
+  /** `completo`: un solo método por el total. `partes`: varios métodos o saldo al crédito. */
+  modo: "completo" | "partes"; metodo: string; pagos: PagoEntrada[]; vence: string; lineas: LineaEntrada[];
+};
+
+const metodo = z.string().refine(esMetodo, "Elige cómo pagó");
+
+export function esquemaVenta(pais: string, hoy: string) {
+  const c = esquemaCotizacion(pais, hoy).shape;
+  return z.object({
+    clave: z.uuid(), cotizacion: z.uuid().optional(), cliente: c.cliente, nuevo: c.nuevo, moneda: c.moneda, impuesto: c.impuesto, tasa: c.tasa, incluido: c.incluido, lineas: c.lineas,
+    nota: opcional(500), modo: z.enum(["completo", "partes"]), metodo,
+    pagos: z.array(z.object({
+      metodo, referencia: opcional(80),
+      importe: z.string().transform((v) => leerNumero(v, pais) ?? NaN).pipe(z.number({ error: "Escribe el importe" }).min(0.01, "Mayor que cero").max(999_999_999_999, "Número demasiado grande")),
+    })).max(10),
+    vence: z.preprocess((v) => v || undefined, z.iso.date("Elige una fecha").refine((v) => v >= hoy, "Elige una fecha de hoy en adelante").optional()),
+  });
+}

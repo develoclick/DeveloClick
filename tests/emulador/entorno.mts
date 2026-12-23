@@ -5,6 +5,9 @@ export const PUERTO_WEB = Number(process.env.PUERTO_WEB ?? 3100);
 export const ANON = "clave-anonima-local";
 export const SERVICIO = "clave-de-servicio-local";
 export const URL_EMULADOR = `http://127.0.0.1:${PUERTO_EMULADOR}`;
+export const PUERTO_PROVEEDORES = 54998;
+export const URL_PROVEEDORES = `http://127.0.0.1:${PUERTO_PROVEEDORES}`;
+export const SECRETO_MP = "secreto-de-avisos-local";
 export const URL_WEB = `http://localhost:${PUERTO_WEB}`;
 
 export const ENTORNO = {
@@ -15,5 +18,11 @@ export const ENTORNO = {
   // Ninguna prueba debe escribir al receptor real ni enviar correos.
   LEADS_ENDPOINT: "off",
   RESEND_API_KEY: "",
+  // Mercado Pago y Nubefact falsos (proveedores.mts): ninguna prueba sale a internet.
+  MERCADOPAGO_API: URL_PROVEEDORES,
+  MERCADOPAGO_ACCESS_TOKEN: "token-mp-local",
+  MERCADOPAGO_WEBHOOK_SECRET: SECRETO_MP,
+  NUBEFACT_BASE: URL_PROVEEDORES,
+  CLAVE_CIFRADO: process.env.SIN_FACTURACION ? "" : Buffer.from("clave-local-sin-valor-de-32-byte").toString("base64"),
   NEXT_TELEMETRY_DISABLED: "1",
 };

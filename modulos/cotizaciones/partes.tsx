@@ -1,0 +1,135 @@
+"use client";
+
+import { Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { Buscador } from "@/componentes/panel/buscador";
+import { Boton } from "@/componentes/ui/boton";
+import { Aviso, Campo, estiloControl } from "@/componentes/ui/campo";
+import { clases } from "@/lib/clases";
+import { totales, totalLinea } from "@/lib/cotizacion";
+import { cantidad, dinero } from "@/lib/formato";
+import { leerNumero } from "@/lib/validacion/comun";
+import { buscarClientes, buscarProductos, type ClienteHallado, type ProductoHallado } from "./acciones";
+import type { ClienteNuevo, LineaEntrada } from "./esquema";
+
+/** Piezas que comparten cotizar y vender. */
+export type LineaInicial = LineaEntrada & { stock?: number };
+type Fila = LineaInicial & { clave: number };
+type Errores = Record<string, string>;
+
+const NUEVO: ClienteNuevo = { nombre: "", ruc: "", contacto: "", correo: "", telefono: "", direccion: "" };
+const VACIA: LineaEntrada = { descripcion: "", unidad: "unidad", cantidad: "1", precio: "", descuento: "" };
+
+export function ElegirCliente({ cliente, alElegir, nuevo, alCrear, errores: e, fiscal, etiqueta = "Buscar cliente" }: {
+  cliente: ClienteHallado | null; alElegir: (c: ClienteHallado | null) => void; nuevo: ClienteNuevo | null; alCrear: (n: ClienteNuevo | null) => void;
+  errores: Errores; fiscal: string; etiqueta?: string;
+}) {
+  if (nuevo) return (
+    <>
+      <div className="grid gap-5 sm:grid-cols-2">
+        {([["nombre", "Nombre o razón social"], ["ruc", fiscal], ["contacto", "Persona de contacto"], ["telefono", "Teléfono"], ["correo", "Correo"], ["direccion", "Dirección"]] as const).map(([k, et]) => (
+          <Campo key={k} name={`nuevo-${k}`} etiqueta={et} opcional={k !== "nombre"} value={nuevo[k]} error={e[`nuevo.${k}`]} autoComplete="off" onChange={(ev) => alCrear({ ...nuevo, [k]: ev.target.value })} />
+        ))}
+      </div>
+      <button type="button" onClick={() => alCrear(null)} className="mt-4 min-h-11 cursor-pointer text-sm text-rojo underline underline-offset-4">Elegir uno que ya tengo</button>
+    </>
+  );
+  if (cliente) return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p><strong className="font-semibold">{cliente.nombre}</strong>{cliente.detalle && <span className="block text-sm text-gris">{cliente.detalle}</span>}</p>
+      <Boton type="button" variante="secundario" onClick={() => alElegir(null)}>Cambiar cliente</Boton>
+    </div>
+  );
+  return (
+    <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
+      <Buscador id="cliente" etiqueta={etiqueta} placeholder="Nombre o identificación fiscal" buscar={buscarClientes} alElegir={alElegir} error={e.cliente}
+        vacio="No hay clientes con ese nombre." opcion={(c) => <>{c.nombre}{c.detalle && <span className="block text-sm text-gris">{c.detalle}</span>}</>} />
+      <Boton type="button" variante="secundario" onClick={() => alCrear(NUEVO)} className="sm:mt-[1.6875rem]">Cliente nuevo</Boton>
+    </div>
+  );
+}
+
+/** Estado de las líneas y sus totales. */
+export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: string; monedaEmpresa: string; tasa: string; incluido: boolean; conInventario: boolean }) {
+  const [filas, setFilas] = useState<Fila[]>(() => (inicial.length ? inicial : o.conInventario ? [] : [VACIA]).map((l, i) => ({ ...l, clave: i })));
+  const clave = useRef(filas.length);
+  const num = (s: string) => Math.max(0, leerNumero(s, o.pais) ?? 0);
+  const calculo = (f: LineaEntrada) => ({ cantidad: num(f.cantidad), precio: num(f.precio), descuento: Math.min(100, num(f.descuento)) });
+  const editar = (n: number, cambios: Partial<Fila>) => setFilas((fs) => fs.map((f) => (f.clave === n ? { ...f, ...cambios } : f)));
+  const agregar = (l: LineaInicial = VACIA) => setFilas((fs) => [...fs, { ...l, clave: clave.current++ }]);
+  function elegirProducto(p: ProductoHallado) {
+    const ya = filas.find((f) => f.producto === p.id);
+    if (ya) return editar(ya.clave, { cantidad: String(num(ya.cantidad) + 1) });
+    // Sin tipo de cambio no se convierte: en otra moneda el precio se escribe a mano.
+    // Un producto sin precio queda en blanco: así nadie vende en cero por descuido.
+    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: o.moneda === o.monedaEmpresa && p.precio > 0 ? String(p.precio) : "", descuento: "", stock: p.stock });
+  }
+  return {
+    ...o, filas, num, calculo, editar, agregar, elegirProducto,
+    quitar: (n: number) => setFilas((fs) => fs.filter((x) => x.clave !== n)),
+    totales: totales(filas.map(calculo), Math.min(100, num(o.tasa)), o.incluido, o.moneda),
+    /** Lo que se envía al servidor, sin datos de pantalla. */
+    entrada: (): LineaEntrada[] => filas.map(({ producto, sku, descripcion, unidad, cantidad, precio, descuento }) => ({ producto, sku, descripcion, unidad, cantidad, precio, descuento })),
+  };
+}
+
+export function EditorLineas({ l, errores: e, impuesto, avisoStock }: {
+  l: ReturnType<typeof useLineas>; errores: Errores; impuesto: string; avisoStock: string;
+}) {
+  const { filas, editar, moneda, totales: t } = l;
+  const celda = (f: Fila, i: number, k: "descripcion" | "unidad" | "cantidad" | "precio" | "descuento", etiqueta: string) => {
+    const id = `l${f.clave}-${k}`, error = e[`lineas.${i}.${k}`];
+    return (
+      <div>
+        <label htmlFor={id} className="mb-1 block text-sm text-gris lg:sr-only">{etiqueta}<span className="sr-only"> de la línea {i + 1}</span></label>
+        <input id={id} value={f[k]} onChange={(ev) => editar(f.clave, { [k]: ev.target.value })} autoComplete="off" inputMode={k === "descripcion" || k === "unidad" ? undefined : "decimal"}
+          maxLength={k === "descripcion" ? 300 : 20} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-nota` : undefined}
+          className={clases(estiloControl, k !== "descripcion" && k !== "unidad" && "text-right tabular-nums")} />
+        {error && <p id={`${id}-nota`} className="mt-1 text-sm text-rojo">{error}</p>}
+      </div>
+    );
+  };
+  return (
+    <>
+      <div className="p-5">
+        {l.conInventario && (
+          <div className="mb-5 max-w-xl">
+            <Buscador id="producto" etiqueta="Agregar de tu inventario" placeholder="Nombre, SKU o código de barras" buscar={buscarProductos} alElegir={l.elegirProducto} vacio="Ningún producto coincide. Puedes agregarlo como línea libre."
+              opcion={(p) => <span className="flex justify-between gap-4"><span>{p.nombre}{p.sku && <span className="block text-sm text-gris">{p.sku}</span>}</span><span className="text-right whitespace-nowrap tabular-nums">{p.precio > 0 ? dinero(p.precio, l.monedaEmpresa) : "Sin precio"}<span className={clases("block text-sm", p.stock > 0 ? "text-gris" : "text-rojo")}>Stock: {cantidad(p.stock)}</span></span></span>} />
+          </div>
+        )}
+        {e.lineas && <div className="mb-4"><Aviso>{e.lineas}</Aviso></div>}
+        {filas.length > 0 && (
+          <div aria-hidden className="hidden gap-3 border-b border-borde pb-2 text-sm text-gris lg:grid lg:grid-cols-[1fr_6rem_6.5rem_7.5rem_5rem_7.5rem_2.75rem]">
+            <span>Descripción</span><span className="text-right">Cantidad</span><span>Unidad</span><span className="text-right">Precio unitario</span><span className="text-right">Desc. %</span><span className="text-right">Importe</span><span />
+          </div>
+        )}
+        <ul>
+          {filas.map((f, i) => {
+            const c = l.calculo(f);
+            return (
+              <li key={f.clave} className="grid grid-cols-2 items-start gap-3 border-b border-borde py-4 lg:grid-cols-[1fr_6rem_6.5rem_7.5rem_5rem_7.5rem_2.75rem] lg:py-3">
+                <div className="col-span-2 lg:col-span-1">
+                  {celda(f, i, "descripcion", "Descripción")}
+                  {f.stock !== undefined && <p className={clases("mt-1 text-sm", c.cantidad > f.stock ? "text-rojo" : "text-gris")}>{c.cantidad > f.stock ? `Solo hay ${cantidad(f.stock)} en stock. ${avisoStock}` : `Stock: ${cantidad(f.stock)}`}</p>}
+                </div>
+                {celda(f, i, "cantidad", "Cantidad")}
+                {celda(f, i, "unidad", "Unidad")}
+                {celda(f, i, "precio", "Precio unitario")}
+                {celda(f, i, "descuento", "Descuento %")}
+                <p className="self-center font-medium tabular-nums lg:pt-2.5 lg:self-start lg:text-right"><span className="mr-2 text-sm font-normal text-gris lg:hidden">Importe</span>{dinero(totalLinea(c, moneda), moneda)}</p>
+                <button type="button" onClick={() => l.quitar(f.clave)} aria-label={`Quitar la línea ${i + 1}`} className="ml-auto grid size-11 cursor-pointer place-items-center rounded-control text-gris hover:bg-fondo hover:text-rojo"><Trash2 aria-hidden className="size-4" /></button>
+              </li>
+            );
+          })}
+        </ul>
+        <Boton type="button" variante="secundario" className="mt-4" onClick={() => l.agregar()}>{l.conInventario ? "Agregar línea libre" : "Agregar línea"}</Boton>
+      </div>
+      <dl aria-label="Totales" className="ml-auto max-w-sm space-y-1.5 border-t border-borde px-5 py-4 tabular-nums sm:border-t-0">
+        <div className="flex justify-between text-gris"><dt>Subtotal</dt><dd>{dinero(t.subtotal, moneda)}</dd></div>
+        <div className="flex justify-between text-gris"><dt>{impuesto || "Impuesto"} ({cantidad(l.num(l.tasa))} %)</dt><dd>{dinero(t.impuesto, moneda)}</dd></div>
+        <div className="flex justify-between text-lg font-semibold"><dt>Total</dt><dd>{dinero(t.total, moneda)}</dd></div>
+      </dl>
+    </>
+  );
+}

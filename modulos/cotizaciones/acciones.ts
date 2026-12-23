@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fechaEn } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
-import { exigirApp } from "@/lib/sesion";
+import { CON_CLIENTES, exigirApp } from "@/lib/sesion";
 import { fallo, opcional, texto, valoresDe, numero, type Estado } from "@/lib/validacion/comun";
 import { listarProductos } from "@/modulos/inventario/datos";
 import { leerAjustes, listarClientes } from "./datos";
@@ -117,7 +117,7 @@ export async function guardarLogo(_: Estado, datos: FormData): Promise<Estado> {
 
 export type ProductoHallado = { id: string; nombre: string; sku: string | null; unidad: string; precio: number; stock: number };
 export async function buscarProductos(q: string): Promise<ProductoHallado[]> {
-  const { supabase, empresa, apps } = await exigirApp("cotizaciones");
+  const { supabase, empresa, apps } = await exigirApp("cotizaciones", "ventas");
   if (!apps.includes("inventario")) return [];
   const { productos } = await listarProductos(supabase, empresa.id, { q: String(q) }, 1);
   return productos.slice(0, 8).map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, unidad: p.unit, precio: p.price, stock: p.stock }));
@@ -125,31 +125,32 @@ export async function buscarProductos(q: string): Promise<ProductoHallado[]> {
 
 export type ClienteHallado = { id: string; nombre: string; detalle: string };
 export async function buscarClientes(q: string): Promise<ClienteHallado[]> {
-  const { supabase, empresa } = await exigirApp("cotizaciones");
+  const { supabase, empresa } = await exigirApp(...CON_CLIENTES);
   const { clientes } = await listarClientes(supabase, empresa.id, { q: String(q) }, 1, 8);
   return clientes.map((c) => ({ id: c.id, nombre: c.name, detalle: [c.tax_id, c.contact].filter(Boolean).join(" · ") }));
 }
 
 export async function guardarCliente(_: Estado, datos: FormData): Promise<Estado> {
-  const { supabase, empresa } = await exigirApp("cotizaciones");
-  const r = z.object({ id: z.uuid().optional(), ...camposCliente }).safeParse(Object.fromEntries(datos));
+  const { supabase, empresa } = await exigirApp(...CON_CLIENTES);
+  const r = z.object({ id: z.uuid().optional(), notas: opcional(4000), ...camposCliente }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
-  const { id, ...c } = r.data;
+  const { id, notas, ...c } = r.data;
+  const fila = { ...comoCliente(c), notes: notas ?? null };
   const { data, error } = id
-    ? await supabase.from("customers").update(comoCliente(c)).eq("org_id", empresa.id).eq("id", id).select("id")
-    : await supabase.from("customers").insert({ org_id: empresa.id, ...comoCliente(c) }).select("id");
+    ? await supabase.from("customers").update(fila).eq("org_id", empresa.id).eq("id", id).select("id")
+    : await supabase.from("customers").insert({ org_id: empresa.id, ...fila }).select("id");
   if (error || !data.length) return { ok: false, mensaje: mensajeDe(error ?? { message: "sin_permiso" }), valores: valoresDe(datos) };
   refrescar();
   if (!id) redirect(`/dashboard/clientes/${data[0].id}`);
-  return { ok: true, mensaje: "Cliente actualizado. Las cotizaciones ya emitidas conservan los datos anteriores." };
+  return { ok: true, mensaje: "Cliente actualizado. Lo ya emitido conserva los datos anteriores." };
 }
 
 export async function archivarCliente(_: Estado, datos: FormData): Promise<Estado> {
-  const { supabase, empresa } = await exigirApp("cotizaciones");
+  const { supabase, empresa } = await exigirApp(...CON_CLIENTES);
   const archivar = datos.get("archivar") === "si";
   const { data, error } = await supabase.from("customers").update({ archived_at: archivar ? new Date().toISOString() : null })
     .eq("org_id", empresa.id).eq("id", z.uuid().parse(datos.get("id"))).select("id");
   if (error || !data.length) return { ok: false, mensaje: mensajeDe(error ?? { message: "sin_permiso" }) };
   refrescar();
-  return { ok: true, mensaje: archivar ? "Cliente archivado. Sus cotizaciones se conservan." : "Cliente reactivado." };
+  return { ok: true, mensaje: archivar ? "Cliente archivado. Su historial se conserva." : "Cliente reactivado." };
 }

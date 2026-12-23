@@ -3,7 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Cliente con la clave de servicio: SALTA el RLS.
- * Único uso permitido: guardar leads del formulario público.
+ * Usos permitidos, siempre después de comprobar permisos o firma:
+ *  - guardar leads del formulario público;
+ *  - registrar cobros confirmados por Mercado Pago (modulos/pagos);
+ *  - leer credenciales cifradas y guardar resultados de Nubefact (modulos/facturacion).
  */
 export function clienteServicio() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

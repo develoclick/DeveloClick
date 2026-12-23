@@ -80,7 +80,7 @@ describe("suscripciones", () => {
     const o2 = await crearEmpresa(db, u, "Dos SAC");
     const apps = async (o: string) =>
       ((await como(db, u, "select public.org_access($1) a", [o]))[0].a as { apps: string[] }).apps;
-    expect(await apps(o1)).toEqual(["cotizaciones", "inventario"]); // las apps no publicadas no aparecen
+    expect(await apps(o1)).toEqual(["cotizaciones", "cuentas-por-cobrar", "inventario", "ventas"]); // las apps no publicadas no aparecen
     expect(await apps(o2)).toEqual([]);
     await crearEmpresa(db, u, "Tres SAC");
     await expect(crearEmpresa(db, u, "Cuatro SAC")).rejects.toThrow("limite_organizaciones");

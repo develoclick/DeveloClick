@@ -47,10 +47,13 @@ export const exigirEmpresa = cache(async () => {
   };
 });
 
-/** Como exigirEmpresa, pero además la aplicación debe estar contratada. */
-export async function exigirApp(app: string) {
+/** Aplicaciones que comparten la lista de clientes. */
+export const CON_CLIENTES = ["cotizaciones", "ventas", "cuentas-por-cobrar"];
+
+/** Como exigirEmpresa, pero además debe estar contratada alguna de estas aplicaciones. */
+export async function exigirApp(...apps: string[]) {
   const c = await exigirEmpresa();
-  if (!c.apps.includes(app)) redirect("/dashboard/suscripcion");
+  if (!apps.some((a) => c.apps.includes(a))) redirect("/dashboard/suscripcion");
   return c;
 }
 

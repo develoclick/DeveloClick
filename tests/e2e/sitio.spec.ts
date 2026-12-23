@@ -51,16 +51,13 @@ test("rutas antiguas redirigen y lo inexistente da 404", async ({ request }) => 
 
 test("nada se declara como software disponible antes de abrirse", async ({ request }) => {
   // Al pasar una a "disponible" esta prueba debe cambiar.
-  for (const r of ["inventario", "cotizaciones"]) {
+  for (const r of ["inventario", "cotizaciones", "ventas", "cuentas-por-cobrar"]) {
     const i = await (await request.get(`/apps/${r}`)).text();
     expect(i).toContain("Acceso anticipado");
     expect(i).not.toContain("SoftwareApplication");
   }
-  for (const r of ["ventas", "cuentas-por-cobrar"]) {
-    const h = await (await request.get(`/apps/${r}`)).text();
-    expect(h).not.toContain("SoftwareApplication");
-    expect(h).toContain("En desarrollo");
-  }
+  // La facturación existe, pero nadie la ha probado con SUNAT: la web no la ofrece.
+  expect(await (await request.get("/apps/ventas")).text()).toContain("Todavía no emite facturas ni boletas");
 });
 
 test("cabeceras de seguridad y privacidad del panel", async ({ request }) => {
