@@ -15,7 +15,7 @@ Actualizado: 23 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Clientes y ventas, Cuentas por cobrar | Hechas y probadas con emulador. Con Supabase real se registró una venta al contado y descontó bien el stock; **falta una al crédito con su abono** |
 | 7. Integración entre aplicaciones | Hecha y probada con emulador: cotización → venta → stock y deuda |
 | 8. Suscripciones y pagos | Mercado Pago encendido en producción el 23/12/2026, sin cobro real todavía. Probado el 23/12/2026 con cuentas de prueba de Mercado Pago: el cobro aprobado activó el plan, el rechazado no, y la baja conservó el acceso pagado. Falta cobrar con la cuenta real. Mientras tanto: Yape o transferencia, confirmado en `/admin` |
-| — Facturación electrónica | Construida; se enciende con `CLAVE_CIFRADO`. En Nubefact DEMO salieron dos boletas y una factura. **Sin probar: nota de crédito, baja y emisión real** |
+| — Facturación electrónica | Construida; se enciende con `CLAVE_CIFRADO`. Encendida en producción el 23/12/2026. En Nubefact DEMO se aceptaron facturas, nota de crédito y baja; las boletas quedaron enviadas. **Sin probar: emisión real** |
 | 9. CRM y captación | Leads, avisos por correo al terminar la prueba y resumen interno con la meta mensual |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
@@ -58,7 +58,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 - Envío real del formulario al receptor de AWS. Cambió de navegador a servidor; no se probó para no generar correos falsos.
 - Los avisos de vencimiento con Resend real y la tarea diaria en Vercel.
 - Mercado Pago: renovación mensual y un cobro con dinero real. Reembolsos y contracargos se ajustan a mano.
-- Nubefact: nota de crédito, baja y cualquier comprobante real. En DEMO salieron dos boletas y una factura. Lista en [invoicing-specification.md](docs/products/invoicing-specification.md).
+- Nubefact: cualquier comprobante real, y la nota de crédito o baja de una boleta. Lista en [invoicing-specification.md](docs/products/invoicing-specification.md).
 - Dos ventas simultáneas del último producto: la base lo bloquea, pero el Postgres de pruebas admite una sola conexión.
 - Safari, Firefox y celulares físicos.
 
@@ -70,7 +70,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 4. Revisión legal de privacidad y términos.
 5. Confirmar con un contador lo relativo a SUNAT ([lista](docs/products/invoicing-specification.md)).
 6. Mercado Pago: terminar los ensayos y poner las credenciales reales en Production ([pasos](docs/architecture/subscriptions.md)).
-7. Nubefact: probar nota de crédito y baja en DEMO, y poner `CLAVE_CIFRADO` en Production ([pasos](docs/products/invoicing-specification.md)).
+7. Nubefact: acompañar la primera emisión real de cada cliente ([pasos](docs/products/invoicing-specification.md)).
 8. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
 
 9. Precio decidido: final, con impuestos incluidos. Confirmar con el contador el régimen y el comprobante de cada mensualidad.

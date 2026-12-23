@@ -1,6 +1,6 @@
 # Facturación electrónica (Perú)
 
-Estado: **construida; se enciende con `CLAVE_CIFRADO`.** El 23/12/2026 se emitieron en Nubefact DEMO dos boletas (recibidas) y una factura (aceptada). Ese día, la nota de crédito y la baja de FFF1-1 se enviaron y el entorno de prueba las rechazó («no existe»); falta saber si es un límite de la DEMO. **Ninguna anulación se ha aceptado todavía ni hay comprobantes reales.** La web la ofrece solo donde está encendida.
+Estado: **construida; se enciende con `CLAVE_CIFRADO`.** El 23/12/2026 se emitieron en Nubefact DEMO dos boletas (recibidas) y una factura (aceptada). El mismo día se aceptaron una nota de crédito (FFF1-2) y una baja (FFF1-3) de facturas emitidas ese día. Las de una factura del día anterior fueron rechazadas («no existe»): al parecer la DEMO no conserva los comprobantes. **No hay comprobantes reales todavía.** La web la ofrece solo donde está encendida.
 
 Cada empresa usa **su propia cuenta de Nubefact**, que contrata y paga aparte. DeveloClick no es PSE ni emisor.
 
