@@ -40,6 +40,7 @@ export async function crearSuscripcion(c: { id: string; importe: number; moneda:
   return { id: s.id, enlace: s.init_point };
 }
 
+export const consultarSuscripcion = (id: string) => pedir<Suscripcion>(`/preapproval/${encodeURIComponent(id)}`);
 export const cancelarSuscripcion = (id: string) => pedir<Suscripcion>(`/preapproval/${encodeURIComponent(id)}`, { status: "cancelled" }, "PUT");
 
 /**

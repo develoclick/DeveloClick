@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están publicados. Las ocho migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
+Actualizado: 23 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están publicados. Las ocho migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
 
 ## Fases
 
@@ -14,7 +14,7 @@ Actualizado: 22 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | 6. Cotizaciones | Hecha y probada con emulador. **Con Supabase real, recorrida solo en parte** |
 | — Clientes y ventas, Cuentas por cobrar | Hechas y probadas con emulador. Con Supabase real se registró una venta al contado y descontó bien el stock; **falta una al crédito con su abono** |
 | 7. Integración entre aplicaciones | Hecha y probada con emulador: cotización → venta → stock y deuda |
-| 8. Suscripciones y pagos | Mercado Pago construido y apagado. **Nunca se conectó al real**: faltan cuenta y claves. Mientras tanto: Yape o transferencia, confirmado en `/admin` |
+| 8. Suscripciones y pagos | Mercado Pago construido y apagado. Probado el 23/12/2026 con cuentas de prueba de Mercado Pago: el cobro aprobado activó el plan, el rechazado no, y la baja conservó el acceso pagado. Falta cobrar con la cuenta real. Mientras tanto: Yape o transferencia, confirmado en `/admin` |
 | — Facturación electrónica | Construida y apagada. **Nunca se conectó a Nubefact ni a SUNAT** |
 | 9. CRM y captación | Leads, avisos por correo al terminar la prueba y resumen interno con la meta mensual |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
@@ -57,7 +57,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 - Dos personas emitiendo cotizaciones a la vez: la base lo ordena con un bloqueo, pero el Postgres de pruebas admite una sola conexión.
 - Envío real del formulario al receptor de AWS. Cambió de navegador a servidor; no se probó para no generar correos falsos.
 - Los avisos de vencimiento con Resend real y la tarea diaria en Vercel.
-- Mercado Pago real: suscripción, avisos, rechazo y baja. Reembolsos y contracargos se ajustan a mano.
+- Mercado Pago: renovación mensual, corrección del correo y un cobro con dinero real. Reembolsos y contracargos se ajustan a mano.
 - Nubefact real: ningún comprobante se ha emitido, tampoco de prueba. Lista en [invoicing-specification.md](docs/products/invoicing-specification.md).
 - Dos ventas simultáneas del último producto: la base lo bloquea, pero el Postgres de pruebas admite una sola conexión.
 - Safari, Firefox y celulares físicos.
@@ -69,7 +69,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 3. Confirmar precios y lo que promete el plan Pro ([pricing-strategy.md](docs/business/pricing-strategy.md)).
 4. Revisión legal de privacidad y términos.
 5. Confirmar con un contador lo relativo a SUNAT ([lista](docs/products/invoicing-specification.md)).
-6. Mercado Pago: cuenta de vendedor verificada y credenciales, primero de prueba ([pasos](docs/architecture/subscriptions.md)).
+6. Mercado Pago: terminar los ensayos y poner las credenciales reales en Production ([pasos](docs/architecture/subscriptions.md)).
 7. Nubefact: cuenta DEMO y `CLAVE_CIFRADO` ([pasos](docs/products/invoicing-specification.md)).
 8. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
 

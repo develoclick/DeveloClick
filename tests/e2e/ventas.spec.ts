@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { SECRETO_MP, URL_PROVEEDORES } from "../emulador/entorno.mts";
+import { ENTORNO, SECRETO_MP, URL_PROVEEDORES } from "../emulador/entorno.mts";
 import { accesibilidad, clienteNuevo, correoNuevo, cotizar, crearEmpresa, importar, registrar, sql, vigilarConsola } from "./ayuda";
 
 const FILAS = [["Martillo 16 oz", "HER-1", "Herramientas", "unidad", "18.50", "29.90", 24, 6], ["Cemento 42.5 kg", "CEM-1", "Obra", "bolsa", "27.00", "32.50", 10, 12]];
@@ -283,11 +283,36 @@ test("suscripción: solo un cobro confirmado y firmado activa el plan", async ({
   await page.goto("/dashboard/suscripcion");
   await expect(page.getByLabel("Correo de tu cuenta de Mercado Pago")).toHaveValue(correo);
   expect(await accesibilidad(page)).toEqual([]);
-  await page.getByLabel("Plan", { exact: true }).selectOption("business");
-  await page.getByRole("button", { name: "Pagar con Mercado Pago" }).click();
-  await expect(page.getByRole("heading", { name: "Mercado Pago falso" })).toBeVisible();
-  const ref = page.url().split("/").pop()!;
+  const pagar = async (con: string) => {
+    await page.goto("/dashboard/suscripcion");
+    await page.getByLabel("Plan", { exact: true }).selectOption("business");
+    await page.getByLabel("Correo de tu cuenta de Mercado Pago").fill(con);
+    await page.getByRole("button", { name: "Pagar con Mercado Pago" }).click();
+  };
+  const enMercadoPago = async () => {
+    await expect(page.getByRole("heading", { name: "Mercado Pago falso" })).toBeVisible();
+    return page.url().split("/").pop()!;
+  };
+  const suscripcion = async (id: string) => (await fetch(`${URL_PROVEEDORES}/_suscripcion/${id}`)).json();
+  // Mercado Pago rechaza el correo: se dice qué revisar.
+  await pagar("rechazado@prueba.test");
+  await expect(page.getByText("Revisa que sea el correo de tu cuenta de Mercado Pago")).toBeVisible();
+  // Corregir el correo da un enlace nuevo y anula el anterior.
+  await pagar(`otro-${correo}`);
+  const viejo = await enMercadoPago();
+  await pagar(correo);
+  const ref = await enMercadoPago();
+  expect(ref).not.toBe(viejo);
+  expect(await suscripcion(viejo)).toMatchObject({ status: "cancelled" });
   expect(await (await fetch(`${URL_PROVEEDORES}/_suscripcion/${ref}`)).json()).toMatchObject({ payer_email: correo, status: "pending", auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: 109, currency_id: "PEN" } });
+
+  // Ya autorizada, aunque el aviso no haya llegado: no se abre un segundo pago.
+  const cabeceras = { Authorization: `Bearer ${ENTORNO.MERCADOPAGO_ACCESS_TOKEN}` };
+  const poner = (status: string) => fetch(`${URL_PROVEEDORES}/preapproval/${ref}`, { method: "PUT", headers: cabeceras, body: JSON.stringify({ status }) });
+  await poner("authorized");
+  await pagar(correo);
+  await expect(page.getByText(/Ya autorizaste este pago/)).toBeVisible();
+  await poner("pending");
 
   // Volver a la página no activa nada, tampoco un aviso sin firma ni un cobro por menos.
   await page.goto("/dashboard/suscripcion?pago=recibido");
