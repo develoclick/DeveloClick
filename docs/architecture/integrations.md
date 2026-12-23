@@ -8,7 +8,7 @@
 | Vercel Analytics | Activa desde antes | — |
 | Search Console | Variable lista | No se agrega la etiqueta |
 | WhatsApp | Variable lista | No se muestra |
-| Mercado Pago | Código listo, **nunca conectado**. Ver [subscriptions.md](subscriptions.md) | La pantalla Plan pide escribirnos; el webhook responde 404 |
+| Mercado Pago | Probado con cuentas de prueba; apagado en producción. Ver [subscriptions.md](subscriptions.md) | La pantalla Plan pide escribirnos; el webhook responde 404 |
 | Nubefact (SUNAT) | Código listo, **nunca conectado**. Ver [invoicing-specification.md](../products/invoicing-specification.md) | No aparece en el panel; la web dice que no emitimos |
 
 Si un lead no se puede guardar ni avisar por ninguna vía, la persona ve un error con el correo de contacto. Nunca un éxito falso.

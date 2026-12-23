@@ -1,6 +1,6 @@
 # Suscripciones y pagos
 
-El cobro con Mercado Pago está **construido y apagado**: sin sus claves, la pantalla Plan dice que todavía no cobramos en línea y se activa a mano en `/admin/clientes`. Se probó con un servidor falso; **nunca con Mercado Pago**.
+El cobro con Mercado Pago está **construido y apagado**: sin sus claves, la pantalla Plan dice que todavía no cobramos en línea y se activa a mano en `/admin/clientes`. El 23/12/2026 se probó con cuentas de prueba de Mercado Pago en la rama `prueba-pagos`: un cobro aprobado activó el plan en segundos uno rechazado no activó nada y la baja desde el panel conservó el acceso pagado. **Sin probar:** renovación mensual y dinero real.
 
 ## Reglas
 
@@ -28,6 +28,8 @@ Suscripción mensual en soles, sin plan asociado. Código en `modulos/pagos`.
 
 Volver a la página después de pagar no activa nada.
 
+Cada enlace queda atado al correo con que se pidió. Al volver a pagar se anula el enlace sin usar y se crea otro; si ya estaba autorizado, no se abre un segundo pago. Si Mercado Pago no confirma la anulación, se sigue con el mismo enlace.
+
 | Qué pasa | Efecto |
 | --- | --- |
 | Cobro rechazado | `past_due`: conserva 7 días tras el fin del periodo |
@@ -37,7 +39,7 @@ Volver a la página después de pagar no activa nada.
 ### Para activarlo
 
 1. Cuenta de vendedor verificada en Mercado Pago Perú y una aplicación creada en su panel de desarrolladores.
-2. En Vercel: `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` y `SUPABASE_SERVICE_ROLE_KEY`. Primero las de prueba, en un despliegue de vista previa.
+2. En Vercel: `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` y `SUPABASE_SERVICE_ROLE_KEY`. Primero las de prueba, en un despliegue de vista previa: son las credenciales **de producción** de una aplicación creada dentro de la cuenta vendedora de prueba. El comprador también debe ser de prueba.
 3. Webhook a `https://develoclick.com/api/pagos/mercadopago` con los temas de suscripciones: `subscription_preapproval` y `subscription_authorized_payment`.
 4. Pagar, rechazar y cancelar con usuarios de prueba. Después, un cobro real propio de S/ 45 y su cancelación.
 

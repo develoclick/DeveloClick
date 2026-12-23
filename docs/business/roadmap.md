@@ -13,7 +13,7 @@ El orden manda; las fechas dependen de la validación.
 | 6 | Cotizaciones | Hecha en local; base creada en Supabase, falta probar la aplicación conectada |
 | 7 | Integración entre aplicaciones | Hecha en local: cotización → venta → stock y deuda |
 | — | Clientes y ventas, Cuentas por cobrar | Hechas en local |
-| 8 | Pagos con Mercado Pago | Código hecho y apagado: faltan cuenta y claves |
+| 8 | Pagos con Mercado Pago | Probado con cuentas de prueba; falta activarlo con la cuenta real |
 | — | Facturación electrónica con Nubefact | Código hecho y apagado: falta cuenta de prueba |
 | 9 | CRM y captación | Leads y seguimiento hechos; sin automatizaciones |
 | 10 | Pruebas y lanzamiento | Pruebas automáticas hechas; lanzamiento pendiente |

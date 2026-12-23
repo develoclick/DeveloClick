@@ -61,7 +61,7 @@ createServer(async (req, res) => {
   }
   if (req.headers.authorization !== `Bearer ${ENTORNO.MERCADOPAGO_ACCESS_TOKEN}`) return json(401, {});
   if (a === "preapproval" && req.method === "POST") {
-    if (!cuerpo.back_url || !cuerpo.payer_email || cuerpo.reason.length > 60 || cuerpo.auto_recurring.transaction_amount <= 0) return json(400, {});
+    if (!cuerpo.back_url || !cuerpo.payer_email || cuerpo.payer_email.startsWith("rechazado") || cuerpo.reason.length > 60 || cuerpo.auto_recurring.transaction_amount <= 0) return json(400, {});
     const id = randomUUID().replaceAll("-", ""), s = { id, ...cuerpo, init_point: `${URL_PROVEEDORES}/pagar/${id}` };
     suscripciones.set(id, s);
     return json(201, s);
