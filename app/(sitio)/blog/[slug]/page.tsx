@@ -29,7 +29,7 @@ export default async function Articulo({ params }: Props) {
   return (
     <>
       <JsonLd datos={{
-        "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date,
+        "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, image: `${SITE_URL}/og.png`,
         author: { "@type": p.author.startsWith("Equipo") ? "Organization" : "Person", name: p.author },
         publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL }, mainEntityOfPage: `${SITE_URL}/blog/${p.slug}`,
       }} />

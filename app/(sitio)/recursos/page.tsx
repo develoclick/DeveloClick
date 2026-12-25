@@ -2,14 +2,16 @@ import Link from "next/link";
 import { CierreCta, Portada } from "@/componentes/sitio/bloques";
 import { Migas, metadatos } from "@/componentes/sitio/seo";
 import { getAllPosts } from "@/lib/blog";
+import { PLANTILLAS } from "@/lib/plantillas";
 
 export const metadata = metadatos({
-  titulo: "Guías y calculadoras para tu negocio",
-  descripcion: "Calculadoras gratuitas de margen y reposición, y guías prácticas de inventario para pequeñas empresas.",
+  titulo: "Plantillas de Excel y calculadoras gratis",
+  descripcion: "Descarga gratis formatos de kardex, inventario, cotización y cuentas por cobrar en Excel, y calcula IGV, margen y punto de reposición. Sin registro.",
   ruta: "/recursos",
 });
 
 const HERRAMIENTAS = [
+  { href: "/recursos/calculadora-igv", t: "IGV", d: "Agrega el impuesto a un precio o sepáralo de un total." },
   { href: "/recursos/margen-de-ganancia", t: "Margen y precio de venta", d: "A cuánto vender para ganar el porcentaje que quieres." },
   { href: "/recursos/punto-de-reposicion", t: "Punto de reposición", d: "Con cuántas unidades en stock toca volver a comprar." },
 ];
@@ -18,9 +20,13 @@ export default function Recursos() {
   const guias = getAllPosts().filter((p) => p.featured);
   return (
     <>
-      <Portada migas={<Migas ruta={[{ nombre: "Recursos", href: "/recursos" }]} />} titulo="Herramientas para decidir con números." entrada="Gratis, sin registro y sin dejar tu correo." />
+      <Portada migas={<Migas ruta={[{ nombre: "Recursos", href: "/recursos" }]} />} titulo="Plantillas de Excel y calculadoras." entrada="Gratis, sin registro y sin dejar tu correo." />
       <section className="contenedor py-16 md:py-20">
-        <h2 className="titulo-2">Calculadoras</h2>
+        <h2 className="titulo-2">Plantillas de Excel</h2>
+        <div className="mt-6 border-b border-borde">{PLANTILLAS.map((h) => (
+          <Link key={h.slug} href={`/recursos/${h.slug}`} className="group grid gap-x-10 gap-y-1 border-t border-borde py-6 hover:border-navy md:grid-cols-[20rem_1fr]"><h3 className="titulo-3 group-hover:text-rojo">{h.nombre}</h3><p className="text-gris">{h.resumen}</p></Link>
+        ))}</div>
+        <h2 className="titulo-2 mt-16">Calculadoras</h2>
         <div className="mt-6 border-b border-borde">{HERRAMIENTAS.map((h) => (
           <Link key={h.href} href={h.href} className="group grid gap-x-10 gap-y-1 border-t border-borde py-6 hover:border-navy md:grid-cols-[20rem_1fr]"><h3 className="titulo-3 group-hover:text-rojo">{h.t}</h3><p className="text-gris">{h.d}</p></Link>
         ))}</div>

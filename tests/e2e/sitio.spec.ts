@@ -41,6 +41,22 @@ test("todas las URL del sitemap: 200, título, descripción, canónica, un h1, s
   expect(errores).toEqual([]);
 });
 
+test("plantillas y calculadora de IGV: se descargan sin registro y calculan bien", async ({ page, request }) => {
+  for (const r of ["formato-kardex-excel", "plantilla-inventario-excel", "formato-cotizacion-excel", "cuentas-por-cobrar-excel"]) {
+    await page.goto(`/recursos/${r}`);
+    const enlace = page.getByRole("link", { name: "Descargar en Excel" }).first();
+    await expect(enlace).toHaveAttribute("download", `${r}.xlsx`);
+    const x = await request.get((await enlace.getAttribute("href"))!);
+    expect([x.status(), x.headers()["content-type"]]).toEqual([200, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
+    expect((await x.body()).subarray(0, 2).toString()).toBe("PK");
+  }
+  await page.goto("/recursos/calculadora-igv");
+  await expect(page.getByText("S/ 118.00")).toBeVisible();
+  await page.getByLabel("Quitar IGV").check();
+  await page.getByLabel("Total con IGV").fill("746.47");
+  await expect(page.getByText("S/ 632.60")).toBeVisible();
+});
+
 test("rutas antiguas redirigen y lo inexistente da 404", async ({ request }) => {
   for (const [de, a] of [["/servicios", "/apps"], ["/proceso", "/nosotros"]]) {
     const x = await request.get(de, { maxRedirects: 0 });

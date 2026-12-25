@@ -8,15 +8,28 @@ No se incluyen volúmenes de búsqueda: no tenemos una fuente fiable. Se obtendr
 | --- | --- |
 | Sistema de inventario, ventas y cobranzas para pymes | `/` |
 | Programa de inventario para pequeñas empresas | `/apps/inventario` |
-| Sistema de inventario para ferreterías | `/soluciones/ferreterias` |
-| Software de inventario para distribuidoras | `/soluciones/distribuidoras` |
+| Sistema para ferreterías | `/soluciones/ferreterias` |
+| Sistema para distribuidoras | `/soluciones/distribuidoras` |
 | Software de cotizaciones | `/apps/cotizaciones` |
 | Control de ventas y clientes | `/apps/ventas` |
 | Control de cuentas por cobrar | `/apps/cuentas-por-cobrar` |
 | Cómo controlar el inventario | `/blog/como-controlar-inventario-pequena-empresa` |
 | Excel o sistema de inventario | `/blog/excel-o-sistema-de-inventario` |
+| Formato de kardex en Excel | `/recursos/formato-kardex-excel` |
+| Plantilla de inventario en Excel | `/recursos/plantilla-inventario-excel` |
+| Formato de cotización en Excel | `/recursos/formato-cotizacion-excel` |
+| Cuentas por cobrar en Excel | `/recursos/cuentas-por-cobrar-excel` |
+| Calculadora de IGV | `/recursos/calculadora-igv` |
 | Calcular margen / precio de venta | `/recursos/margen-de-ganancia` |
 | Punto de reposición | `/recursos/punto-de-reposicion` |
+
+## Por qué plantillas de Excel
+
+El 24 de diciembre de 2026 se revisó el autocompletado de Google Perú para unas 30 búsquedas del rubro. En kardex, inventario, cotizaciones y cuentas por cobrar dominan «formato», «plantilla», «Excel» y «gratis». Indica qué escribe la gente, no cuántas personas: el volumen sigue sin conocerse.
+
+**Hipótesis:** quien descarga la plantilla hoy es quien necesita el sistema cuando la hoja se le queda corta. **Cómo comprobarla:** en GA4, comparar `file_download` con `ir_a_registro` desde `/recursos/*` tras 90 días.
+
+Los archivos salen de `scripts/plantillas.py`, que comprueba los resultados de sus fórmulas. Las tasas de `/recursos/calculadora-igv` se revisan cada enero con SUNAT.
 
 ## Base técnica, comprobada por pruebas
 

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Campo } from "@/componentes/ui/campo";
-import { margen, precioPorMargen, puntoReposicion, recargo } from "@/lib/calculos";
+import { igv, margen, precioPorMargen, puntoReposicion, recargo } from "@/lib/calculos";
 import { leerNumero } from "@/lib/validacion/comun";
 
 const f = (n: number, d = 2) => n.toLocaleString("es-PE", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -42,6 +42,40 @@ export function CalculadoraMargen() {
           <div className="flex justify-between gap-4"><dt className="text-gris">Ganancia por unidad</dt><dd className="tabular-nums">{f(precio - c)}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-gris">Margen sobre la venta</dt><dd className="tabular-nums">{f(margen(c, precio) ?? 0, 1)} %</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-gris">Recargo sobre el costo</dt><dd className="tabular-nums">{c > 0 ? `${f(recargo(c, precio) ?? 0, 1)} %` : "—"}</dd></div>
+        </dl>
+      </>}
+    />
+  );
+}
+
+export function CalculadoraIgv() {
+  const { campo, num } = useValores({ monto: "100", tasa: "18" });
+  const [incluido, setIncluido] = useState(false);
+  const m = num("monto"), t = num("tasa");
+  const r = m !== null && t !== null && t <= 100 ? igv(m, t, incluido) : null;
+  return (
+    <Marco
+      campos={<>
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium">Qué quieres hacer</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {[[false, "Agregar IGV"], [true, "Quitar IGV"]].map(([v, texto]) => (
+              <label key={String(texto)} className="flex cursor-pointer items-center gap-2.5 rounded-control border border-borde-fuerte px-3 py-2.5 has-checked:border-navy has-checked:bg-fondo has-checked:font-medium">
+                <input type="radio" name="operacion" checked={incluido === v} onChange={() => setIncluido(v === true)} className="accent-rojo" />{texto}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Campo {...campo("monto")} etiqueta={incluido ? "Total con IGV" : "Valor sin IGV"} />
+        <Campo {...campo("tasa")} etiqueta="Tasa (%)" ayuda="18 es la general. 10.5 en 2026 para restaurantes y hoteles MYPE." />
+      </>}
+      resultado={r === null ? <Incompleto /> : <>
+        <p className="text-gris">{incluido ? "Valor sin IGV" : "Total con IGV"}</p>
+        <p className="mt-1 text-4xl font-semibold tracking-[-0.03em] tabular-nums">S/ {f(incluido ? r.valor : r.total)}</p>
+        <dl className="mt-6 space-y-3 border-t border-borde-fuerte pt-5">
+          <div className="flex justify-between gap-4"><dt className="text-gris">Valor de venta</dt><dd className="tabular-nums">{f(r.valor)}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-gris">IGV</dt><dd className="tabular-nums">{f(r.impuesto)}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-gris">Precio de venta</dt><dd className="tabular-nums">{f(r.total)}</dd></div>
         </dl>
       </>}
     />

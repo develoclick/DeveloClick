@@ -2,10 +2,10 @@ import { accionPrincipal } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Captura, CierreCta, Portada } from "@/componentes/sitio/bloques";
+import { Captura, CierreCta, Portada, Preguntas, TarjetaApp } from "@/componentes/sitio/bloques";
 import { Migas, metadatos } from "@/componentes/sitio/seo";
 import { BotonEnlace } from "@/componentes/ui/boton";
-import { SECTORES, sectorPorSlug } from "@/lib/catalogo";
+import { APPS, SECTORES, sectorPorSlug } from "@/lib/catalogo";
 
 type Props = { params: Promise<{ sector: string }> };
 
@@ -36,7 +36,7 @@ export default async function PaginaSector({ params }: Props) {
               <div key={x.titulo} className="grid gap-x-10 gap-y-4 border-t border-borde-fuerte pt-6 md:grid-cols-[15rem_1fr_1fr]">
                 <h3 className="titulo-3">{x.titulo}</h3>
                 <p><span className="mb-1 block text-sm text-gris">Hoy</span>{x.hoy}</p>
-                <p><span className="mb-1 block text-sm text-verde">Con Inventario</span>{x.con}</p>
+                <p><span className="mb-1 block text-sm text-verde">Con DeveloClick</span>{x.con}</p>
               </div>
             ))}
           </div>
@@ -48,9 +48,18 @@ export default async function PaginaSector({ params }: Props) {
           <ol className="mt-7 space-y-4 text-lg">{s.empezar.map((x, i) => <li key={x} className="grid grid-cols-[2rem_1fr]"><span aria-hidden className="font-semibold text-rojo">{i + 1}</span>{x}</li>)}</ol>
           <p className="mt-8 border-l-2 border-rojo pl-5 text-gris">{s.limites}</p>
           <p className="mt-6"><Link href="/blog/excel-o-sistema-de-inventario" className="text-rojo underline underline-offset-4">Excel o sistema: cuándo conviene cambiar</Link></p>
+          <p className="mt-3"><Link href="/recursos/plantilla-inventario-excel" className="text-rojo underline underline-offset-4">Plantilla de inventario en Excel, gratis</Link></p>
         </div>
         <Captura archivo="importar.png" ancho={2000} alto={1300} alt="Vista previa de una lista de productos pegada desde Excel." />
       </section>
+      <section className="border-y border-borde bg-fondo seccion">
+        <div className="contenedor">
+          <h2 className="titulo-2">Empieza por una y suma las demás</h2>
+          <p className="mt-4 max-w-[58ch] text-gris">Cada aplicación funciona sola. Juntas comparten productos, clientes y stock.</p>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">{APPS.map((a) => <TarjetaApp key={a.slug} app={a} />)}</div>
+        </div>
+      </section>
+      <section className="contenedor seccion"><h2 className="titulo-2 mb-8">Preguntas frecuentes</h2><div className="max-w-[52rem]"><Preguntas items={s.preguntas} /></div></section>
       <CierreCta titulo="Probemos con una familia de productos." texto="Pega tu lista, trabaja una semana y decide con tus propios números." app="inventario" />
     </>
   );

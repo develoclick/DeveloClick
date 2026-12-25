@@ -14,10 +14,13 @@ export default function Reposicion() {
         <div className="prosa mt-16 max-w-[68ch]">
           <h2>La fórmula</h2>
           <p><code>punto de reposición = venta diaria × (días de entrega + días de reserva)</code>. Si vendes 8 al día, el proveedor tarda 5 días y quieres 3 de reserva: 8 × 8 = 64 unidades.</p>
+          <h2>Stock mínimo, de seguridad y máximo</h2>
+          <ul><li><strong>De seguridad:</strong> venta diaria × días de reserva. Es el colchón: 8 × 3 = 24.</li><li><strong>Punto de reposición:</strong> con cuánto vuelves a comprar: 64. Muchos negocios lo llaman stock mínimo.</li><li><strong>Máximo:</strong> el de seguridad más lo que compras en cada pedido. Si pides 80, son 104.</li></ul>
           <h2>Cómo elegir los días de reserva</h2>
           <ul><li>Mira el peor atraso reciente del proveedor, no el promedio.</li><li>Sube la reserva en los productos que nunca pueden faltar.</li><li>Bájala en los caros o de poca rotación.</li></ul>
           <h2>Cuándo no usarla</h2>
           <p>Si un producto se vende solo por temporadas, el promedio diario engaña. Calcula con las ventas de esa misma temporada.</p>
+          <p>La <Link href="/recursos/plantilla-inventario-excel">plantilla de inventario en Excel</Link> marca sola lo que llegó a su mínimo.</p>
           <p>Para llevarlo a la práctica, lee <Link href="/blog/como-controlar-inventario-pequena-empresa">cómo controlar el inventario de una pequeña empresa</Link>.</p>
         </div>
       </div>

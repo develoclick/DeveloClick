@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PreferenciaCookies } from "@/componentes/sitio/analitica";
 import { Logo } from "@/componentes/ui/Logo";
 import { APPS, SECTORES } from "@/lib/catalogo";
+import { PLANTILLAS } from "@/lib/plantillas";
 import { LIBRO_RECLAMACIONES, SITE_EMAIL, WHATSAPP } from "@/lib/site";
 
 const columnas = [
@@ -10,6 +11,7 @@ const columnas = [
     titulo: "Para tu negocio",
     enlaces: [...SECTORES.map((s) => ({ href: `/soluciones/${s.slug}`, texto: s.nombre })), { href: "/precios", texto: "Precios" }, { href: "/demo", texto: "Demostración" }],
   },
+  { titulo: "Gratis", enlaces: [...PLANTILLAS.map((p) => ({ href: `/recursos/${p.slug}`, texto: p.nombre })), { href: "/recursos/calculadora-igv", texto: "Calculadora de IGV" }] },
   {
     titulo: "Empresa",
     enlaces: [{ href: "/nosotros", texto: "Nosotros" }, { href: "/recursos", texto: "Recursos" }, { href: "/blog", texto: "Blog" }, { href: "/contacto", texto: "Contacto" }],
@@ -20,7 +22,7 @@ export function Pie() {
   return (
     <footer className="sobre-navy bg-navy text-white">
       <div className="contenedor py-14">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr_1fr]">
           <div>
             <Logo claro />
             <p className="mt-4 text-white/70">Más allá del código.</p>

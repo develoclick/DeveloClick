@@ -35,7 +35,8 @@ export function Migas({ ruta }: { ruta: Miga[] }) {
 export function metadatos({ titulo, descripcion, ruta, imagen }: { titulo: string; descripcion: string; ruta: string; imagen?: string }): Metadata {
   const imagenes = [{ url: imagen ?? "/og.png", width: 1200, height: 630, alt: titulo }];
   return {
-    title: titulo,
+    // Con títulos largos, la marca al final solo haría que Google los corte.
+    title: titulo.length > 48 ? { absolute: titulo } : titulo,
     description: descripcion,
     alternates: { canonical: ruta },
     openGraph: { type: "website", locale: "es_PE", siteName: "DeveloClick", url: ruta, title: titulo, description: descripcion, images: imagenes },

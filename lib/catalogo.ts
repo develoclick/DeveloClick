@@ -90,6 +90,8 @@ export const APPS: App[] = [
       { href: "/blog/como-controlar-inventario-pequena-empresa", texto: "Cómo controlar el inventario de una pequeña empresa" },
       { href: "/blog/excel-o-sistema-de-inventario", texto: "Excel o sistema de inventario: cuándo conviene cambiar" },
       { href: "/recursos/punto-de-reposicion", texto: "Calculadora de punto de reposición" },
+      { href: "/recursos/formato-kardex-excel", texto: "Formato de kardex en Excel, gratis" },
+      { href: "/recursos/plantilla-inventario-excel", texto: "Plantilla de inventario en Excel, gratis" },
     ],
     capturas: {
       principal: { archivo: "productos.png", ancho: 2400, alto: 1440, alt: "Lista de productos con existencias, mínimos, costo y precio." },
@@ -143,7 +145,7 @@ export const APPS: App[] = [
       { p: "¿Puedo poner mis condiciones y mi cuenta bancaria?", r: "Sí. Las escribes una vez en los ajustes y aparecen en cada cotización nueva, donde puedes cambiarlas." },
       { p: "¿Se envía sola al cliente?", r: "No. Descargas el PDF y lo mandas por el canal que ya usas." },
     ],
-    lecturas: [{ href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
+    lecturas: [{ href: "/recursos/formato-cotizacion-excel", texto: "Formato de cotización en Excel, gratis" }, { href: "/recursos/calculadora-igv", texto: "Calculadora de IGV" }, { href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
     capturas: {
       principal: { archivo: "cotizacion.png", ancho: 2400, alto: 1500, alt: "Cotización emitida a un cliente, con sus líneas, impuesto, total y opciones para registrar la respuesta." },
       uso: { archivo: "cotizaciones.png", ancho: 2000, alto: 1300, alt: "Lista de cotizaciones con su estado, vencimiento y próxima acción." },
@@ -244,7 +246,7 @@ export const APPS: App[] = [
       { p: "¿Envía recordatorios por WhatsApp?", r: "No. Lo estamos evaluando y no lo incluiremos en la descripción hasta que funcione." },
       { p: "¿Quién puede anular un abono?", r: "El dueño y los administradores, con un motivo. El abono anulado queda a la vista." },
     ],
-    lecturas: [],
+    lecturas: [{ href: "/recursos/cuentas-por-cobrar-excel", texto: "Control de cuentas por cobrar en Excel, gratis" }],
     capturas: {
       principal: { archivo: "cobranzas.png", ancho: 2400, alto: 1500, alt: "Lista de deudas ordenada por atraso, con los totales por cobrar y vencidos." },
       uso: { archivo: "deuda.png", ancho: 2000, alto: 1300, alt: "Deuda de un cliente con su saldo, abonos y registro de llamadas." },
@@ -320,16 +322,19 @@ export type Sector = {
   situaciones: { titulo: string; hoy: string; con: string }[];
   empezar: string[];
   limites: string;
+  preguntas: { p: string; r: string }[];
 };
+
+const PRECIO_SECTOR = `Desde S/ ${PLANES[0].pen} al mes por empresa con una aplicación y ${PLANES[0].usuarios} usuarios. Con todas las aplicaciones, ${PLANES[1].usuarios} usuarios y hasta ${PLANES[1].productos.toLocaleString("en-US")} productos, S/ ${PLANES[1].pen}. Hay ${DIAS_PRUEBA} días de prueba sin tarjeta.`;
 
 export const SECTORES: Sector[] = [
   {
     slug: "ferreterias",
     nombre: "Ferreterías",
-    tituloSeo: "Sistema de inventario para ferreterías",
+    tituloSeo: "Sistema para ferreterías: inventario y ventas",
     descripcionSeo:
-      "Control de stock para ferreterías: miles de ítems, venta por metro o kilo, reposición y kardex. Sin instalar nada.",
-    titular: "Control de stock para ferreterías con miles de productos.",
+      "Sistema para ferreterías en Perú: stock por metro, kilo o unidad, cotizaciones, ventas y fiados. Desde S/ 45 al mes, con 14 días de prueba sin tarjeta.",
+    titular: "Sistema para ferreterías con miles de productos.",
     entrada:
       "Tornillos por unidad, cable por metro, cemento por bolsa. Una ferretería mueve muchos ítems de poco valor, y ahí es donde el Excel deja de cuadrar.",
     situaciones: [
@@ -337,16 +342,26 @@ export const SECTORES: Sector[] = [
       { titulo: "Venta por metro o por kilo", hoy: "Quedan 37.5 metros de cable y se anotan como «casi un rollo».", con: "Cada producto lleva su unidad y acepta decimales." },
       { titulo: "Reposición", hoy: "El proveedor pasa y pides de memoria.", con: "Abres la lista de productos por reponer y la descargas en Excel para hacer el pedido." },
       { titulo: "Diferencias al contar", hoy: "Falta mercadería y no hay forma de saber desde cuándo.", con: "El kardex muestra cada movimiento con fecha y responsable. El conteo queda como ajuste." },
+      { titulo: "Listas de obra", hoy: "El maestro manda treinta materiales por WhatsApp y armar el precio toma media hora.", con: "En Cotizaciones buscas cada producto, sale con tu precio y descargas el PDF con tu logo." },
+      { titulo: "Ventas al fiado", hoy: "Lo que debe cada maestro está en un cuaderno del mostrador.", con: "Cuentas por cobrar muestra el saldo, los abonos y los días de atraso de cada cliente." },
     ],
     empezar: ["Elige una familia de productos, por ejemplo electricidad.", "Cuéntala y pega la lista desde Excel.", "Trabaja una semana solo con esa familia antes de sumar las demás."],
     limites: "Hoy la aplicación trabaja con un almacén por empresa." + (FACTURA_ELECTRONICA ? "" : " No emite comprobantes electrónicos."),
+    preguntas: [
+      { p: "¿Cuánto cuesta un sistema para una ferretería?", r: PRECIO_SECTOR },
+      { p: "¿Funciona con lector de código de barras?", r: "Sí. Un lector USB escribe como un teclado: apuntas y encuentra el producto por su código." },
+      { p: "¿Puedo vender cable por metro o clavos por kilo?", r: "Sí. Cada producto tiene su unidad y el stock acepta decimales, por ejemplo 37.5 metros." },
+      { p: "¿Emite boletas y facturas?", r: FACTURA_ELECTRONICA ? "Sí, desde Clientes y ventas, con tu propia cuenta de Nubefact, que se paga aparte. Inventario por sí solo no emite comprobantes." : "Todavía no. Convive con el sistema con el que hoy emites tus comprobantes." },
+      { p: "¿Es un punto de venta con caja?", r: "No. Registra ventas y pagos, pero no maneja turnos, arqueo de caja ni impresora de tickets." },
+      { p: "¿Hay una versión gratis?", r: "Hay 14 días de prueba sin tarjeta. Si recién empiezas, también puedes usar nuestra plantilla de inventario en Excel, que es gratuita." },
+    ],
   },
   {
     slug: "distribuidoras",
     nombre: "Distribuidoras y mayoristas",
-    tituloSeo: "Software de inventario para distribuidoras",
+    tituloSeo: "Sistema para distribuidoras y mayoristas",
     descripcionSeo:
-      "Para distribuidoras y mayoristas que controlan el stock en Excel: entradas, salidas, reposición y responsables claros.",
+      "Sistema para distribuidoras y mayoristas: stock al día, cotizaciones, ventas al crédito y cobranza por días de atraso. Desde S/ 45 al mes, 14 días de prueba.",
     titular: "Para distribuidoras que ya no pueden llevar el almacén en Excel.",
     entrada:
       "Cuando compras por volumen y vendes por caja, un error de stock no es una unidad: es un pedido que no sale. El primer paso es que todos miren el mismo número.",
@@ -355,9 +370,17 @@ export const SECTORES: Sector[] = [
       { titulo: "Costo que cambia en cada compra", hoy: "El precio de venta se calcula con un costo de hace tres meses.", con: "Al registrar la compra anotas el costo nuevo y ves el margen que queda." },
       { titulo: "Capital detenido", hoy: "Sabes que hay dinero en el almacén, pero no cuánto.", con: "El panel muestra el valor del inventario a costo y a precio de venta." },
       { titulo: "Varias personas en almacén", hoy: "Si algo falta, nadie recuerda quién lo sacó.", con: "Cada salida queda con la persona, la hora y una nota." },
+      { titulo: "Crédito a 15 y 30 días", hoy: "Se despacha otro pedido a quien todavía debe el anterior.", con: "Clientes y ventas, junto con Cuentas por cobrar, avisa antes de vender si el cliente tiene deuda y cuántos días lleva atrasado." },
     ],
     empezar: ["Exporta tu lista actual con SKU, costo, precio y stock.", "Pégala en Inventario y corrige las filas que el sistema marque.", "Da acceso de solo lectura a ventas y de empleado a almacén."],
     limites: "Todavía no hay varios almacenes, lotes ni rutas de reparto. Si los necesitas desde el primer día, un ERP te servirá mejor.",
+    preguntas: [
+      { p: "¿Cuánto cuesta?", r: PRECIO_SECTOR },
+      { p: "¿Mis vendedores pueden ver el stock sin cambiarlo?", r: "Sí. Les das un usuario de solo lectura y consultan el saldo desde su celular." },
+      { p: "¿Controla lo que me deben los clientes?", r: "Sí, con Cuentas por cobrar: vencimientos, abonos parciales y lo vencido separado en 1 a 30, 31 a 60 y más de 60 días." },
+      { p: "¿Maneja varios almacenes o lotes?", r: "Todavía no. Trabaja con un almacén por empresa y no controla lotes ni fechas de vencimiento." },
+      { p: "¿Puedo traer mis productos desde Excel?", r: "Sí. Copias las celdas, las pegas y ves una vista previa con los errores antes de guardar." },
+    ],
   },
 ];
 
