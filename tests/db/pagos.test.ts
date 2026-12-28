@@ -71,7 +71,7 @@ it("solo se venden los dos planes publicados, y ambos traen todas las aplicacion
   const c = await iniciar(u, o, "basico");
   await servidor("select public.attach_checkout($1, 'pre-b', 'x')", [c.id]);
   expect(await cobrar("pre-b", "pago-b", 45)).toBe("aplicado");
-  expect((await como(db, u, "select public.org_access($1) a", [o]))[0].a).toMatchObject({ apps: ["cotizaciones", "cuentas-por-cobrar", "inventario", "ventas"], max_users: 2, max_products: 1000 });
+  expect((await como(db, u, "select public.org_access($1) a", [o]))[0].a).toMatchObject({ apps: ["cotizaciones", "cuentas-por-cobrar", "inventario", "links-de-pago", "ventas"], max_users: 2, max_products: 1000 });
   await expect(iniciar(u, o, "business")).rejects.toThrow("ya_suscrito");
   expect(await como(db, beto, "select 1 from public.checkouts where org_id = $1 union all select 1 from public.subscription_payments where org_id = $1", [o])).toEqual([]);
 });

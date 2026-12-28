@@ -105,7 +105,8 @@ export async function cotizar(page: Page, c: { cliente: string; asunto?: string;
 /** Abre el alta de cliente dentro de la cotización; insiste porque un toque antes de hidratar se pierde. */
 export async function clienteNuevo(page: Page, nombre: string) {
   await expect(async () => {
-    await page.getByRole("button", { name: "Cliente nuevo" }).click({ timeout: 1000 });
+    // Si el toque anterior tardó en verse, el botón ya no está: no hay que insistir.
+    if (!(await page.getByLabel("Nombre o razón social").isVisible())) await page.getByRole("button", { name: "Cliente nuevo" }).click({ timeout: 1000 });
     await expect(page.getByLabel("Nombre o razón social")).toBeVisible({ timeout: 500 });
   }).toPass();
   await page.getByLabel("Nombre o razón social").fill(nombre);

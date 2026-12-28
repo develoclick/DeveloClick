@@ -76,6 +76,13 @@ const MENSAJES: Record<string, string> = {
   importe_invalido: "Escribe un importe válido.",
   caja_ya_abierta: "La caja ya está abierta. Recarga la página para verla.",
   caja_cerrada: "Esta caja ya se cerró. Recarga la página.",
+  sin_cuenta_de_cobro: "Falta una cuenta que reciba esa moneda. Agrégala en Links de pago, Mis cuentas.",
+  limite_cuentas: "Llegaste a 8 cuentas. Quita una que ya no uses.",
+  limite_links: "Llegaste a 200 links en un día. Vuelve a intentarlo mañana.",
+  link_excede_deuda: "La deuda cambió y ahora falta menos que ese importe. No se registró nada.",
+  metodo_invalido: "Elige cómo te pagó. El efectivo se registra como venta o abono.",
+  anula_abono_primero: "Este pago está registrado como abono. Anúlalo en Cuentas por cobrar y el link se anula con él.",
+  aviso_sin_revisar: "Tu cliente avisó que pagó. Confirma o rechaza ese aviso antes de anular.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };
 

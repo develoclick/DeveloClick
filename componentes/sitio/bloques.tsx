@@ -96,7 +96,7 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
         })}
       </div>
       <p className="mx-auto mt-6 max-w-4xl text-sm text-gris">
-        Precios de lanzamiento. Se paga en soles y ese es el precio final, con impuestos incluidos. {DIAS_PRUEBA} días de prueba sin tarjeta. Los dos planes incluyen Inventario, Cotizaciones, Clientes y ventas, y Cuentas por cobrar. ¿Más de {PLANES[1].usuarios} usuarios? <Link href="/contacto?app=implementacion" className="underline underline-offset-4">Pídenos una cotización</Link>.
+        Precios de lanzamiento. Se paga en soles y ese es el precio final, con impuestos incluidos. {DIAS_PRUEBA} días de prueba sin tarjeta. Los dos planes incluyen Inventario, Cotizaciones, Clientes y ventas, Cuentas por cobrar y Links de pago. ¿Más de {PLANES[1].usuarios} usuarios? <Link href="/contacto?app=implementacion" className="underline underline-offset-4">Pídenos una cotización</Link>.
       </p>
     </div>
   );

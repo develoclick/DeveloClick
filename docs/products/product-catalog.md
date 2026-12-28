@@ -6,6 +6,7 @@
 | Cotizaciones | Acceso anticipado | — |
 | [Clientes y ventas](sales-specification.md) | Acceso anticipado | — |
 | [Cuentas por cobrar](receivables-specification.md) | Acceso anticipado | — |
+| [Links de pago](payment-links-specification.md) | Acceso anticipado | — |
 | [Facturación electrónica](invoicing-specification.md) | Construida y apagada; parte de Clientes y ventas | Probar con cuenta DEMO |
 
 `lib/catalogo.ts` es la fuente única. El estado cambia lo que se publica:

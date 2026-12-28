@@ -90,6 +90,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // Gana la última regla que coincide.
       ...["/dashboard/:path*", "/admin/:path*"].map((source) => ({ source, headers: [{ key: "Content-Security-Policy", value: csp(false) }] })),
+      // El token del link va en la dirección: no se mide, no se indexa y no se le cuenta a otra web.
+      { source: "/pagar/:path*", headers: [{ key: "Content-Security-Policy", value: csp(false) }, { key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
 

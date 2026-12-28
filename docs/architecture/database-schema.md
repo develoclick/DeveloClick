@@ -21,19 +21,20 @@ Fuente de verdad: `supabase/migrations/`.
 | `sale_returns`, `sale_return_items` | Devoluciones de una venta |
 | `suppliers`, `purchases`, `purchase_items`, `purchase_payments` | Proveedores, compras, líneas con su costo y pagos. Solo para quien ve costos |
 | `receivables`, `receivable_payments`, `receivable_notes` | Deudas, abonos y gestiones |
+| `collection_accounts`, `payment_links`, `payment_link_reports` | Dónde recibe el negocio, links de pago y avisos de «ya pagué» |
 | `cash_sessions`, `cash_movements` | Caja: apertura, cierre y movimientos. Sin acceso directo: `cash_status` y `cash_history` |
 | `payment_reports`, `billing_notices` | Pagos informados por Yape o transferencia y avisos de vencimiento enviados |
 | `checkouts`, `subscription_payments` | Intenciones de compra de planes y cobros de Mercado Pago |
 | `invoice_settings`, `invoice_series`, `electronic_documents` | Credenciales cifradas de Nubefact, numeración y comprobantes |
 | `leads` | Solicitudes de la web |
 
-Vistas `movement_log` (movimientos con producto y responsable) y `quote_list` (cotizaciones con cliente y vencimiento calculado). `sale_list`, `receivable_list` y `purchase_list` hacen lo mismo con ventas, deudas y compras. Usan `security_invoker`, así que aplican el RLS de quien consulta.
+Vistas `payment_link_list` y `payment_link_report_list` (estado del link y operación repetida), `movement_log` (movimientos con producto y responsable) y `quote_list` (cotizaciones con cliente y vencimiento calculado). `sale_list`, `receivable_list` y `purchase_list` hacen lo mismo con ventas, deudas y compras. Usan `security_invoker`, así que aplican el RLS de quien consulta.
 
 ## Funciones que llama la aplicación
 
-`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `save_product_units`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `register_return`, `register_purchase`, `pay_purchase`, `void_purchase_payment`, `void_purchase`, `purchases_summary`, `set_external_document`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `am_i_platform_admin`.
+`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `save_product_units`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `register_return`, `register_purchase`, `pay_purchase`, `void_purchase_payment`, `void_purchase`, `purchases_summary`, `set_external_document`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `add_collection_account`, `archive_collection_account`, `create_payment_link`, `confirm_payment_link`, `reject_link_report`, `cancel_payment_link`, `payment_links_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `am_i_platform_admin`.
 
-Solo el servidor, con la clave de servicio: `attach_checkout`, `apply_subscription_payment`, `sync_subscription`, `finish_document`.
+Solo el servidor, con la clave de servicio: `attach_checkout`, `apply_subscription_payment`, `sync_subscription`, `finish_document`, `public_payment_link`, `report_link_payment`.
 
 ## Reglas
 

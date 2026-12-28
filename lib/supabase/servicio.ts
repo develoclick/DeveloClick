@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
  * Usos permitidos, siempre después de comprobar permisos o firma:
  *  - guardar leads del formulario público;
  *  - registrar cobros confirmados por Mercado Pago (modulos/pagos);
+ *  - mostrar un link de pago a quien tiene su token y guardar su aviso (modulos/links);
  *  - leer credenciales cifradas y guardar resultados de Nubefact (modulos/facturacion).
  */
 export function clienteServicio() {

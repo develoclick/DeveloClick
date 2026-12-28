@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaF, CampoF, Formulario, SelectorF } from "@/componentes/panel/formulario";
 import { Encabezado, Panel } from "@/componentes/panel/piezas";
+import { BotonEnlace } from "@/componentes/ui/boton";
 import { Aviso } from "@/componentes/ui/campo";
 import { Whatsapp } from "@/componentes/panel/whatsapp";
 import { Enviar } from "@/componentes/ui/enviar";
@@ -13,6 +14,7 @@ import { mensajeDeuda } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
 import { anotarGestion, anularAbono, cancelarDeuda, registrarAbono } from "@/modulos/cobranzas/acciones";
 import { leerDeuda } from "@/modulos/cobranzas/datos";
+import { linkDeDeuda, urlDePago } from "@/modulos/links/datos";
 import { EstadoDeEsta } from "@/modulos/cobranzas/tabla";
 import { listaMetodos, METODOS } from "@/modulos/ventas/metodos";
 
@@ -25,12 +27,16 @@ export default async function PaginaDeuda({ params }: { params: Promise<{ id: st
   if (!x) notFound();
   const { deuda: d, abonos, gestiones } = x;
   const hoy = fechaEn(empresa.country);
-  const recordatorio = d.pending ? mensajeDeuda({ empresa: empresa.name, cliente: d.customer_name, deudas: [d], hoy }) : null;
+  const conLinks = d.pending && apps.includes("links-de-pago");
+  const link = conLinks ? await linkDeDeuda(supabase, empresa.id, id) : null;
+  const recordatorio = d.pending ? mensajeDeuda({ empresa: empresa.name, cliente: d.customer_name, deudas: [d], hoy, link: link?.state === "pending" && link.amount === d.balance ? urlDePago(link.token) : undefined }) : null;
   const telefono = d.customer_phone?.replace(/[^\d+]/g, "");
   const oculto = <input type="hidden" name="id" value={id} />;
   return (
     <>
       <Encabezado titulo={d.customer_name} volver={{ href: "/dashboard/cobranzas", texto: "Cuentas por cobrar" }} descripcion={d.concept}>
+        {link ? <BotonEnlace href={`/dashboard/links/${link.id}`} variante="secundario">{link.state === "reported" ? "Pago por confirmar" : "Ver link de pago"}</BotonEnlace>
+          : conLinks && puedeEscribir && <BotonEnlace href={`/dashboard/links/nuevo?deuda=${id}`} variante="secundario">Crear link de pago</BotonEnlace>}
         {recordatorio && <Whatsapp telefono={d.customer_phone} pais={empresa.country} texto={recordatorio}>Recordar por WhatsApp</Whatsapp>}
       </Encabezado>
       {d.canceled_at && <div className="mb-5"><Aviso tipo="info">Cancelada el {fechaLarga(d.canceled_at)}. Motivo: {d.cancel_reason}</Aviso></div>}

@@ -9,7 +9,7 @@ import { enviarLead } from "@/lib/leads";
 
 const APPS = [
   ["inventario", "Inventario"], ["cotizaciones", "Cotizaciones"], ["ventas", "Clientes y ventas"],
-  ["cuentas-por-cobrar", "Cuentas por cobrar"], ["implementacion", "Implementación o ajuste a medida"], ["otra", "Otra cosa"],
+  ["cuentas-por-cobrar", "Cuentas por cobrar"], ["links-de-pago", "Links de pago"], ["implementacion", "Implementación o ajuste a medida"], ["otra", "Otra cosa"],
 ];
 const SECTORES = [["ferreterias", "Ferretería"], ["distribuidoras", "Distribuidora o mayorista"], ["tienda", "Tienda o comercio"], ["servicios", "Empresa de servicios"], ["restaurante", "Restaurante"], ["taller", "Taller"], ["otro", "Otro"]];
 

@@ -4,10 +4,13 @@
 | --- | --- |
 | Ver datos de otra empresa | RLS, permisos por columna y pruebas. Ver [multi-tenancy.md](multi-tenancy.md) |
 | Subir de rol | Los roles solo cambian con funciones que comprueban quién llama |
-| Clave de servicio | Solo en el servidor (`server-only`) y con tres usos: guardar leads, registrar cobros verificados y guardar resultados de Nubefact |
+| Clave de servicio | Solo en el servidor (`server-only`) y con cuatro usos: guardar leads, registrar cobros verificados, guardar resultados de Nubefact y atender la página pública de un link de pago |
 | Token de invitación robado de la base | Se guarda el hash |
 | Aviso de pago falso | Firma verificada antes de leer; importe y estado se consultan en la API |
 | Aviso repetido o por otro importe | Identificador único; un importe distinto no activa el plan |
+| Aviso falso de «ya pagué» un link | No marca nada como pagado: confirma el negocio al ver el dinero. Operaciones repetidas, señaladas |
+| Cambiar la cuenta de cobro para desviar dinero | Solo dueño y administradores; cada cambio queda en el historial |
+| Links de pago para engañar | La página pide comprobar el titular y da un correo; una cuenta en prueba o manual se corta desde `/admin`; las de Mercado Pago, en la base. **No hay revisión previa de quién se registra** |
 | Credenciales de Nubefact | Cifradas y atadas a la empresa; ningún usuario puede leerlas |
 | Que el servidor visite una dirección interna | La RUTA solo admite `api.nubefact.com` y `*.pse.pe`; no sigue redirecciones |
 | Redirección a otro dominio | `rutaSegura` |

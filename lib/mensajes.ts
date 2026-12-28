@@ -33,12 +33,16 @@ export function mensajeCotizacion({ empresa, cotizacion: c, lineas }: {
   );
 }
 
-export function mensajeDeuda({ empresa, cliente, deudas, hoy }: { empresa: string; cliente: string; deudas: { concept: string; currency: string; balance: number; due_on: string }[]; hoy: string }) {
+export const mensajeLink = ({ empresa, cliente, link: l, url }: { empresa: string; cliente: string | null; link: { concept: string; amount: number; currency: string; expires_on: string }; url: string }) => unir(
+  `${saludo(cliente)} Te escribimos de ${empresa}. Aquí puedes pagar *${dinero(l.amount, l.currency)}* por ${l.concept}:`, url, "", `Vale hasta el ${fechaLarga(l.expires_on)}. Cuando pagues, avísanos en esa misma página.`,
+);
+
+export function mensajeDeuda({ empresa, cliente, deudas, hoy, link }: { link?: string; empresa: string; cliente: string; deudas: { concept: string; currency: string; balance: number; due_on: string }[]; hoy: string }) {
   const cuando = (d: { due_on: string }) => `${d.due_on < hoy ? "venció" : "vence"} el ${fechaLarga(d.due_on)}`;
   const fin = "Si ya lo pagaste, avísanos para registrarlo. Gracias.";
   if (deudas.length === 1) {
     const [d] = deudas;
-    return unir(`${saludo(cliente)} Te escribimos de ${empresa}. Tienes un saldo pendiente de *${dinero(d.balance, d.currency)}* por ${d.concept}, que ${cuando(d)}.`, "", fin);
+    return unir(`${saludo(cliente)} Te escribimos de ${empresa}. Tienes un saldo pendiente de *${dinero(d.balance, d.currency)}* por ${d.concept}, que ${cuando(d)}.`, "", link && [`Puedes pagar aquí: ${link}`, ""], fin);
   }
   const suma = new Map<string, number>();
   for (const d of deudas) suma.set(d.currency, (suma.get(d.currency) ?? 0) + Math.round(d.balance * 100));

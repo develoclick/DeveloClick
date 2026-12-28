@@ -15,7 +15,7 @@ export type App = {
   nombre: string;
   estado: Estado;
   categorias: Categoria[];
-  icono: "cajas" | "documento" | "personas" | "calendario";
+  icono: "cajas" | "documento" | "personas" | "calendario" | "enlace";
   resumen: string;
   titular: string;
   entrada: string;
@@ -257,6 +257,56 @@ export const APPS: App[] = [
     capturas: {
       principal: { archivo: "cobranzas.png", ancho: 2400, alto: 1500, alt: "Lista de deudas ordenada por atraso, con los totales por cobrar y vencidos." },
       uso: { archivo: "deuda.png", ancho: 2000, alto: 1300, alt: "Deuda de un cliente con su saldo, abonos y registro de llamadas." },
+    },
+  },
+  {
+    slug: "links-de-pago",
+    nombre: "Links de pago",
+    estado: "acceso-anticipado",
+    categorias: ["Finanzas", "Ventas"],
+    icono: "enlace",
+    resumen: "Manda el importe exacto y a dónde pagarlo.",
+    titular: "Cobra por WhatsApp con un link, sin dictar tu cuenta.",
+    entrada:
+      "Escribes el concepto y el importe, y mandas el link. Tu cliente ve cuánto y a qué cuenta pagar, te avisa con su número de operación y tú confirmas cuando ves el dinero.",
+    tituloSeo: "Links de pago con Yape, Plin o transferencia",
+    descripcionSeo:
+      "Crea un link de pago con tu Yape, Plin o cuenta bancaria y mándalo por WhatsApp. El dinero va directo a tu cuenta, sin comisión por cobro. Desde S/ 45 al mes.",
+    problema: [
+      "Dictas tu número de cuenta en cada chat y a veces te pagan de menos.",
+      "Llegan capturas de pago sueltas y no sabes a qué pedido corresponden.",
+      "Das por pagado algo que nunca entró a tu cuenta.",
+    ],
+    funciones: [
+      { titulo: "Página de pago con tu nombre", texto: "Importe, concepto, fecha límite y tus cuentas, con un botón para copiar cada número. Se abre en el celular, sin registrarse." },
+      { titulo: "Directo a tu cuenta", texto: "Tu cliente paga a tu Yape, Plin o banco. DeveloClick no recibe el dinero ni cobra comisión por cada pago." },
+      { titulo: "Aviso con número de operación", texto: "Tu cliente informa que pagó y te llega un correo. El link queda por confirmar, no pagado." },
+      { titulo: "Tú confirmas", texto: "Compruebas en tu banco o billetera y confirmas. Si no llegó, lo rechazas con un motivo que tu cliente lee en el mismo link." },
+      { titulo: "Abono registrado solo", texto: "Si el link cobra una deuda, al confirmar baja el saldo en Cuentas por cobrar. No acepta más de lo que falta." },
+      { titulo: "Alerta de operación repetida", texto: "Si ese número ya figura en otro cobro, lo ves antes de confirmar." },
+    ],
+    pasos: [
+      { titulo: "Agrega tus cuentas", texto: "Yape, Plin o banco, con el nombre del titular. Solo el dueño y los administradores las cambian." },
+      { titulo: "Crea el link y mándalo", texto: "Desde cero o desde una deuda. El mensaje de WhatsApp sale escrito." },
+      { titulo: "Confirma cuando llegue", texto: "Revisas tu cuenta y lo marcas como pagado." },
+    ],
+    paraQuien: ["Negocios que cierran pedidos por WhatsApp y cobran adelantos.", "Quien vende al crédito y quiere cobrar sin llamadas largas."],
+    noEs: [
+      "No cobra con tarjeta ni procesa pagos: muestra tus cuentas y ordena los avisos.",
+      "No se conecta con tu banco, Yape ni Plin. Que el dinero llegó lo compruebas tú.",
+      "No emite el comprobante. Para eso registra la venta en Clientes y ventas.",
+    ],
+    preguntas: [
+      { p: "¿Cuánto cobran por cada pago?", r: "Nada. El pago va de tu cliente a tu cuenta y DeveloClick no participa. Tu banco o billetera puede tener sus propios límites o cargos." },
+      { p: "¿Mi cliente necesita una cuenta en DeveloClick?", r: "No. Abre el link, paga desde su app de siempre y escribe su número de operación." },
+      { p: "¿El link se marca pagado solo?", r: "No. El aviso de tu cliente lo deja por confirmar. Se marca pagado cuando tú lo confirmas, porque una captura se puede falsificar." },
+      { p: "¿Acepta tarjetas?", r: "Todavía no." },
+      { p: "¿Qué pasa si anulo el link o vence?", r: "Quien lo abra ve que ya no está vigente y tus cuentas dejan de mostrarse ahí." },
+    ],
+    lecturas: [{ href: "/apps/cuentas-por-cobrar", texto: "Cuentas por cobrar: quién te debe y desde cuándo" }],
+    capturas: {
+      principal: { archivo: "link.png", ancho: 2400, alto: 1500, alt: "Link de pago con el aviso de un cliente, su número de operación y el botón para confirmar." },
+      uso: { archivo: "links.png", ancho: 2000, alto: 1300, alt: "Lista de links de pago con los totales por confirmar, por pagar y pagados en el mes." },
     },
   },
 ];

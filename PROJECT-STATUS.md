@@ -115,6 +115,12 @@ Publicado el 28/12/2026, con la migración `20261230000001_precios` aplicada ant
 
 Para que el cliente informe el pago anual desde su cuenta falta `DATOS_DE_PAGO` en Vercel. Sin ella, la web pide escribir por correo. Pasaron 255 pruebas de base y cálculos y las 51 de navegador, con el emulador y sin dinero real.
 
+## Links de pago (28 de diciembre)
+
+Quinta aplicación, incluida en los dos planes. El negocio manda un link, su cliente paga directo a la cuenta del negocio y avisa; el negocio confirma. Detalle en [payment-links-specification.md](docs/products/payment-links-specification.md).
+
+Publicado el 28/12/2026, con la migración `20261231000001_links_de_pago` aplicada antes que la web. Pasaron 263 pruebas de base y cálculos y los 53 recorridos de navegador, con el emulador; dos de ellos al repetirlos, porque en la primera pasada se agotó su tiempo por fallos de la propia prueba, ya corregidos. Sin probar: Supabase real, el correo de aviso con Resend real y un pago con dinero real. El límite de intentos de la página pública es por instancia de Vercel.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

@@ -142,8 +142,8 @@ export default function Inicio() {
 
       <section className="bg-fondo seccion">
         <div className="contenedor">
-          <h2 className="titulo-2 max-w-[22ch]">Cuatro aplicaciones para manejar tu negocio.</h2>
-          <p className="entrada mt-4 max-w-[58ch]">Vienen todas en tu plan y comparten productos y clientes. Empieza por la que más te urge.</p>
+          <h2 className="titulo-2 max-w-[22ch]">Cinco aplicaciones para manejar tu negocio.</h2>
+          <p className="entrada mt-4 max-w-[58ch]">Vienen todas en tu plan y comparten tus datos. Empieza por la que más te urge.</p>
           <div className="mt-12">
             <Recorrido pasos={APPS.map((a) => ({
               id: a.slug, nombre: a.nombre, resumen: a.resumen, icono: <IconoApp icono={a.icono} />,
@@ -198,7 +198,7 @@ export default function Inicio() {
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
             <div className="rounded-panel border border-borde-fuerte bg-white p-6 sm:p-8 lg:col-span-2">
               <h3 className="text-2xl font-semibold tracking-[-0.025em]">De la cotización a la cobranza</h3>
-              <p className="mt-2 max-w-[52ch] text-gris">Con las cuatro aplicaciones, cada paso deja listo el siguiente.</p>
+              <p className="mt-2 max-w-[52ch] text-gris">Con todas las aplicaciones, cada paso deja listo el siguiente.</p>
               <ol className="mt-8 grid gap-6 sm:grid-cols-4 sm:gap-4">
                 {FLUJO.map(({ I, t, d }, i) => (
                   <li key={t} className="relative flex gap-4 sm:block">

@@ -25,6 +25,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     ...(apps.includes("ventas") ? [{ href: "/dashboard/ventas", texto: "Ventas", icono: "ventas" } as const, { href: "/dashboard/caja", texto: "Caja", icono: "caja" } as const] : []),
     ...(apps.includes("ventas") && empresa.country === "PE" && FACTURACION_ACTIVA ? [{ href: "/dashboard/ventas/comprobantes", texto: "Comprobantes", icono: "comprobantes" } as const] : []),
     ...(apps.includes("cuentas-por-cobrar") ? [{ href: "/dashboard/cobranzas", texto: "Por cobrar", icono: "cobranzas" } as const] : []),
+    ...(apps.includes("links-de-pago") ? [{ href: "/dashboard/links", texto: "Links de pago", icono: "links" } as const] : []),
     ...(CON_CLIENTES.some((a) => apps.includes(a)) ? [{ href: "/dashboard/clientes", texto: "Clientes", icono: "clientes" } as const] : []),
     { href: "/dashboard/usuarios", texto: "Equipo", icono: "equipo" },
     { href: "/dashboard/organizacion", texto: "Empresa", icono: "empresa" },

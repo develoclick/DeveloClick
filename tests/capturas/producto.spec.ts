@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { clienteNuevo, cotizar, crearEmpresa, elegirMovimiento, importar, registrar, sql } from "../e2e/ayuda";
 
 // Catálogo ficticio. No corresponde a ningún negocio real.
@@ -19,6 +19,13 @@ const PRODUCTOS: [string, string, string, string, number, number, number, number
   ["Tubo PVC 1/2\" x 5 m", "GAS-001", "Gasfitería", "unidad", 9.4, 15, 38, 12],
 ];
 
+/** Espera a que llegue el contenido: antes de eso se ve la señal de carga, que no tiene título. */
+async function fotografiar(p: Page, path: string) {
+  await p.locator("main h1").first().waitFor();
+  await p.waitForLoadState("networkidle");
+  await p.screenshot({ path });
+}
+
 test("capturas", async ({ browser }) => {
   test.setTimeout(150_000);
   const c = await browser.newContext({ viewport: { width: 1200, height: 720 }, deviceScaleFactor: 2 });
@@ -29,7 +36,7 @@ test("capturas", async ({ browser }) => {
   await crearEmpresa(p, "Ferretería de ejemplo");
   await importar(p, PRODUCTOS);
   await p.goto("/dashboard/inventario");
-  await p.screenshot({ path: "public/producto/productos.png" });
+  await fotografiar(p, "public/producto/productos.png");
 
   await p.goto("/dashboard/inventario?q=THW");
   await p.getByRole("link", { name: "Cable THW 14 AWG" }).click();
@@ -50,13 +57,13 @@ test("capturas", async ({ browser }) => {
   const otra = async (w: number, h: number, escala: number) => (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: escala, storageState: estado })).newPage();
   const k = await otra(1280, 832, 1.5625);
   await k.goto(p.url());
-  await k.screenshot({ path: "public/producto/kardex.png" });
+  await fotografiar(k, "public/producto/kardex.png");
   await k.goto("/dashboard/inventario/importar");
   await k.getByLabel("Pega aquí tus celdas").fill("Nombre\tSKU\tCategoría\tUnidad\tCosto\tPrecio\tStock\tMínimo\nBrocha 3\"\tACA-015\tAcabados\tunidad\t4.20\t7.90\t36\t12\nTomacorriente doble\tELE-051\tElectricidad\tunidad\t6.80\t11.50\tdoce\t10\nPegamento PVC 1/4 gal\tGAS-030\tGasfitería\tunidad\t24.00\t36.00\t14\t4");
-  await k.screenshot({ path: "public/producto/importar.png" });
+  await fotografiar(k, "public/producto/importar.png");
   const m = await otra(390, 780, 580 / 390);
   await m.goto("/dashboard/inventario");
-  await m.screenshot({ path: "public/producto/movil.png" });
+  await fotografiar(m, "public/producto/movil.png");
 
   // Clientes ficticios.
   await k.goto("/dashboard/cotizaciones/ajustes");
@@ -79,10 +86,10 @@ test("capturas", async ({ browser }) => {
   await accion("Confirmar fecha de entrega", 2);
   const cotizacion = k.url();
   await k.goto("/dashboard/cotizaciones");
-  await k.screenshot({ path: "public/producto/cotizaciones.png" });
+  await fotografiar(k, "public/producto/cotizaciones.png");
   const q = await otra(1440, 900, 2400 / 1440);
   await q.goto(cotizacion);
-  await q.screenshot({ path: "public/producto/cotizacion.png" });
+  await fotografiar(q, "public/producto/cotizacion.png");
 
   // Ventas y cobranzas, con los mismos clientes ficticios.
   const dia = (n: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(Date.now() + n * 86_400_000);
@@ -135,8 +142,46 @@ test("capturas", async ({ browser }) => {
   await k.getByRole("button", { name: "Guardar gestión" }).click();
   await k.getByText("Gestión anotada.").waitFor();
   const deuda = k.url();
-  for (const [ruta, archivo] of [[deuda, "deuda"], ["/dashboard/ventas/reportes", "reportes"]]) { await k.goto(ruta); await k.screenshot({ path: `public/producto/${archivo}.png` }); }
-  for (const [ruta, archivo] of [[venta, "venta"], ["/dashboard/cobranzas", "cobranzas"]]) { await q.goto(ruta); await q.screenshot({ path: `public/producto/${archivo}.png` }); }
+  for (const [ruta, archivo] of [[deuda, "deuda"], ["/dashboard/ventas/reportes", "reportes"]]) { await k.goto(ruta); await fotografiar(k, `public/producto/${archivo}.png`); }
+  for (const [ruta, archivo] of [[venta, "venta"], ["/dashboard/cobranzas", "cobranzas"]]) { await q.goto(ruta); await fotografiar(q, `public/producto/${archivo}.png`); }
+
+  // Links de pago: cuentas y clientes inventados.
+  await k.goto("/dashboard/links/cuentas");
+  for (const [tipo, nombre, numero] of [["wallet", "Yape", "900 000 000"], ["transfer", "Banco de ejemplo, soles", "000-0000000-0-00"]]) {
+    await k.getByLabel("Tipo").selectOption(tipo);
+    await k.getByLabel("Cómo se llama").fill(nombre);
+    await k.getByLabel("A nombre de").fill("Ferretería de ejemplo");
+    await k.getByLabel("Número de celular o de cuenta").fill(numero);
+    await k.getByRole("button", { name: "Agregar cuenta" }).click();
+    await k.getByRole("button", { name: "Quitar" }).nth(tipo === "wallet" ? 0 : 1).waitFor();
+  }
+  const pagador = await (await browser.newContext()).newPage();
+  const linkDe = async (concepto: string, importe: string, cliente: string, operacion?: string) => {
+    await k.goto("/dashboard/links/nuevo");
+    await k.getByLabel("Concepto").fill(concepto);
+    await k.getByLabel("Importe").fill(importe);
+    await clienteNuevo(k, cliente);
+    await k.getByRole("button", { name: "Crear link" }).click();
+    const ver = k.getByRole("link", { name: "Ver lo que ve tu cliente" });
+    await ver.waitFor();
+    if (!operacion) return;
+    await pagador.goto((await ver.getAttribute("href"))!);
+    await pagador.getByLabel("A dónde pagaste").selectOption("Yape");
+    await pagador.getByLabel("Número de operación").fill(operacion);
+    await pagador.getByLabel("Tu nombre").fill(cliente);
+    await pagador.getByRole("button", { name: "Ya pagué, avisar" }).click();
+    await pagador.getByText("Aviso enviado").waitFor();
+    await k.reload();
+  };
+  const confirmar = async () => { await k.getByRole("button", { name: "Confirmar pago" }).click(); await k.getByText("Lo confirmó").waitFor(); };
+  await linkDe("Pedido de pintura", "336", "Panadería San Ejemplo", "00184512");
+  await confirmar();
+  await linkDe("Adelanto de herramientas", "150", "Taller Ejemplo Norte");
+  await linkDe("Materiales para techo", "890", "Condominio Ejemplo Sur", "00184977");
+  await q.goto(k.url());
+  await fotografiar(q, "public/producto/link.png");
+  await k.goto("/dashboard/links");
+  await fotografiar(k, "public/producto/links.png");
 
   const og = await (await browser.newContext({ viewport: { width: 1200, height: 630 } })).newPage();
   const foto = readFileSync("public/producto/productos.png").toString("base64");

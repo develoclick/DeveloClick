@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Encabezado, Panel, TablaMovimientos, Vacio } from "@/componentes/panel/piezas";
 import { BotonEnlace } from "@/componentes/ui/boton";
+import { Aviso } from "@/componentes/ui/campo";
 import { fechaEn } from "@/lib/cotizacion";
 import { cantidad, dinero } from "@/lib/formato";
 import { exigirEmpresa } from "@/lib/sesion";
@@ -9,6 +10,7 @@ import { TablaDeudas } from "@/modulos/cobranzas/tabla";
 import { listarCotizaciones, resumenCotizaciones } from "@/modulos/cotizaciones/datos";
 import { TablaCotizaciones } from "@/modulos/cotizaciones/tabla";
 import { listarMovimientos, listarProductos, resumen } from "@/modulos/inventario/datos";
+import { resumenLinks } from "@/modulos/links/datos";
 import { listarVentas, porMoneda, reporteVentas } from "@/modulos/ventas/datos";
 import { TablaVentas } from "@/modulos/ventas/tabla";
 
@@ -124,11 +126,12 @@ export default async function Inicio() {
       </>
     );
   }
-  const [inv, cot, ven, deu] = await Promise.all([
+  const [inv, cot, ven, deu, lin] = await Promise.all([
     conInventario ? resumen(c.supabase, c.empresa.id) : null,
     conCotizaciones ? resumenCotizaciones(c.supabase, c.empresa.id) : null,
     conVentas ? listarVentas(c.supabase, c.empresa.id, {}, 1, 5) : null,
     conCobranzas ? resumenDeudas(c.supabase, c.empresa.id) : null,
+    c.apps.includes("links-de-pago") ? resumenLinks(c.supabase, c.empresa.id) : null,
   ]);
   const vacio = !inv?.products && !cot?.total && !ven?.total && !deu?.total;
   const pasos = [
@@ -136,6 +139,7 @@ export default async function Inicio() {
     ven && !ven.total && { t: "Registra tu primera venta", d: "Qué vendiste y cómo te pagaron. El cliente es opcional.", href: "/dashboard/ventas/nueva", b: "Vender" },
     cot && !cot.total && { t: "Haz tu primera cotización", d: "Cliente, líneas y PDF. El cliente lo creas en el momento.", href: "/dashboard/cotizaciones/nueva", b: "Cotizar" },
     deu && !deu.total && { t: "Trae las deudas de tu cuaderno", d: "Quién te debe, cuánto y hasta cuándo. Las ventas al crédito llegan solas.", href: "/dashboard/cobranzas/nueva", b: "Anotar una deuda" },
+    lin && !lin.accounts && c.puedeGestionar && { t: "Cobra con un link", d: "Agrega tu Yape o tu cuenta y manda por WhatsApp una página con el importe exacto.", href: "/dashboard/links/cuentas", b: "Agregar mi cuenta" },
   ].filter((x) => !!x);
 
   return (
@@ -148,6 +152,7 @@ export default async function Inicio() {
         </>}
       </Encabezado>
       <div className="space-y-10">
+        {lin && lin.reported > 0 && <Aviso tipo="info">{lin.reported === 1 ? "Un cliente avisó que pagó un link." : `Tienes ${cantidad(lin.reported)} pagos de links por confirmar.`} <Link href="/dashboard/links?ver=reported" className="font-medium text-rojo underline underline-offset-4">Comprueba y confirma</Link>.</Aviso>}
         {ven && ven.total > 0 && <Ventas c={c} ultimas={ven} />}
         {deu && deu.total > 0 && <Cobranzas c={c} r={deu} />}
         {cot && cot.total > 0 && <Cotizaciones c={c} r={cot} />}

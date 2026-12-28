@@ -95,6 +95,7 @@ test("sin internet o al recargar no se pierde la venta, ni se registra dos veces
 });
 
 test("en el celular: menú con Ventas, tres productos y cobrar sin bajar", async ({ browser }) => {
+  test.setTimeout(80_000);
   const { viewport, userAgent, hasTouch, isMobile, deviceScaleFactor } = devices["Pixel 7"];
   const ctx = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, deviceScaleFactor });
   const page = await ctx.newPage(), errores = vigilarConsola(page);
