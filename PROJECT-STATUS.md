@@ -115,6 +115,10 @@ Publicado el 28/12/2026, con la migración `20261230000001_precios` aplicada ant
 
 Para que el cliente informe el pago anual desde su cuenta falta `DATOS_DE_PAGO` en Vercel. Sin ella, la web pide escribir por correo. Pasaron 255 pruebas de base y cálculos y las 51 de navegador, con el emulador y sin dinero real.
 
+## Páginas por rubro (28 de diciembre)
+
+Librerías, repuestos, y limpieza y embalaje se suman a ferreterías y distribuidoras. Solo describen lo que el sistema ya hace y dicen sus límites; no hay funciones nuevas. Que esos rubros quieran pagar es una **hipótesis**: se compara con las visitas, los contactos por rubro y las pruebas. Publicado el 28/12/2026.
+
 ## Web para pequeñas empresas del Perú (28 de diciembre)
 
 Solo textos: portada, precios, aplicaciones y blog dicen a quién se dirige el sistema; Negocio lleva la etiqueta «Recomendado con equipo»; una pregunta nueva aclara que hay un solo stock por empresa. Precios, límites y funciones no cambian. Pasaron 263 pruebas de base y los 24 recorridos del sitio. Publicado el 28/12/2026.

@@ -438,6 +438,86 @@ export const SECTORES: Sector[] = [
       { p: "¿Puedo traer mis productos desde Excel?", r: "Sí. Copias las celdas, las pegas y ves una vista previa con los errores antes de guardar." },
     ],
   },
+  {
+    slug: "librerias",
+    nombre: "Librerías y útiles de oficina",
+    tituloSeo: "Sistema para librerías: inventario y ventas",
+    descripcionSeo:
+      "Sistema para librerías y útiles de oficina en Perú: stock por unidad y por caja, precio por mayor, cotizaciones y ventas. Desde S/ 45 al mes, 14 días de prueba.",
+    titular: "Sistema para librerías que venden por unidad y por caja.",
+    entrada:
+      "Un lapicero suelto, una caja de cincuenta, la lista completa de un colegio. Son muchos productos baratos, y el stock se pierde de a poco sin que nadie lo note.",
+    situaciones: [
+      { titulo: "Unidad, docena y caja", hoy: "Abres una caja para vender suelto y el cuaderno sigue diciendo que hay una caja cerrada.", con: "El mismo lapicero se vende por unidad o por caja, cada uno con su precio, y descuenta de un solo stock." },
+      { titulo: "La lista del colegio", hoy: "Buscas veinte útiles uno por uno y sumas con calculadora.", con: "Armas la cotización con tus precios y la envías en PDF. Para el siguiente pedido parecido, la duplicas y cambias cantidades." },
+      { titulo: "Empresas que compran cada mes", hoy: "Cada vendedor les da un precio distinto.", con: "Marcas al cliente una vez y sus ventas salen con tu precio por mayor." },
+      { titulo: "Precio desde cierta cantidad", hoy: "Hay que recordar desde cuántos cuadernos baja el precio.", con: "Lo defines en el producto y se aplica solo al llegar a esa cantidad." },
+      { titulo: "Lo que se acaba en plena temporada", hoy: "Te enteras de que no hay papel cuando el cliente ya está en la puerta.", con: "Pones un mínimo a cada producto y ves en una lista lo que toca reponer." },
+      { titulo: "Pedidos que se pagan después", hoy: "La oficina paga a 15 días y nadie apuntó desde cuándo.", con: "Cuentas por cobrar muestra el saldo, la fecha y los días de atraso de cada cliente." },
+    ],
+    empezar: ["Empieza por lo que más sale: papel, cuadernos y lapiceros.", "Pega la lista desde Excel y agrega la presentación por caja donde la uses.", "Prueba una semana vendiendo solo esa familia desde el sistema."],
+    limites: "Hoy trabaja con un almacén por empresa y una caja abierta a la vez. No controla fotocopias por contador ni datos de libros como autor o editorial.",
+    preguntas: [
+      { p: "¿Cuánto cuesta un sistema para una librería?", r: PRECIO_SECTOR },
+      { p: "¿Puedo vender lo mismo por unidad y por caja?", r: "Sí. Creas la caja como presentación del producto, con su cantidad y su precio. El stock es uno solo." },
+      { p: "¿Sirve para una librería que vende libros?", r: "Puedes llevar cada título como producto, con su ISBN en el código de barras. No tiene campos de autor o editorial ni maneja libros en consignación." },
+      { p: "¿Funciona con lector de código de barras?", r: "Sí, con un lector USB: apuntas y encuentra el producto por su código." },
+      { p: "¿Emite boletas y facturas?", r: FACTURA_ELECTRONICA ? "Sí, desde Clientes y ventas, en soles y con tu propia cuenta de Nubefact, que se paga aparte." : "Todavía no. Convive con el sistema con el que hoy emites tus comprobantes." },
+    ],
+  },
+  {
+    slug: "repuestos",
+    nombre: "Repuestos y autopartes",
+    tituloSeo: "Sistema para tiendas de repuestos y autopartes",
+    descripcionSeo:
+      "Sistema para tiendas de repuestos en Perú: stock por código, cotizaciones, ventas al taller y créditos por cobrar. Desde S/ 45 al mes, 14 días de prueba.",
+    titular: "Sistema para tiendas de repuestos con miles de códigos.",
+    entrada:
+      "Dos piezas casi iguales, una letra distinta en el código y un cliente esperando. Saber si la tienes, a cuánto y cuándo entró no debería depender de quién atiende.",
+    situaciones: [
+      { titulo: "¿La tenemos o no?", hoy: "Alguien sube al almacén a revisar mientras el cliente espera.", con: "Escribes parte del nombre o del código, desde el celular, y ves el saldo y el precio." },
+      { titulo: "Códigos que se parecen", hoy: "La misma pieza está dos veces en la hoja, con dos saldos.", con: "Cada producto tiene su SKU único. Si intentas repetirlo, el sistema te avisa." },
+      { titulo: "Precio para el taller", hoy: "El mecánico de siempre reclama porque hoy le cobraron distinto.", con: "Marcas al taller como cliente por mayor y sus ventas salen con ese precio." },
+      { titulo: "Cotizar una reparación", hoy: "Mandas los precios por WhatsApp y después nadie sabe qué se ofreció.", con: "Envías la cotización en PDF, queda con su número y, si la aceptan, pasa a venta sin escribirla otra vez." },
+      { titulo: "La pieza que no era", hoy: "La devuelven y el stock queda mal porque solo se cambió el dinero.", con: "Registras la devolución sobre la venta original y decides si la pieza vuelve al stock. Queda quién lo hizo y cuándo." },
+      { titulo: "Talleres que pagan a fin de mes", hoy: "Se les sigue vendiendo sin saber cuánto deben.", con: "Antes de vender ves si el cliente tiene deuda y cuántos días lleva atrasado." },
+    ],
+    empezar: ["Elige una línea, por ejemplo frenos o filtros.", "Pega tu lista con código, nombre, costo y precio. Escribe la marca y el modelo en el nombre para encontrarla después.", "Cuenta solo esa línea y trabaja una semana con ella."],
+    limites: "No busca por placa, año ni modelo de vehículo, ni enlaza códigos equivalentes: lo que quieras encontrar debe estar en el nombre o en el código. Trabaja con un almacén por empresa.",
+    preguntas: [
+      { p: "¿Cuánto cuesta un sistema para una tienda de repuestos?", r: PRECIO_SECTOR },
+      { p: "¿Puedo buscar por modelo de auto?", r: "Solo si lo escribes en el nombre del producto, por ejemplo «Pastilla de freno delantera Yaris 2015». No trae un catálogo de vehículos ni de piezas compatibles." },
+      { p: "¿Controla números de serie o garantías?", r: "No. Puedes dejar una nota en la venta, pero no hay un registro de series ni de garantías." },
+      { p: "¿Puedo traer mi lista desde Excel?", r: "Sí. Copias las celdas, las pegas y ves una vista previa con los errores antes de guardar." },
+      { p: "¿Emite boletas y facturas?", r: FACTURA_ELECTRONICA ? "Sí, desde Clientes y ventas, en soles y con tu propia cuenta de Nubefact, que se paga aparte." : "Todavía no. Convive con el sistema con el que hoy emites tus comprobantes." },
+    ],
+  },
+  {
+    slug: "limpieza-y-embalaje",
+    nombre: "Limpieza y embalaje",
+    tituloSeo: "Sistema para venta de limpieza y embalaje",
+    descripcionSeo:
+      "Sistema para negocios de artículos de limpieza y embalaje en Perú: stock por litro, rollo o caja, cotizaciones y cobranza. Desde S/ 45 al mes, 14 días de prueba.",
+    titular: "Sistema para negocios de limpieza y embalaje.",
+    entrada:
+      "Lejía por galón, bolsas por ciento, cinta por rollo o por caja. Tus clientes repiten el pedido, pagan a crédito y esperan el mismo precio de la última vez.",
+    situaciones: [
+      { titulo: "Litro, galón y bidón", hoy: "Vendes del bidón y al final del día nadie sabe cuánto queda.", con: "Llevas el stock en litros, con decimales, y vendes por litro, galón o bidón desde el mismo saldo." },
+      { titulo: "El pedido de siempre", hoy: "El restaurante pide «lo mismo del mes pasado» y hay que buscarlo en el chat.", con: "En la ficha del cliente están sus compras: abres la última y ves cada producto con su precio. Si se lo cotizaste, duplicas la cotización." },
+      { titulo: "Precio por volumen", hoy: "Se negocia en cada compra y a veces se vende sin ganar.", con: "Defines desde qué cantidad rige el precio por mayor y ves el margen de cada producto." },
+      { titulo: "Costo que sube", hoy: "Llega la factura del proveedor más cara y sigues vendiendo al precio anterior.", con: "Al registrar la compra ves cuánto subió el costo y puedes cambiar ahí mismo el precio de venta." },
+      { titulo: "Clientes a crédito", hoy: "Hoteles y oficinas pagan a 30 días y la cobranza se hace de memoria.", con: "La lista empieza por lo más vencido. Puedes enviar un recordatorio por WhatsApp con un link para pagarte por Yape, Plin o transferencia." },
+    ],
+    empezar: ["Elige los veinte productos que más rotan.", "Decide en qué unidad cuentas cada uno: la más chica que vendes, como litro, rollo o bolsa.", "Pega la lista, agrega las presentaciones que vendes y trabaja una semana con ellos."],
+    limites: "No controla lotes ni fechas de vencimiento, no calcula fórmulas si preparas tus propios productos y no arma rutas de reparto. Trabaja con un almacén por empresa.",
+    preguntas: [
+      { p: "¿Cuánto cuesta?", r: PRECIO_SECTOR },
+      { p: "¿Puedo comprar por bidón y vender por litro?", r: "Sí. Registras el producto en litros y el bidón como presentación, con los litros que trae y su precio de venta." },
+      { p: "¿Sirve si fabrico mis propios productos de limpieza?", r: "Solo para lo ya terminado: registras la entrada y lo vendes. No descuenta insumos ni calcula fórmulas de producción." },
+      { p: "¿Avisa cuando un producto está por vencer?", r: "No. Si necesitas controlar vencimientos o lotes, todavía no es para ti." },
+      { p: "¿Emite boletas y facturas?", r: FACTURA_ELECTRONICA ? "Sí, desde Clientes y ventas, en soles y con tu propia cuenta de Nubefact, que se paga aparte." : "Todavía no. Convive con el sistema con el que hoy emites tus comprobantes." },
+    ],
+  },
 ];
 
 export const sectorPorSlug = (slug: string) => SECTORES.find((s) => s.slug === slug);

@@ -4,15 +4,15 @@ import { Migas, metadatos } from "@/componentes/sitio/seo";
 import { SECTORES } from "@/lib/catalogo";
 
 export const metadata = metadatos({
-  titulo: "Software para ferreterías y distribuidoras",
-  descripcion: "Cómo usan DeveloClick los negocios que venden productos físicos: ferreterías, distribuidoras y mayoristas.",
+  titulo: "Sistema de inventario y ventas por rubro",
+  descripcion: "Qué resuelve DeveloClick, y qué no, en ferreterías, distribuidoras, librerías, tiendas de repuestos y negocios de limpieza y embalaje del Perú.",
   ruta: "/soluciones",
 });
 
 export default function Soluciones() {
   return (
     <>
-      <Portada migas={<Migas ruta={[{ nombre: "Para tu negocio", href: "/soluciones" }]} />} titulo="Para negocios que compran, guardan y venden productos." entrada="Empezamos por los sectores donde un error de stock cuesta una venta. Si tu negocio se parece, probablemente también te sirva." />
+      <Portada migas={<Migas ruta={[{ nombre: "Para tu negocio", href: "/soluciones" }]} />} titulo="Para negocios que compran, guardan y venden productos." entrada="Mira qué resuelve en cada rubro y qué todavía no hace. Si tu negocio se parece, probablemente también te sirva." />
       <section className="contenedor py-12 md:py-16">
         <div className="border-b border-borde">
           {SECTORES.map((s) => (

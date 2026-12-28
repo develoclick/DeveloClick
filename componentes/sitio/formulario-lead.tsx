@@ -11,7 +11,7 @@ const APPS = [
   ["inventario", "Inventario"], ["cotizaciones", "Cotizaciones"], ["ventas", "Clientes y ventas"],
   ["cuentas-por-cobrar", "Cuentas por cobrar"], ["links-de-pago", "Links de pago"], ["implementacion", "Implementación o ajuste a medida"], ["otra", "Otra cosa"],
 ];
-const SECTORES = [["ferreterias", "Ferretería"], ["distribuidoras", "Distribuidora o mayorista"], ["tienda", "Tienda o comercio"], ["servicios", "Empresa de servicios"], ["restaurante", "Restaurante"], ["taller", "Taller"], ["otro", "Otro"]];
+const SECTORES = [["ferreterias", "Ferretería"], ["distribuidoras", "Distribuidora o mayorista"], ["librerias", "Librería o útiles de oficina"], ["repuestos", "Repuestos o autopartes"], ["limpieza-y-embalaje", "Limpieza o embalaje"], ["tienda", "Tienda o comercio"], ["servicios", "Empresa de servicios"], ["restaurante", "Restaurante"], ["taller", "Taller"], ["otro", "Otro"]];
 
 export function FormularioLead({ app }: { app?: string }) {
   const [estado, accion] = useActionState(enviarLead, {});
