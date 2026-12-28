@@ -1,23 +1,16 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { cifrar } from "@/lib/cifrado";
 import { mensajeDe } from "@/lib/errores";
 import { exigirApp } from "@/lib/sesion";
 import { fallo, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
-import { deudaDeVenta } from "@/modulos/cobranzas/datos";
-import { leerCliente } from "@/modulos/cotizaciones/datos";
-import { leerVenta } from "@/modulos/ventas/datos";
-import { impedimento, type VentaFacturable } from "./comprobante";
-import { DOCUMENTO, FACTURACION_ACTIVA, type Documento } from "./datos";
-import { consultarEstado, enviar, pedirBaja } from "./emision";
+import { FACTURACION_ACTIVA } from "./datos";
+import { consultarEstado, pedirBaja } from "./emision";
 import { rutaValida } from "./nubefact";
+import { CAIDA, documento, emitirVenta, procesar, refrescar } from "./proceso";
 
-type Contexto = Awaited<ReturnType<typeof exigirApp>>;
 const APAGADA: Estado = { ok: false, mensaje: "La facturación electrónica todavía no está activa en DeveloClick." };
-const CAIDA: Estado = { ok: false, mensaje: "No pudimos completar la emisión. Recarga la página: si quedó «Sin confirmar», usa Reintentar; no se duplicará." };
-const refrescar = () => revalidatePath("/dashboard", "layout");
 
 export async function guardarFacturacion(_: Estado, datos: FormData): Promise<Estado> {
   const { supabase, empresa } = await exigirApp("ventas");
@@ -47,60 +40,14 @@ export async function guardarFacturacion(_: Estado, datos: FormData): Promise<Es
   return { ok: true, mensaje: "Configuración guardada." };
 }
 
-async function facturable({ supabase, empresa }: Contexto, id: string): Promise<VentaFacturable | string> {
-  const x = await leerVenta(supabase, empresa.id, id);
-  if (!x) return mensajeDe({ message: "no_encontrado" });
-  const { venta: v, lineas } = x;
-  // La ficha actual: si faltaba el RUC o la dirección, basta con completarla ahí.
-  const cliente = v.customer_id ? await leerCliente(supabase, empresa.id, v.customer_id) : null;
-  let credito: VentaFacturable["credito"];
-  if (v.credit > 0) {
-    const deuda = await deudaDeVenta(supabase, empresa.id, id);
-    if (!deuda) return "Esta venta es al crédito y no podemos leer su vencimiento: necesitas Cuentas por cobrar activa.";
-    credito = { importe: deuda.amount, vence: deuda.due_on };
-  }
-  return { tax_rate: v.tax_rate, tax_included: v.tax_included, subtotal: v.subtotal, tax: v.tax, total: v.total, lineas, credito, cliente: cliente ?? v.customer_data };
-}
-
-async function documento({ supabase, empresa }: Contexto, id: string) {
-  const { data } = await supabase.from("electronic_documents").select(DOCUMENTO).eq("org_id", empresa.id).eq("id", id).maybeSingle();
-  return data as Documento | null;
-}
-
-async function procesar(c: Contexto, d: Documento): Promise<Estado> {
-  const v = await facturable(c, d.sale_id);
-  if (typeof v === "string") return { ok: false, mensaje: v };
-  const modifica = d.ref_id ? await documento(c, d.ref_id) : null;
-  try {
-    const problema = await enviar(c.empresa.id, c.empresa.country, d, v, modifica ?? undefined);
-    refrescar();
-    return problema ? { ok: false, mensaje: problema } : { ok: true };
-  } catch (e) {
-    console.error("Emisión sin completar", e instanceof Error ? e.message : e);
-    refrescar();
-    return CAIDA;
-  }
-}
-
 /** Factura o boleta de una venta, o la nota de crédito que la anula por completo. */
 export async function emitir(_: Estado, datos: FormData): Promise<Estado> {
   const c = await exigirApp("ventas");
   if (!FACTURACION_ACTIVA) return APAGADA;
   const r = z.object({ venta: z.uuid(), tipo: z.enum(["1", "2", "3"]), motivo: opcional(100) }).refine((d) => d.tipo !== "3" || (d.motivo?.length ?? 0) >= 3, { path: ["motivo"], message: "Escribe el motivo" }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
-  const tipo = Number(r.data.tipo) as 1 | 2 | 3;
-  if (tipo !== 3) {
-    // Antes de gastar un número, se comprueba lo que SUNAT va a exigir.
-    const v = await facturable(c, r.data.venta);
-    const no = typeof v === "string" ? v : impedimento(tipo, v);
-    if (no) return { ok: false, mensaje: no };
-  }
-  const { data, error } = await c.supabase.rpc("reserve_document", { p_org: c.empresa.id, p_sale: r.data.venta, p_type: tipo, p_reason: r.data.motivo ?? null });
-  if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
-  const d = await documento(c, data as string);
-  if (!d) return CAIDA;
-  // Ya estaba emitido: otra pestaña o un doble envío llegó antes.
-  return d.status === "pending" || d.status === "error" ? procesar(c, d) : (refrescar(), { ok: true });
+  const x = await emitirVenta(c, r.data.venta, Number(r.data.tipo) as 1 | 2 | 3, r.data.motivo);
+  return x.ok ? x : { ...x, valores: valoresDe(datos) };
 }
 
 /** Un botón para lo que toque: reenviar lo no confirmado o preguntar a SUNAT. */

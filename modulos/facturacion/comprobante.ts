@@ -23,7 +23,7 @@ export function rucValido(ruc: string) {
 const TOPE_SIN_DOCUMENTO = 700;
 
 /** Qué impide emitir. Vacío si se puede. */
-export function impedimento(tipo: 1 | 2, v: VentaFacturable): string | null {
+export function impedimento(tipo: 1 | 2, v: { total: number; cliente: Pick<NonNullable<VentaFacturable["cliente"]>, "tax_id" | "address"> | null; lineas: { total: number }[] }): string | null {
   const id = v.cliente?.tax_id?.replace(/\s/g, "") ?? "";
   if (v.lineas.some((l) => l.total <= 0)) return "Hay líneas con importe cero. Un comprobante no las admite como venta: emítelo desde el panel de Nubefact.";
   if (tipo === 1) {

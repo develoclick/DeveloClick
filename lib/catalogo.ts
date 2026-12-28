@@ -175,7 +175,7 @@ export const APPS: App[] = [
       { titulo: "De la cotización a la venta", texto: "Con Cotizaciones, una cotización aceptada se convierte en venta sin volver a escribirla." },
       { titulo: "Ficha de cliente", texto: "Contacto, notas de tu equipo y todo lo que compró. También puedes vender sin registrar al cliente." },
       { titulo: "Reportes", texto: "Lo vendido por día, producto, cliente, vendedor y método de pago, con la ganancia bruta de tus productos." },
-      ...(FACTURA_ELECTRONICA ? [{ titulo: "Boletas y facturas", texto: "En Perú, emites el comprobante desde la misma venta con tu cuenta de Nubefact y descargas su PDF y XML." }] : []),
+      ...(FACTURA_ELECTRONICA ? [{ titulo: "Boletas y facturas", texto: "En Perú, eliges boleta o factura al registrar la venta, se emite con tu cuenta de Nubefact y descargas su PDF y XML." }] : []),
       { titulo: "Nada se borra", texto: "Una venta mal hecha se anula con su motivo: devuelve el stock y queda en el historial." },
     ],
     pasos: [

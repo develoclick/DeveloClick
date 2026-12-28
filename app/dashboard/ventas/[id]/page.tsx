@@ -12,7 +12,8 @@ import { mensajeVenta } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
 import { deudaDeVenta } from "@/modulos/cobranzas/datos";
 import { ajustesFactura, documentosDeVenta, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
-import { PanelComprobantes } from "@/modulos/facturacion/panel";
+import { TIPOS } from "@/modulos/facturacion/comprobante";
+import { numeroDe, PanelComprobantes } from "@/modulos/facturacion/panel";
 import { anularVenta } from "@/modulos/ventas/acciones";
 import { leerVenta } from "@/modulos/ventas/datos";
 import { METODOS } from "@/modulos/ventas/metodos";
@@ -21,9 +22,9 @@ export const metadata: Metadata = { title: "Venta" };
 // Emitir puede esperar a Nubefact más que el límite normal de una petición.
 export const maxDuration = 60;
 
-export default async function PaginaVenta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ registrada?: string; vuelto?: string }> }) {
+export default async function PaginaVenta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ registrada?: string; vuelto?: string; comprobante?: string }> }) {
   const { supabase, empresa, apps, puedeEscribir, puedeGestionar } = await exigirApp("ventas");
-  const [{ id }, { registrada, vuelto }] = await Promise.all([params, searchParams]);
+  const [{ id }, { registrada, vuelto, comprobante: pedido }] = await Promise.all([params, searchParams]);
   const x = await leerVenta(supabase, empresa.id, id);
   if (!x) notFound();
   const { venta: v, lineas, pagos } = x;
@@ -36,6 +37,10 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
   // Solo un comprobante de verdad: uno de prueba no se le manda a un cliente.
   const comprobante = documentos.find((d) => d.status === "accepted" && !d.is_demo && !d.ref_id && (d.link || d.pdf_url));
   const recien = vigente && puedeEscribir && (registrada === "si" || registrada === "antes");
+  // Si se eligió boleta o factura al vender, se dice cómo salió.
+  const tipo = recien && factura && (pedido === "1" || pedido === "2") ? (Number(pedido) as 1 | 2) : null;
+  const emitido = tipo && documentos.findLast((d) => d.type !== 3);
+  const salio = emitido && (emitido.status === "accepted" || emitido.status === "sent");
   return (
     <>
       {recien && (
@@ -45,9 +50,16 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
               <p className="text-base font-semibold">Venta registrada: {dinero(v.total, v.currency)}</p>
               {vuelto && /^\d{1,9}(\.\d{1,2})?$/.test(vuelto) && <p className="mt-0.5 text-base">Entrega de vuelto {dinero(Number(vuelto), v.currency)}</p>}
               {registrada === "antes" && <p className="mt-1">Ya había llegado en el intento anterior. Revisa que esté como la querías: lo que cambiaste después no se guardó.</p>}
+              {salio && <p className="mt-1">{TIPOS[emitido.type]} {numeroDe(emitido)} {emitido.status === "accepted" ? "aceptada por SUNAT" : "enviada; falta que SUNAT la acepte"}.{emitido.is_demo && " Es de prueba, sin valor real."}{emitido.pdf_url && <> <a href={emitido.pdf_url} target="_blank" rel="noreferrer" className="underline underline-offset-4">Abrir el PDF para imprimir</a></>}</p>}
             </div>
             <BotonEnlace href="/dashboard/ventas/nueva">Siguiente venta</BotonEnlace>
           </div>
+        </Aviso></div>
+      )}
+      {tipo && !salio && (
+        <div className="mb-6"><Aviso>
+          <strong className="font-semibold">La venta quedó registrada, pero la {TIPOS[tipo].toLowerCase()} {emitido?.status === "pending" ? "está sin confirmar" : "no se emitió"}.</strong>{" "}
+          {!emitido ? "Revisa la venta y emítela" : emitido.status === "pending" ? "Pulsa «Reintentar», no se duplica," : "Mira el motivo"} en «Comprobante electrónico», en esta misma página.
         </Aviso></div>
       )}
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>

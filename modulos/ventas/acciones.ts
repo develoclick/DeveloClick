@@ -2,12 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { fechaEn, totales } from "@/lib/cotizacion";
+import { fechaEn, totales, totalLinea } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
 import { dinero } from "@/lib/formato";
 import { exigirApp } from "@/lib/sesion";
 import { valoresDe, type Estado } from "@/lib/validacion/comun";
+import { leerCliente } from "@/modulos/cotizaciones/datos";
 import { comoCliente } from "@/modulos/cotizaciones/esquema";
+import { impedimento } from "@/modulos/facturacion/comprobante";
+import { ajustesFactura, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
+import { emitirVenta } from "@/modulos/facturacion/proceso";
 import { esquemaVenta, type EntradaVenta } from "./esquema";
 
 const refrescar = () => revalidatePath("/dashboard", "layout");
@@ -16,7 +20,9 @@ const refrescar = () => revalidatePath("/dashboard", "layout");
 export type EstadoVenta = Estado & { venta?: string; yaEstaba?: boolean };
 
 export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Promise<EstadoVenta> {
-  const { supabase, empresa, apps } = await exigirApp("ventas");
+  const contexto = await exigirApp("ventas");
+  const { supabase, empresa, apps } = contexto;
+  // Si un intento anterior ya llegó, no se emite nada solo: la venta guardada puede no ser la que ahora está en pantalla.
   if (entrada.reintento === true && z.uuid().safeParse(entrada.clave).success) {
     const { data: previa } = await supabase.from("sales").select("id").eq("org_id", empresa.id).eq("client_key", entrada.clave).maybeSingle();
     if (previa) { refrescar(); return { ok: true, venta: previa.id as string, yaEstaba: true }; }
@@ -28,7 +34,19 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
     return { ok: false, errores, mensaje: "Revisa los campos marcados. No se registró nada todavía." };
   }
   const d = r.data;
-  const total = totales(d.lineas.map((l) => ({ cantidad: l.cantidad, precio: l.precio, descuento: l.descuento })), d.tasa, d.incluido, d.moneda).total;
+  const total = totales(d.lineas, d.tasa, d.incluido, d.moneda).total;
+  const tipo = d.comprobante ? (Number(d.comprobante) as 1 | 2) : null;
+  if (tipo) {
+    // Lo que SUNAT va a exigir se comprueba antes de registrar: la venta no queda a medias.
+    let no: string | null = null;
+    if (d.moneda !== "PEN") no = mensajeDe({ message: "comprobante_solo_soles" });
+    else if (empresa.country !== "PE" || !FACTURACION_ACTIVA || !(await ajustesFactura(supabase, empresa.id))) no = mensajeDe({ message: "facturacion_sin_configurar" });
+    else no = impedimento(tipo, {
+      total, lineas: d.lineas.map((l) => ({ total: totalLinea(l, d.moneda) })),
+      cliente: d.cliente ? await leerCliente(supabase, empresa.id, d.cliente) : d.nuevo ? comoCliente(d.nuevo) : null,
+    });
+    if (no) return { ok: false, errores: { comprobante: no }, mensaje: `${no} No se registró nada todavía.` };
+  }
   const pagos = d.modo === "completo" ? (total > 0 ? [{ method: d.metodo, amount: total, reference: null }] : []) : d.pagos.map((p) => ({ method: p.metodo, amount: p.importe, reference: p.referencia ?? null }));
   const falta = Math.round((total - pagos.reduce((t, p) => t + p.amount, 0)) * 100) / 100;
   if (falta < 0) return { ok: false, mensaje: mensajeDe({ message: "pago_excede" }) };
@@ -48,6 +66,13 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
     p_payments: pagos,
   });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
+  // La venta ya vale. Si la emisión falla, la ficha lo dice y desde ahí se reintenta.
+  if (tipo) {
+    try {
+      const x = await emitirVenta(contexto, data as string, tipo);
+      if (!x.ok) console.error("La venta se registró sin comprobante:", x.mensaje);
+    } catch (e) { console.error("La venta se registró sin comprobante:", e instanceof Error ? e.message : e); }
+  }
   refrescar();
   return { ok: true, venta: data as string };
 }

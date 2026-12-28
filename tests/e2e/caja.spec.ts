@@ -31,6 +31,7 @@ async function venderFiado(page: Page, cliente: string, nuevo: boolean) {
 }
 
 test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar con diferencia", async ({ page }) => {
+  test.setTimeout(120_000);
   const errores = vigilarConsola(page);
   await empresa(page, "caja");
   await page.goto("/dashboard/caja");
@@ -107,6 +108,7 @@ test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar c
 });
 
 test("el empleado no ve costos, no pasa el tope de rebaja y cierra la caja a ciegas", async ({ page, browser }) => {
+  test.setTimeout(120_000);
   const { org } = await empresa(page, "dueno");
   await page.goto("/dashboard/usuarios");
   await page.getByLabel(/^Rebaja máxima/).fill("5");

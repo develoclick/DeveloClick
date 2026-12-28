@@ -36,6 +36,13 @@ Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/da
 - Ticket de 80 mm en PDF; se imprime desde el navegador. **Sin probar en una impresora térmica física.**
 - WhatsApp abre un enlace `wa.me` con el mensaje escrito y lo envía la persona. Un enlace no lleva archivos: en equipos que saben compartirlos aparece «Compartir PDF». El comprobante electrónico se enlaza solo si es real y SUNAT lo aceptó.
 
+## Comprobante al vender
+
+- Con Nubefact configurado, la venta en soles pregunta: sin comprobante, boleta o factura. Por defecto, ninguno: emitir no se puede deshacer.
+- Lo que SUNAT exige (RUC, dirección, documento desde S/ 700) se comprueba antes de registrar. Si falta algo, no hay venta ni número gastado.
+- Primero se registra la venta y luego se emite. Si Nubefact falla, la venta vale y la ficha ofrece reintentar.
+- Si se perdió la respuesta de un intento anterior, el siguiente encuentra la venta y no emite por su cuenta: lo guardado puede no ser lo que hay en pantalla.
+
 ## Límites
 
 Una sola caja abierta por empresa. Sin devoluciones parciales, comisiones ni cobro con tarjeta. La ganancia bruta solo cuenta productos con costo y ventas en la moneda de la empresa.

@@ -91,7 +91,9 @@ Programado y probado con el emulador; **apagado** hasta poner las credenciales e
 
 Caja diaria, abono a toda la cuenta del cliente, ticket de 80 mm, envío por WhatsApp y permisos del empleado (costos ocultos y tope de rebaja). Detalle en [sales-specification.md](docs/products/sales-specification.md) y [permissions.md](docs/architecture/permissions.md).
 
-**Orden para publicarlo:** 1) migración `20261228000001_mostrador`, que solo añade; 2) la web; 3) migración `20261228000002_ocultar_costos`, que cierra la lectura directa de los costos y dejaría sin inventario a la versión anterior de la web.
+Publicado el 28/12/2026, con las migraciones `20261228000001_mostrador` y `20261228000002_ocultar_costos` aplicadas. La segunda no es compatible con versiones anteriores de la web: si se vuelve atrás, hay que devolver antes la lectura de costos.
+
+La boleta o factura se elige al registrar la venta y se emite en el mismo paso. Probado con el emulador de Nubefact, no con una cuenta real.
 
 Sin probar: impresora térmica física, el envío real por WhatsApp y «Compartir PDF» en un celular.
 

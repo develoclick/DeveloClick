@@ -7,6 +7,7 @@ Cada empresa usa **su propia cuenta de Nubefact**, que contrata y paga aparte. D
 ## Qué hace
 
 - Boleta y factura de una venta en soles: gravada, exonerada o inafecta, al contado o al crédito en una cuota.
+- Se elige al registrar la venta o se emite después, desde su ficha. Ambos caminos usan `modulos/facturacion/proceso.ts`.
 - Nota de crédito por el total y comunicación de baja.
 - Estado, PDF, XML y constancia en la ficha de la venta. Lista de comprobantes por resolver.
 
