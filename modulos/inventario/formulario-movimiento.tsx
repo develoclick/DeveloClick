@@ -12,7 +12,7 @@ const TIPOS = [
   { v: "adjust", t: "Conteo", etiqueta: "¿Cuánto hay en el estante?", boton: "Guardar conteo" },
 ] as const;
 
-export function FormularioMovimiento({ producto, unidad, moneda }: { producto: string; unidad: string; moneda: string }) {
+export function FormularioMovimiento({ producto, unidad, moneda, conCosto }: { producto: string; unidad: string; moneda: string; conCosto: boolean }) {
   const [tipo, setTipo] = useState<(typeof TIPOS)[number]>(TIPOS[0]);
   return (
     <Formulario accion={registrarMovimiento} className="p-5">
@@ -33,7 +33,7 @@ export function FormularioMovimiento({ producto, unidad, moneda }: { producto: s
         </div>
       </div>
       <CampoF name="cantidad" etiqueta={`${tipo.etiqueta} (${unidad})`} inputMode="decimal" autoComplete="off" />
-      {tipo.v === "in" && <CampoF name="costo" etiqueta={`Costo por ${unidad} (${moneda})`} opcional inputMode="decimal" autoComplete="off" ayuda="Si lo escribes, será el costo vigente del producto." />}
+      {tipo.v === "in" && conCosto && <CampoF name="costo" etiqueta={`Costo por ${unidad} (${moneda})`} opcional inputMode="decimal" autoComplete="off" ayuda="Si lo escribes, será el costo vigente del producto." />}
       <CampoF name="nota" etiqueta="Nota" opcional autoComplete="off" maxLength={300} placeholder={tipo.v === "out" ? "Venta, merma, uso interno…" : tipo.v === "in" ? "Proveedor o número de guía" : "Por qué hubo diferencia"} />
       <Enviar enviando="Registrando…" className="w-full">{tipo.boton}</Enviar>
     </Formulario>

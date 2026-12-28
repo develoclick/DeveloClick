@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Formulario, SelectorF } from "@/componentes/panel/formulario";
+import { CampoF, Formulario, SelectorF } from "@/componentes/panel/formulario";
 import { Encabezado, Panel } from "@/componentes/panel/piezas";
 import { Enviar } from "@/componentes/ui/enviar";
 import { fechaLarga } from "@/lib/formato";
 import { exigirEmpresa, ROLES, type Rol } from "@/lib/sesion";
-import { anularInvitacion, cambiarMiembro } from "@/modulos/organizacion/acciones";
+import { anularInvitacion, cambiarMiembro, guardarPermisos } from "@/modulos/organizacion/acciones";
 import { FormularioInvitar } from "@/modulos/organizacion/invitar";
 
 export const metadata: Metadata = { title: "Equipo" };
@@ -54,7 +54,20 @@ export default async function Usuarios() {
             </Panel>
           )}
         </div>
-        {puedeGestionar && <Panel titulo="Invitar a alguien"><FormularioInvitar puedeCrearAdmin={rol === "owner"} /></Panel>}
+        {puedeGestionar && (
+          <div className="space-y-6">
+            <Panel titulo="Invitar a alguien"><FormularioInvitar puedeCrearAdmin={rol === "owner"} /></Panel>
+            <Panel titulo="Qué puede ver y rebajar tu personal">
+              <Formulario accion={guardarPermisos} className="p-5">
+                <SelectorF name="costos" etiqueta="Costos y ganancia" defaultValue={empresa.employee_sees_costs ? "si" : "no"} ayuda="Rige para los roles Empleado y Solo lectura.">
+                  <option value="no">Solo el dueño y los administradores</option><option value="si">Todo el equipo</option>
+                </SelectorF>
+                <CampoF name="tope" etiqueta="Rebaja máxima del empleado, en %" inputMode="decimal" autoComplete="off" defaultValue={empresa.employee_max_discount ?? ""} ayuda="Cuenta el descuento y también el precio bajado a mano. Escribe 0 para no permitir rebajas o déjalo vacío para no poner tope. Con tope, tampoco cambia los precios de venta de tus productos." />
+                <Enviar variante="secundario">Guardar permisos</Enviar>
+              </Formulario>
+            </Panel>
+          </div>
+        )}
       </div>
     </>
   );

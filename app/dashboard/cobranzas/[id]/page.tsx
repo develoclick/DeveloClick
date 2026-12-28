@@ -5,9 +5,11 @@ import { notFound } from "next/navigation";
 import { AreaF, CampoF, Formulario, SelectorF } from "@/componentes/panel/formulario";
 import { Encabezado, Panel } from "@/componentes/panel/piezas";
 import { Aviso } from "@/componentes/ui/campo";
+import { Whatsapp } from "@/componentes/panel/whatsapp";
 import { Enviar } from "@/componentes/ui/enviar";
 import { fechaEn } from "@/lib/cotizacion";
 import { dinero, fechaCorta, fechaHora, fechaLarga } from "@/lib/formato";
+import { mensajeDeuda } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
 import { anotarGestion, anularAbono, cancelarDeuda, registrarAbono } from "@/modulos/cobranzas/acciones";
 import { leerDeuda } from "@/modulos/cobranzas/datos";
@@ -23,11 +25,14 @@ export default async function PaginaDeuda({ params }: { params: Promise<{ id: st
   if (!x) notFound();
   const { deuda: d, abonos, gestiones } = x;
   const hoy = fechaEn(empresa.country);
+  const recordatorio = d.pending ? mensajeDeuda({ empresa: empresa.name, cliente: d.customer_name, deudas: [d], hoy }) : null;
   const telefono = d.customer_phone?.replace(/[^\d+]/g, "");
   const oculto = <input type="hidden" name="id" value={id} />;
   return (
     <>
-      <Encabezado titulo={d.customer_name} volver={{ href: "/dashboard/cobranzas", texto: "Cuentas por cobrar" }} descripcion={d.concept} />
+      <Encabezado titulo={d.customer_name} volver={{ href: "/dashboard/cobranzas", texto: "Cuentas por cobrar" }} descripcion={d.concept}>
+        {recordatorio && <Whatsapp telefono={d.customer_phone} pais={empresa.country} texto={recordatorio}>Recordar por WhatsApp</Whatsapp>}
+      </Encabezado>
       {d.canceled_at && <div className="mb-5"><Aviso tipo="info">Cancelada el {fechaLarga(d.canceled_at)}. Motivo: {d.cancel_reason}</Aviso></div>}
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
@@ -69,6 +74,7 @@ export default async function PaginaDeuda({ params }: { params: Promise<{ id: st
                 <CampoF name="referencia" etiqueta="Número de operación" opcional maxLength={80} autoComplete="off" />
                 <CampoF name="fecha" type="date" etiqueta="Cuándo pagó" min={d.issued_on} max={hoy} defaultValue={hoy} />
                 <Enviar className="w-full">Registrar abono</Enviar>
+                <p className="text-sm text-gris">¿Paga varias deudas juntas? <Link href={`/dashboard/clientes/${d.customer_id}#abonar`} className="text-rojo underline underline-offset-4">Abona a toda su cuenta</Link>.</p>
               </Formulario>
             </Panel>
             <Panel titulo="Anotar gestión">

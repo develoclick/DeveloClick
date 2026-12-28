@@ -47,6 +47,13 @@ const MENSAJES: Record<string, string> = {
   reporte_pendiente: "Ya informaste un pago y lo estamos revisando.",
   reporte_revisado: "Este pago ya se revisó.",
   operacion_repetida: "Ese número de operación ya se usó para otro pago confirmado.",
+  descuento_excedido: "Ese precio baja más de lo que tu rol permite. Pide a un administrador que registre la venta.",
+  cotizacion_sin_autorizar: "Esta cotización baja el precio más de lo que tu rol permite. Queda en borrador: pide a un administrador que la emita.",
+  costo_solo_admin: "Solo un administrador cambia el costo.",
+  precio_solo_admin: "Solo un administrador cambia el precio de venta.",
+  importe_invalido: "Escribe un importe válido.",
+  caja_ya_abierta: "La caja ya está abierta. Recarga la página para verla.",
+  caja_cerrada: "Esta caja ya se cerró. Recarga la página.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };
 
@@ -58,6 +65,7 @@ export const codigoDe = (e: ErrorBase) => (e.message && MENSAJES[e.message] ? e.
 export function mensajeDe(e: ErrorBase) {
   const c = codigoDe(e);
   if (c === "stock_insuficiente" && e.details) return `No hay stock suficiente de «${e.details}». Revisa la cantidad.`;
+  if ((c === "descuento_excedido" || c === "cotizacion_sin_autorizar") && e.details) return `«${e.details}»: ${MENSAJES[c][0].toLowerCase()}${MENSAJES[c].slice(1)}`;
   if (c) return MENSAJES[c];
   if (e.code === "42501") return MENSAJES.sin_permiso;
   console.error("Error de base de datos", e.code, e.message);

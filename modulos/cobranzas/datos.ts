@@ -61,6 +61,20 @@ export async function leerDeuda(db: SupabaseClient, org: string, id: string) {
   return d.data && { deuda: d.data as unknown as Deuda, abonos: a.data as Abono[], gestiones: g.data as Gestion[] };
 }
 
+/** Todo lo que un cliente tiene por pagar, de lo que vence antes a lo que vence después. */
+export async function pendientesDe(db: SupabaseClient, org: string, cliente: string) {
+  const { data, error } = await db.from("receivable_list").select("id, concept, currency, balance, due_on, days_overdue, issued_on").eq("org_id", org).eq("customer_id", cliente).eq("pending", true).order("due_on").order("id");
+  if (error) throw new Error("No se pudo leer lo que debe este cliente");
+  return data as Pick<Deuda, "id" | "concept" | "currency" | "balance" | "due_on" | "days_overdue" | "issued_on">[];
+}
+
+/** Suma por moneda, sin errores de coma flotante. */
+export function saldoPorMoneda(deudas: { currency: string; balance: number }[]) {
+  const s = new Map<string, number>();
+  for (const d of deudas) s.set(d.currency, (s.get(d.currency) ?? 0) + Math.round(d.balance * 100));
+  return [...s].map(([moneda, n]): [string, number] => [moneda, n / 100]);
+}
+
 export async function deudaDeVenta(db: SupabaseClient, org: string, venta: string) {
   const { data } = await db.from("receivable_list").select("id, balance, due_on, state, amount").eq("org_id", org).eq("sale_id", venta).maybeSingle();
   return data as Pick<Deuda, "id" | "balance" | "due_on" | "state" | "amount"> | null;

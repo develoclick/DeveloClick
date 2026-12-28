@@ -84,7 +84,7 @@ describe("vender", () => {
     expect(v).toEqual({ total: t.total, tax: t.impuesto, subtotal: t.subtotal, credit: 0, customer_name: "Constructora A" });
     expect(await stock()).toBe(antes - 3);
     await como(db, ana, "update public.products set cost = 99 where id = $1", [prod]);
-    const i = await como(db, ana, "select unit_cost::float c, moved_stock m from public.sale_items where sale_id = $1 order by position", [id]);
+    const i = (await db.query("select unit_cost::float c, moved_stock m from public.sale_items where sale_id = $1 order by position", [id])).rows;
     expect(i).toEqual([{ c: 20, m: true }, { c: null, m: false }]);
     await como(db, ana, "update public.products set cost = 20 where id = $1", [prod]);
     expect((await como(db, ana, "select note, quantity::float q from public.movement_log order by id desc limit 1"))[0]).toMatchObject({ q: -3 });

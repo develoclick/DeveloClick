@@ -32,7 +32,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
   if (desde > hasta) [desde, hasta] = [hasta, desde];
   const r = await reporteVentas(supabase, empresa.id, desde, hasta);
   const rangos = [["Hoy", hoy, hoy], ["7 días", fechaEn(empresa.country, -6), hoy], ["Este mes", mes, hoy]] as const;
-  const ganancia = r.margin.net - r.margin.cost;
+  const m = r.margin;
   return (
     <>
       <Encabezado titulo="Reportes de ventas" volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={desde === hasta ? fechaLarga(desde) : `Del ${fechaLarga(desde)} al ${fechaLarga(hasta)}. No cuenta las ventas anuladas.`} />
@@ -46,11 +46,11 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
       </div>
       {r.totals.length === 0 ? <Panel><Vacio titulo="Sin ventas en estas fechas" texto="Elige otro rango o registra una venta."><BotonEnlace href="/dashboard/ventas/nueva">Registrar venta</BotonEnlace></Vacio></Panel> : (
         <div className="space-y-6">
-          <dl className="grid overflow-hidden rounded-panel border border-borde bg-white sm:grid-cols-2 xl:grid-cols-4">
+          <dl className={clases("grid overflow-hidden rounded-panel border border-borde bg-white", m ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3")}>
             {[["Vendido", porMoneda(r.totals, dinero)], ["Ventas", cantidad(r.totals.reduce((t, x) => t + x.sales, 0))], ["Vendido al crédito", porMoneda(r.totals.filter((x) => x.credit > 0).map((x) => ({ currency: x.currency, total: x.credit })), dinero)],
-              ["Ganancia bruta", r.margin.cost > 0 ? dinero(ganancia, empresa.currency) : "—"]].map(([t, v], i) => <div key={t} className={`px-5 py-4 ${i ? "border-t border-borde sm:border-t-0 sm:border-l" : ""}`}><dt className="text-sm text-gris">{t}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{v}</dd></div>)}
+              ...(m ? [["Ganancia bruta", m.cost > 0 ? dinero(m.net - m.cost, empresa.currency) : "—"]] : [])].map(([t, v], i) => <div key={t} className={`px-5 py-4 ${i ? "border-t border-borde sm:border-t-0 sm:border-l" : ""}`}><dt className="text-sm text-gris">{t}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{v}</dd></div>)}
           </dl>
-          <p className="text-sm text-gris">La ganancia bruta es la venta sin impuesto menos el costo del producto el día que se vendió. Solo cuenta productos de tu inventario con costo registrado, en {empresa.currency}.</p>
+          {m && <p className="text-sm text-gris">La ganancia bruta es la venta sin impuesto menos el costo del producto el día que se vendió. Solo cuenta productos de tu inventario con costo registrado, en {empresa.currency}.</p>}
           <div className="grid items-start gap-6 xl:grid-cols-2">
             <Tabla titulo="Por día" columnas={["Día", "Ventas", "Total"]} filas={r.days.map((x) => [fechaCorta(x.day), cantidad(x.sales), dinero(x.total, x.currency)])} />
             <Tabla titulo="Por producto" columnas={["Producto", "Cantidad", "Total"]} filas={r.products.map((x) => [x.name, `${cantidad(x.quantity)} ${x.unit}`, dinero(x.total, x.currency)])} />

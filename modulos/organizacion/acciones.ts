@@ -8,7 +8,7 @@ import { enviarCorreo } from "@/lib/correo";
 import { mensajeDe } from "@/lib/errores";
 import { COOKIE_EMPRESA, exigirEmpresa, exigirUsuario } from "@/lib/sesion";
 import { SITE_URL } from "@/lib/site";
-import { correo, fallo, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
+import { correo, fallo, leerNumero, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
 import { CORREO_EQUIPO } from "@/modulos/pagos/manual";
 import { PAISES } from "./paises";
 
@@ -41,6 +41,17 @@ export async function editarEmpresa(_: Estado, datos: FormData): Promise<Estado>
   if (!data.length) return { ok: false, mensaje: mensajeDe({ message: "sin_permiso" }), valores: valoresDe(datos) };
   revalidatePath("/dashboard", "layout");
   return { ok: true, mensaje: "Datos guardados." };
+}
+
+export async function guardarPermisos(_: Estado, datos: FormData): Promise<Estado> {
+  const { supabase, empresa } = await exigirEmpresa();
+  const escrito = String(datos.get("tope") ?? "").trim(), tope = escrito ? leerNumero(escrito, empresa.country) : null;
+  if (escrito && (tope === null || tope === undefined || !(tope >= 0 && tope <= 100))) return { ok: false, errores: { tope: "Escribe un número entre 0 y 100" }, valores: valoresDe(datos) };
+  const { data, error } = await supabase.from("organizations").update({ employee_sees_costs: datos.get("costos") === "si", employee_max_discount: tope }).eq("id", empresa.id).select("id");
+  if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  if (!data.length) return { ok: false, mensaje: mensajeDe({ message: "sin_permiso" }), valores: valoresDe(datos) };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, mensaje: "Permisos guardados. Ya rigen para todo el equipo." };
 }
 
 export async function cambiarEmpresa(datos: FormData) {

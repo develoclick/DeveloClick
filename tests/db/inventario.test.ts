@@ -24,7 +24,7 @@ describe("movimientos", () => {
       { type: "initial", q: 10, s: 10 }, { type: "in", q: 5, s: 15 },
       { type: "out", q: -4, s: 11 }, { type: "adjust", q: -2, s: 9 },
     ]);
-    const [r] = await como(db, u, "select stock::float s, cost::float c from public.products where id = $1", [p]);
+    const [r] = await como(db, u, "select stock::float s, cost::float c from public.product_list where id = $1", [p]);
     expect(r).toEqual({ s: m.reduce((a, x) => a + (x.q as number), 0), c: 22 });
   });
 

@@ -5,8 +5,10 @@ import { CampoF, Formulario } from "@/componentes/panel/formulario";
 import { Encabezado, Panel, td, th } from "@/componentes/panel/piezas";
 import { BotonEnlace, estiloBoton } from "@/componentes/ui/boton";
 import { Aviso } from "@/componentes/ui/campo";
+import { Whatsapp } from "@/componentes/panel/whatsapp";
 import { Enviar } from "@/componentes/ui/enviar";
 import { cantidad, dinero, fechaCorta, fechaLarga, precioUnitario } from "@/lib/formato";
+import { mensajeCotizacion } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
 import { cambiarEstado, copiarCotizacion, eliminarBorrador, guardarSeguimiento } from "@/modulos/cotizaciones/acciones";
 import { leerCliente, leerCotizacion, stockDe, versiones } from "@/modulos/cotizaciones/datos";
@@ -33,6 +35,7 @@ export default async function PaginaCotizacion({ params }: { params: Promise<{ i
     <>
       <Encabezado titulo={c.code ?? (c.number ? `Borrador de la versión ${c.version}` : "Borrador")} volver={{ href: "/dashboard/cotizaciones", texto: "Cotizaciones" }} descripcion={c.subject}>
         {borrador && puedeEscribir && <BotonEnlace href={`/dashboard/cotizaciones/${id}/editar`} variante="secundario">Editar</BotonEnlace>}
+        {c.state === "sent" && <Whatsapp telefono={cliente?.phone} pais={empresa.country} archivo={{ url: `/dashboard/cotizaciones/${id}/pdf`, nombre: `${c.code}.pdf` }} texto={mensajeCotizacion({ empresa: empresa.name, cotizacion: c, lineas })}>Enviar por WhatsApp</Whatsapp>}
         <a href={`/dashboard/cotizaciones/${id}/pdf`} className={estiloBoton(borrador ? "secundario" : "primario")}>{borrador ? "PDF de borrador" : "Descargar PDF"}</a>
       </Encabezado>
       {c.state === "replaced" && <div className="mb-5"><Aviso tipo="info">Esta versión fue reemplazada. Se conserva para consulta.</Aviso></div>}

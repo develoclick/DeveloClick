@@ -4,7 +4,8 @@ import { admiteAproximada, filtrosDeBusqueda } from "@/lib/busqueda";
 
 export type ProductoFila = {
   id: string; name: string; sku: string | null; barcode: string | null; category_id: string | null; unit: string;
-  cost: number; price: number; min_stock: number; stock: number; needs_restock: boolean; archived_at: string | null;
+  /** Nulo si esta persona no puede ver costos. */
+  cost: number | null; price: number; min_stock: number; stock: number; needs_restock: boolean; archived_at: string | null;
 };
 export type Movimiento = {
   id: number; product_id: string; product_name: string; product_sku: string | null; product_unit: string;
@@ -20,7 +21,7 @@ const COLUMNAS = "id, name, sku, barcode, category_id, unit, cost, price, min_st
 const COLUMNAS_MOV = "id, product_id, product_name, product_sku, product_unit, type, quantity, stock_after, unit_cost, note, created_by_email, created_at";
 
 function consulta(db: SupabaseClient, org: string, f: Filtros, aproximada = false) {
-  let c = db.from("products").select(COLUMNAS, { count: "exact" }).eq("org_id", org);
+  let c = db.from("product_list").select(COLUMNAS, { count: "exact" }).eq("org_id", org);
   c = f.ver === "archivados" ? c.not("archived_at", "is", null) : c.is("archived_at", null);
   if (f.ver === "reponer") c = c.eq("needs_restock", true);
   if (f.categoria && /^[0-9a-f-]{36}$/.test(f.categoria)) c = c.eq("category_id", f.categoria);
@@ -80,12 +81,12 @@ export async function listarCategorias(db: SupabaseClient, org: string) {
 
 export async function leerProducto(db: SupabaseClient, org: string, id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const { data } = await db.from("products").select(COLUMNAS).eq("org_id", org).eq("id", id).maybeSingle();
+  const { data } = await db.from("product_list").select(COLUMNAS).eq("org_id", org).eq("id", id).maybeSingle();
   return data as ProductoFila | null;
 }
 
 export async function resumen(db: SupabaseClient, org: string) {
   const { data, error } = await db.rpc("inventory_summary", { p_org: org });
   if (error) throw new Error("No se pudo leer el resumen");
-  return (data as { products: number; restock: number; stock_cost: number; stock_price: number }[])[0];
+  return (data as { products: number; restock: number; stock_cost: number | null; stock_price: number }[])[0];
 }

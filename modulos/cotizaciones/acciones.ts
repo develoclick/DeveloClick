@@ -116,12 +116,12 @@ export async function guardarLogo(_: Estado, datos: FormData): Promise<Estado> {
   return { ok: true, mensaje: logo ? "Logo guardado." : "Logo retirado." };
 }
 
-export type ProductoHallado = { id: string; nombre: string; sku: string | null; unidad: string; precio: number; costo: number; stock: number; parecido?: boolean };
+export type ProductoHallado = { id: string; nombre: string; sku: string | null; unidad: string; precio: number; costo?: number; stock: number; parecido?: boolean };
 export async function buscarProductos(q: string): Promise<ProductoHallado[]> {
   const { supabase, empresa, apps } = await exigirApp("cotizaciones", "ventas");
   if (!apps.includes("inventario")) return [];
   const texto = String(q), { productos, parecidos } = await listarProductos(supabase, empresa.id, { q: texto }, 1);
-  const hallados = productos.map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, unidad: p.unit, precio: p.price, costo: p.cost, stock: p.stock, parecido: parecidos }));
+  const hallados = productos.map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, unidad: p.unit, precio: p.price, costo: p.cost ?? undefined, stock: p.stock, parecido: parecidos }));
   // Un código de barras leído con el lector es ese producto y ningún otro.
   const leido = productos.findIndex((p) => p.barcode && p.barcode === texto.trim());
   if (leido >= 0) return [hallados[leido]];

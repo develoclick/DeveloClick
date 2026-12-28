@@ -13,7 +13,13 @@ import { buscarClientes, buscarProductos, type ClienteHallado, type ProductoHall
 import type { ClienteNuevo, LineaEntrada } from "./esquema";
 
 /** Piezas que comparten cotizar y vender. */
-export type LineaInicial = LineaEntrada & { stock?: number; costo?: number };
+export type LineaInicial = LineaEntrada & {
+  stock?: number; costo?: number;
+  /** Precio de lista del producto, para medir cuánto se rebaja. */
+  lista?: number;
+  /** Precio ya aprobado en la cotización de origen: hasta ahí se puede vender aunque pase el tope. */
+  aprobado?: number;
+};
 type Fila = LineaInicial & { clave: number };
 type Errores = Record<string, string>;
 
@@ -50,7 +56,7 @@ export function ElegirCliente({ cliente, alElegir, nuevo, alCrear, errores: e, f
 }
 
 /** Estado de las líneas y sus totales. */
-export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: string; monedaEmpresa: string; tasa: string; incluido: boolean; conInventario: boolean }) {
+export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: string; monedaEmpresa: string; tasa: string; incluido: boolean; conInventario: boolean; tope: number | null }) {
   const [filas, setFilas] = useState<Fila[]>(() => (inicial.length ? inicial : o.conInventario ? [] : [VACIA]).map((l, i) => ({ ...l, clave: i })));
   const clave = useRef(filas.length);
   const num = (s: string) => Math.max(0, leerNumero(s, o.pais) ?? 0);
@@ -62,7 +68,7 @@ export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: st
     if (ya) return editar(ya.clave, { cantidad: String(num(ya.cantidad) + 1) });
     // Sin tipo de cambio no se convierte: en otra moneda el precio se escribe a mano.
     // Un producto sin precio queda en blanco: así nadie vende en cero por descuido.
-    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: o.moneda === o.monedaEmpresa && p.precio > 0 ? String(p.precio) : "", descuento: "", stock: p.stock, costo: p.costo });
+    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: o.moneda === o.monedaEmpresa && p.precio > 0 ? String(p.precio) : "", descuento: "", stock: p.stock, costo: p.costo, lista: p.precio });
   }
   /** Lo cobrado por unidad, con impuesto, no llega al costo: es pérdida segura, haya anotado el costo con o sin impuesto. */
   const bajoCosto = (f: Fila) => {
@@ -70,8 +76,15 @@ export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: st
     const c = calculo(f);
     return c.precio * (1 - c.descuento / 100) * (o.incluido ? 1 : 1 + num(o.tasa) / 100) < f.costo;
   };
+  /** Misma regla que aplica la base: cuenta el descuento y también el precio rebajado a mano. */
+  const pasaTope = (f: Fila) => {
+    if (o.tope === null || !f.precio) return false;
+    const c = calculo(f), neto = c.precio * (1 - c.descuento / 100);
+    if (f.aprobado !== undefined && neto >= f.aprobado - 0.005) return false;
+    return f.lista && o.moneda === o.monedaEmpresa ? neto < f.lista * (1 - o.tope / 100) - 0.005 : c.descuento > o.tope;
+  };
   return {
-    ...o, bajoCosto, filas, num, calculo, editar, agregar, elegirProducto,
+    ...o, bajoCosto, pasaTope, filas, num, calculo, editar, agregar, elegirProducto,
     quitar: (n: number) => setFilas((fs) => fs.filter((x) => x.clave !== n)),
     totales: totales(filas.map(calculo), Math.min(100, num(o.tasa)), o.incluido, o.moneda),
     /** Lo que se envía al servidor, sin datos de pantalla. */
@@ -79,8 +92,8 @@ export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: st
   };
 }
 
-export function EditorLineas({ l, errores: e, impuesto, avisoStock }: {
-  l: ReturnType<typeof useLineas>; errores: Errores; impuesto: string; avisoStock: string;
+export function EditorLineas({ l, errores: e, impuesto, avisoStock, avisoTope }: {
+  l: ReturnType<typeof useLineas>; errores: Errores; impuesto: string; avisoStock: string; avisoTope: string;
 }) {
   const { filas, editar, moneda, totales: t } = l;
   /** En el celular, unidad y descuento se muestran a pedido: así cada producto ocupa menos. */
@@ -123,6 +136,7 @@ export function EditorLineas({ l, errores: e, impuesto, avisoStock }: {
                   {celda(f, i, "descripcion", "Descripción")}
                   {f.stock !== undefined && <p className={clases("mt-1 text-sm", c.cantidad > f.stock ? "text-rojo" : "text-gris")}>{c.cantidad > f.stock ? `Solo hay ${cantidad(f.stock)} en stock. ${avisoStock}` : `Stock: ${cantidad(f.stock)}`}</p>}
                   {l.bajoCosto(f) && <p role="status" className="mt-1 text-sm font-medium text-ambar">Este precio está por debajo de tu costo.</p>}
+                  {l.pasaTope(f) && <p role="status" className="mt-1 text-sm font-medium text-rojo">{l.tope ? `Tu rol puede rebajar hasta ${cantidad(l.tope)} %.` : "Tu rol no puede rebajar precios."} {avisoTope}</p>}
                 </div>
                 {celda(f, i, "cantidad", "Cantidad")}
                 <div className={clases(extra, "col-span-2 lg:col-span-1")}>{celda(f, i, "unidad", "Unidad")}</div>

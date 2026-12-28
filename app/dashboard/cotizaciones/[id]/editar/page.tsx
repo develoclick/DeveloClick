@@ -10,7 +10,7 @@ import { PAISES } from "@/modulos/organizacion/paises";
 export const metadata: Metadata = { title: "Editar cotización" };
 
 export default async function Editar({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase, empresa, apps, puedeEscribir } = await exigirApp("cotizaciones");
+  const { supabase, empresa, apps, puedeEscribir, tope } = await exigirApp("cotizaciones");
   const { id } = await params;
   const x = await leerCotizacion(supabase, empresa.id, id);
   if (!x) notFound();
@@ -21,7 +21,7 @@ export default async function Editar({ params }: { params: Promise<{ id: string 
     <>
       <Encabezado titulo={q.number ? `Versión ${q.version} de la cotización ${q.number}` : "Editar borrador"} volver={{ href: `/dashboard/cotizaciones/${id}`, texto: "Volver a la cotización" }}
         descripcion={q.number ? "La versión anterior sigue vigente hasta que emitas esta." : undefined} />
-      <FormularioCotizacion
+      <FormularioCotizacion tope={tope}
         pais={empresa.country} monedaEmpresa={empresa.currency} fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"}
         conInventario={apps.includes("inventario")} hoy={fechaEn(empresa.country)}
         inicial={{

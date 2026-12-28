@@ -35,7 +35,7 @@ async function Inventario({ c, r }: { c: Contexto; r: Awaited<ReturnType<typeof 
       <Cifras cifras={[
         { t: "Productos activos", v: cantidad(r.products) },
         { t: "Por reponer", v: cantidad(r.restock) },
-        { t: "Inventario a costo", v: dinero(r.stock_cost, c.empresa.currency) },
+        ...(r.stock_cost === null ? [] : [{ t: "Inventario a costo", v: dinero(r.stock_cost, c.empresa.currency) }]),
         { t: "Inventario a precio de venta", v: dinero(r.stock_price, c.empresa.currency) },
       ]} />
       <div className="mt-6 grid gap-6 *:min-w-0 xl:grid-cols-[1fr_1.7fr]">

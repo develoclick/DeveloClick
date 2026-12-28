@@ -45,16 +45,16 @@ describe("cobertura de RLS", () => {
          and has_function_privilege('authenticated', oid, 'execute') order by proname`,
     );
     expect(f.rows.map((x) => x.proname)).toEqual([
-      "can_manage", "can_write", "has_app", "is_member", "is_platform_admin", "today_in",
+      "can_manage", "can_see_costs", "can_write", "has_app", "is_member", "is_platform_admin", "today_in",
     ]);
   });
 
-  it("toda vista aplica el RLS de quien consulta", async () => {
+  it("toda vista aplica el RLS de quien consulta, salvo las dos que ocultan costos y filtran por sí mismas", async () => {
     const v = await db.query(
       `select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'v'
-         and not coalesce('security_invoker=true' = any(reloptions), false)`,
+         and not coalesce('security_invoker=true' = any(reloptions), false) order by relname`,
     );
-    expect(v.rows).toEqual([]);
+    expect(v.rows).toEqual([{ relname: "movement_log" }, { relname: "product_list" }]);
   });
 
   it("toda función SECURITY DEFINER fija su search_path", async () => {
@@ -67,11 +67,12 @@ describe("cobertura de RLS", () => {
 });
 
 describe("lectura cruzada entre empresas", () => {
-  const tablas = ["organizations", "memberships", "subscriptions", "audit_log", "categories", "products", "stock_movements", "movement_log"];
+  const tablas = ["organizations", "memberships", "subscriptions", "audit_log", "categories", "products", "stock_movements", "movement_log", "product_list"];
   it.each(tablas)("%s: Ana solo ve filas de su empresa", async (tabla) => {
     const col = tabla === "organizations" ? "id" : "org_id";
-    const total = await db.query(`select 1 from public.${tabla} where ${col} = $1`, [orgB]);
-    expect(total.rows.length).toBeGreaterThan(0); // hay algo que filtrar
+    // Las vistas que filtran por sí mismas se comprueban con su dueño: el superusuario no pertenece a ninguna empresa.
+    const total = await como(db, beto, `select 1 from public.${tabla} where ${col} = $1`, [orgB]);
+    expect(total.length).toBeGreaterThan(0); // hay algo que filtrar
     expect(await como(db, ana, `select 1 from public.${tabla} where ${col} = $1`, [orgB])).toEqual([]);
   });
 

@@ -13,7 +13,7 @@ export type Venta = FilaVenta & {
   customer_data: DatosCliente | null; tax_name: string; tax_rate: number; tax_included: boolean; note: string | null;
   voided_at: string | null; voided_by_email: string | null; void_reason: string | null;
 };
-export type LineaVenta = Linea & { unit_cost: number | null; moved_stock: boolean };
+export type LineaVenta = Linea & { moved_stock: boolean };
 export type Pago = { id: number; method: Metodo; amount: number; reference: string | null };
 export type FiltrosVenta = { q?: string; ver?: string; desde?: string; hasta?: string; cliente?: string };
 type PorMoneda = { currency: string; sales: number; total: number };
@@ -21,7 +21,8 @@ export type Reporte = {
   totals: (PorMoneda & { tax: number; credit: number })[]; days: (PorMoneda & { day: string })[];
   products: { name: string; unit: string; currency: string; quantity: number; total: number }[];
   customers: (PorMoneda & { customer_id: string | null; name: string })[]; sellers: (PorMoneda & { name: string })[];
-  methods: { method: Metodo; currency: string; total: number }[]; margin: { net: number; cost: number };
+  methods: { method: Metodo; currency: string; total: number }[]; /** Nulo si esta persona no puede ver costos. */
+  margin: { net: number; cost: number } | null;
 };
 
 export const POR_PAGINA = 50;
@@ -62,7 +63,7 @@ export async function leerVenta(db: SupabaseClient, org: string, id: string) {
   if (!esId(id)) return null;
   const [v, l, p] = await Promise.all([
     db.from("sale_list").select(`${FILA}, customer_data, tax_name, tax_rate, tax_included, note, voided_at, voided_by_email, void_reason`).eq("org_id", org).eq("id", id).maybeSingle(),
-    db.from("sale_items").select("product_id, sku, description, unit, quantity, unit_price, discount, total, unit_cost, moved_stock").eq("org_id", org).eq("sale_id", id).order("position"),
+    db.from("sale_items").select("product_id, sku, description, unit, quantity, unit_price, discount, total, moved_stock").eq("org_id", org).eq("sale_id", id).order("position"),
     db.from("sale_payments").select("id, method, amount, reference").eq("org_id", org).eq("sale_id", id).order("id"),
   ]);
   if (v.error || l.error || p.error) throw new Error("No se pudo leer la venta");

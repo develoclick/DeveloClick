@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fechaEn } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
+import { dinero } from "@/lib/formato";
 import { exigirApp } from "@/lib/sesion";
 import { fallo, numero, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
 import { camposCliente, comoCliente, type ClienteNuevo } from "@/modulos/cotizaciones/esquema";
@@ -51,6 +52,20 @@ export async function registrarAbono(_: Estado, datos: FormData): Promise<Estado
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
   return { ok: true, mensaje: "Abono registrado." };
+}
+
+/** Un solo pago repartido entre todo lo que debe el cliente, desde lo que vence antes. */
+export async function abonarCuenta(_: Estado, datos: FormData): Promise<Estado> {
+  const { supabase, empresa } = await exigirApp("cuentas-por-cobrar");
+  const r = z.object({ cliente: z.uuid(), clave: z.uuid(), moneda: z.string().length(3), importe: importe(empresa.country), metodo, referencia: opcional(80), fecha: z.iso.date("Elige una fecha") }).safeParse(Object.fromEntries(datos));
+  if (!r.success) return fallo(r.error, datos);
+  const d = r.data;
+  const { data, error } = await supabase.rpc("record_customer_payment", {
+    p_org: empresa.id, p_customer: d.cliente, p_key: d.clave, p_currency: d.moneda, p_amount: d.importe, p_method: d.metodo, p_reference: d.referencia ?? null, p_paid_on: d.fecha,
+  });
+  if (error) return { ok: false, mensaje: error.message === "abono_excede" ? "Ese importe supera todo lo que debe este cliente en esa moneda. No se registró nada." : mensajeDe(error), valores: valoresDe(datos) };
+  refrescar();
+  return { ok: true, mensaje: `Pago de ${dinero(d.importe, d.moneda)} registrado${data > 1 ? ` y repartido en ${data} deudas` : ""}.` };
 }
 
 export async function anotarGestion(_: Estado, datos: FormData): Promise<Estado> {

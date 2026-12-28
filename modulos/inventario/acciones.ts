@@ -34,7 +34,7 @@ export async function crearProducto(_: Estado, datos: FormData): Promise<Estado>
 }
 
 export async function editarProducto(_: Estado, datos: FormData): Promise<Estado> {
-  const { supabase, empresa } = await exigirApp("inventario");
+  const { supabase, empresa, veCostos, tope } = await exigirApp("inventario");
   const r = z.object({ id: z.uuid(), ...campos(empresa.country) }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
   const p = r.data;
@@ -50,7 +50,7 @@ export async function editarProducto(_: Estado, datos: FormData): Promise<Estado
     }
   }
   const { data, error } = await supabase.from("products")
-    .update({ name: p.nombre, sku: p.sku ?? null, barcode: p.barras ?? null, category_id: categoria, unit: p.unidad, cost: p.costo, price: p.precio, min_stock: p.minimo })
+    .update({ name: p.nombre, sku: p.sku ?? null, barcode: p.barras ?? null, category_id: categoria, unit: p.unidad, min_stock: p.minimo, ...(veCostos && { cost: p.costo }), ...(tope === null && { price: p.precio }) })
     .eq("org_id", empresa.id).eq("id", p.id).select("id");
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   // Con RLS, un UPDATE sin permiso no falla: simplemente no cambia nada.

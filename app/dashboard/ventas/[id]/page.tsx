@@ -5,8 +5,10 @@ import { CampoF, Formulario } from "@/componentes/panel/formulario";
 import { Encabezado, Panel, td, th } from "@/componentes/panel/piezas";
 import { BotonEnlace, estiloBoton } from "@/componentes/ui/boton";
 import { Aviso } from "@/componentes/ui/campo";
+import { Whatsapp } from "@/componentes/panel/whatsapp";
 import { Enviar } from "@/componentes/ui/enviar";
 import { cantidad, dinero, fechaHora, fechaLarga, precioUnitario } from "@/lib/formato";
+import { mensajeVenta } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
 import { deudaDeVenta } from "@/modulos/cobranzas/datos";
 import { ajustesFactura, documentosDeVenta, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
@@ -31,6 +33,8 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
   ]);
   const vigente = v.status === "completed";
   const conDescuento = lineas.some((l) => l.discount > 0);
+  // Solo un comprobante de verdad: uno de prueba no se le manda a un cliente.
+  const comprobante = documentos.find((d) => d.status === "accepted" && !d.is_demo && !d.ref_id && (d.link || d.pdf_url));
   const recien = vigente && puedeEscribir && (registrada === "si" || registrada === "antes");
   return (
     <>
@@ -47,6 +51,9 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
         </Aviso></div>
       )}
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
+        {vigente && <Whatsapp telefono={v.customer_data?.phone} pais={empresa.country} archivo={{ url: `/dashboard/ventas/${id}/nota`, nombre: `${v.code}.pdf` }}
+          texto={mensajeVenta({ empresa: empresa.name, venta: v, lineas, vence: deuda?.due_on, debe: deuda ? deuda.balance : v.credit, comprobante })}>Enviar por WhatsApp</Whatsapp>}
+        <a href={`/dashboard/ventas/${id}/ticket`} target="_blank" className={estiloBoton("secundario")}>Ticket 80 mm</a>
         <a href={`/dashboard/ventas/${id}/nota`} className={estiloBoton("secundario")}>Nota de venta PDF</a>
         {puedeEscribir && !recien && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
       </Encabezado>

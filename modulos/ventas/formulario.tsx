@@ -20,7 +20,7 @@ export type InicialVenta = { clave: string; cotizacion?: string; cliente: Client
 const opciones = listaMetodos.map(([v, t]) => <option key={v} value={v}>{t}</option>);
 
 type Props = {
-  inicial: InicialVenta; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; conCredito: boolean; hoy: string;
+  inicial: InicialVenta; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; conCredito: boolean; hoy: string; tope: number | null;
   /** Nombre del borrador en esta pestaña: distinto por empresa, persona y origen de la venta. */
   donde: string;
 };
@@ -49,7 +49,7 @@ export function FormularioVenta(p: Props) {
   return <Venta key={v.n} {...p} borrador={v.b} leido={v.leido} alEmpezarDeCero={() => { guardarBorrador(donde, null); setV((x) => ({ n: x.n + 1, b: null, leido: true })); }} />;
 }
 
-function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito, hoy, donde, borrador: b, leido, alEmpezarDeCero }: Props & { borrador: Borrador | null; leido: boolean; alEmpezarDeCero: () => void }) {
+function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito, hoy, tope, donde, borrador: b, leido, alEmpezarDeCero }: Props & { borrador: Borrador | null; leido: boolean; alEmpezarDeCero: () => void }) {
   const router = useRouter();
   const [estado, enviar, pendiente] = useActionState(enviarVenta, {});
   const enviando = pendiente || Boolean(estado.venta);
@@ -64,7 +64,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
   const [intentos, setIntentos] = useState(b?.reintento ? 1 : 0);
   const clave = useRef(Math.max(-1, ...(b?.pagos ?? []).map((p) => p.clave)) + 1);
   const pedido = useRef(0);
-  const l = useLineas(b?.lineas ?? inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario });
+  const l = useLineas(b?.lineas ?? inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario, tope });
   const aviso = useRef<HTMLDivElement>(null);
   const e = estado.errores ?? {};
   useEffect(() => { if (estado.mensaje || estado.sinConexion) aviso.current?.scrollIntoView({ block: "center" }); }, [estado]);
@@ -114,7 +114,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
       <div ref={aviso}>{estado.sinConexion
         ? <Aviso><strong className="font-semibold">No hubo respuesta del servidor.</strong> Tu venta sigue aquí. Revisa tu internet y vuelve a pulsar «Registrar venta»: aunque ya hubiera llegado, no se registra dos veces.</Aviso>
         : estado.mensaje && <Aviso>{estado.mensaje}</Aviso>}</div>
-      <Panel titulo="Qué vendes"><EditorLineas l={l} errores={e} impuesto={d.impuesto} avisoStock="Corrige la cantidad o registra la entrada que falta." /></Panel>
+      <Panel titulo="Qué vendes"><EditorLineas l={l} errores={e} impuesto={d.impuesto} avisoStock="Corrige la cantidad o registra la entrada que falta." avisoTope="Pide a un administrador que registre esta venta." /></Panel>
       <Panel titulo="Cliente">
         <div className="p-5">
           <ElegirCliente cliente={cliente} alElegir={elegirCliente} nuevo={nuevo} alCrear={setNuevo} errores={e} fiscal={fiscal} etiqueta="Buscar cliente (opcional)" />

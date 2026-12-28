@@ -5,7 +5,7 @@ import { listarCategorias, TIPOS_MOVIMIENTO, todosLosMovimientos, todosLosProduc
 import type { Celda } from "@/modulos/inventario/exportar";
 
 export async function GET(request: NextRequest) {
-  const { supabase, empresa } = await exigirApp("inventario");
+  const { supabase, empresa, veCostos } = await exigirApp("inventario");
   const q = request.nextUrl.searchParams;
   const movimientos = q.get("que") === "movimientos";
   let titulos: string[], filas: Celda[][];
@@ -20,5 +20,9 @@ export async function GET(request: NextRequest) {
     filas = (await todosLosProductos(supabase, empresa.id, Object.fromEntries(q))).map((p) => [p.name, p.sku, p.barcode, p.category_id ? (categorias.get(p.category_id) ?? null) : null, p.unit, p.cost, p.price, p.stock, p.min_stock]);
   }
 
+  if (!veCostos) {
+    const sobra = titulos.findIndex((t) => t.startsWith("Costo"));
+    [titulos, ...filas].forEach((f) => f.splice(sobra, 1));
+  }
   return descargar(movimientos ? "movimientos" : "productos", titulos, filas, q.get("formato"));
 }

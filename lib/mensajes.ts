@@ -1,0 +1,49 @@
+import { cantidad, dinero, fechaLarga } from "./formato";
+
+/** Textos que el negocio le manda a su cliente. Se pueden cambiar en WhatsApp antes de enviar. */
+type Linea = { description: string; quantity: number; unit: string; total: number };
+
+// Un mensaje muy largo no entra en el enlace: el detalle completo va en el PDF.
+const MAX = 15;
+const detalle = (lineas: Linea[], moneda: string) => [
+  ...lineas.slice(0, MAX).map((l) => `• ${cantidad(l.quantity)} ${l.unit} de ${l.description.slice(0, 80)}: ${dinero(l.total, moneda)}`),
+  ...(lineas.length > MAX ? [`• y ${lineas.length - MAX} más`] : []),
+];
+const unir = (...partes: (string | string[] | false | null | undefined)[]) => partes.flatMap((p) => p || []).join("\n");
+const saludo = (nombre?: string | null) => (nombre ? `Hola, ${nombre}.` : "Hola.");
+
+export function mensajeVenta({ empresa, venta: v, lineas, vence, debe, comprobante }: {
+  empresa: string; venta: { code: string; customer_name: string | null; currency: string; total: number }; lineas: Linea[]; vence?: string | null; debe: number;
+  comprobante?: { series: string; number: number; link: string | null; pdf_url: string | null };
+}) {
+  return unir(
+    `${saludo(v.customer_name)} Gracias por tu compra en ${empresa}.`, "", `Venta ${v.code}`, detalle(lineas, v.currency), `*Total: ${dinero(v.total, v.currency)}*`,
+    debe > 0 && `Queda por pagar ${dinero(debe, v.currency)}${vence ? `, hasta el ${fechaLarga(vence)}` : ""}.`,
+    comprobante && ["", `Tu comprobante ${comprobante.series}-${comprobante.number}: ${comprobante.pdf_url ?? comprobante.link}`],
+  );
+}
+
+export function mensajeCotizacion({ empresa, cotizacion: c, lineas }: {
+  empresa: string; cotizacion: { code: string | null; customer_name: string; subject: string | null; currency: string; total: number; valid_until: string }; lineas: Linea[];
+}) {
+  return unir(
+    `${saludo(c.customer_name)} Te escribimos de ${empresa} con la cotización ${c.code}${c.subject ? `, ${c.subject}` : ""}.`, "",
+    detalle(lineas, c.currency), `*Total: ${dinero(c.total, c.currency)}*`, `Válida hasta el ${fechaLarga(c.valid_until)}.`, "", "¿La confirmamos?",
+  );
+}
+
+export function mensajeDeuda({ empresa, cliente, deudas, hoy }: { empresa: string; cliente: string; deudas: { concept: string; currency: string; balance: number; due_on: string }[]; hoy: string }) {
+  const cuando = (d: { due_on: string }) => `${d.due_on < hoy ? "venció" : "vence"} el ${fechaLarga(d.due_on)}`;
+  const fin = "Si ya lo pagaste, avísanos para registrarlo. Gracias.";
+  if (deudas.length === 1) {
+    const [d] = deudas;
+    return unir(`${saludo(cliente)} Te escribimos de ${empresa}. Tienes un saldo pendiente de *${dinero(d.balance, d.currency)}* por ${d.concept}, que ${cuando(d)}.`, "", fin);
+  }
+  const suma = new Map<string, number>();
+  for (const d of deudas) suma.set(d.currency, (suma.get(d.currency) ?? 0) + Math.round(d.balance * 100));
+  return unir(
+    `${saludo(cliente)} Te escribimos de ${empresa}. Este es tu saldo pendiente:`, "",
+    deudas.slice(0, MAX).map((d) => `• ${d.concept.slice(0, 80)}: ${dinero(d.balance, d.currency)}, ${cuando(d)}`), deudas.length > MAX && `• y ${deudas.length - MAX} más`,
+    `*Total: ${[...suma].map(([m, n]) => dinero(n / 100, m)).join(" + ")}*`, "", fin,
+  );
+}

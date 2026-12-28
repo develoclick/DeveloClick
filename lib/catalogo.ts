@@ -188,12 +188,15 @@ export const APPS: App[] = [
       FACTURA_ELECTRONICA
         ? "La factura electrónica es solo para Perú, en soles y con tu propia cuenta de Nubefact, que se paga aparte. No cubre detracciones, percepciones, exportación, anticipos ni guías de remisión."
         : "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces. Sí descargas una nota de venta en PDF, que no las reemplaza.",
-      "No es un punto de venta con caja registradora: no maneja turnos, arqueo ni impresora de tickets.",
+      "Lleva una sola caja a la vez por empresa: no maneja varias cajas ni turnos en paralelo, y no abre la gaveta de dinero.",
       "No cobra tarjetas ni billeteras: registra cómo te pagaron.",
     ],
     preguntas: [
       { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes a mano lo que vendes. Con Inventario, además, buscas tus productos y el stock se descuenta." },
       { p: "¿Puedo vender al crédito?", r: "Sí, si también tienes Cuentas por cobrar: el saldo pasa allí con su fecha de vencimiento." },
+      { p: "¿Puedo cerrar la caja del día?", r: "Sí. Abres con tu sencillo, anotas gastos y retiros, y al cerrar escribes cuánto contaste. El dueño y los administradores ven si sobró o faltó." },
+      { p: "¿Imprime tickets?", r: "Sí. Abres el ticket de 80 mm en PDF y lo imprimes desde el navegador, con cualquier impresora que tengas instalada en tu equipo. No reemplaza a la boleta o factura." },
+      { p: "¿Mis vendedores ven mis costos?", r: "No, salvo que tú lo permitas. También decides cuánto pueden rebajar." },
       { p: "¿Puedo corregir una venta?", r: "No se edita. La anulas con un motivo, el stock vuelve, y registras la correcta. Solo pueden anular el dueño y los administradores." },
       { p: "¿Es un CRM?", r: "Cubre lo básico: clientes, historial y notas. No incluye campañas ni automatizaciones de marketing." },
     ],
@@ -236,14 +239,14 @@ export const APPS: App[] = [
     ],
     paraQuien: ["Distribuidoras y mayoristas que venden a 7, 15 o 30 días.", "Negocios de barrio que fían y hoy lo llevan en un cuaderno."],
     noEs: [
-      "No envía recordatorios por ti: te dice a quién llamar y guarda qué respondió.",
+      "No envía recordatorios por su cuenta: te deja el mensaje de WhatsApp escrito y tú lo mandas.",
       "No calcula intereses ni moras.",
       "No reporta a centrales de riesgo ni gestiona cobranza judicial.",
     ],
     preguntas: [
       { p: "¿Funciona sola?", r: "Sí. Anotas las deudas a mano. Con Clientes y ventas, cada venta al crédito crea la suya." },
       { p: "¿Puedo cargar deudas que ya están vencidas?", r: "Sí. Escribes el saldo de hoy y la fecha en que debió pagar, y aparece con sus días de atraso." },
-      { p: "¿Envía recordatorios por WhatsApp?", r: "No. Lo estamos evaluando y no lo incluiremos en la descripción hasta que funcione." },
+      { p: "¿Envía recordatorios por WhatsApp?", r: "Con un botón se abre WhatsApp con el saldo y la fecha ya escritos; tú lo revisas y lo envías desde tu número. No se manda nada solo." },
       { p: "¿Quién puede anular un abono?", r: "El dueño y los administradores, con un motivo. El abono anulado queda a la vista." },
     ],
     lecturas: [{ href: "/recursos/cuentas-por-cobrar-excel", texto: "Control de cuentas por cobrar en Excel, gratis" }],
@@ -352,7 +355,7 @@ export const SECTORES: Sector[] = [
       { p: "¿Funciona con lector de código de barras?", r: "Sí. Un lector USB escribe como un teclado: apuntas y encuentra el producto por su código." },
       { p: "¿Puedo vender cable por metro o clavos por kilo?", r: "Sí. Cada producto tiene su unidad y el stock acepta decimales, por ejemplo 37.5 metros." },
       { p: "¿Emite boletas y facturas?", r: FACTURA_ELECTRONICA ? "Sí, desde Clientes y ventas, con tu propia cuenta de Nubefact, que se paga aparte. Inventario por sí solo no emite comprobantes." : "Todavía no. Convive con el sistema con el que hoy emites tus comprobantes." },
-      { p: "¿Es un punto de venta con caja?", r: "No. Registra ventas y pagos, pero no maneja turnos, arqueo de caja ni impresora de tickets." },
+      { p: "¿Es un punto de venta con caja?", r: "Registra ventas y pagos, cierra la caja del día e imprime tickets de 80 mm desde el navegador. Maneja una sola caja a la vez y no cobra tarjetas." },
       { p: "¿Hay una versión gratis?", r: "Hay 14 días de prueba sin tarjeta. Si recién empiezas, también puedes usar nuestra plantilla de inventario en Excel, que es gratuita." },
     ],
   },

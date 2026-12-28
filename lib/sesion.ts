@@ -7,7 +7,7 @@ import { clienteServidor } from "./supabase/servidor";
 
 export type Rol = "owner" | "admin" | "employee" | "viewer";
 export const ROLES: Record<Rol, string> = { owner: "Propietario", admin: "Administrador", employee: "Empleado", viewer: "Solo lectura" };
-export type Empresa = { id: string; name: string; tax_id: string | null; country: string; currency: string; phone: string | null; address: string | null };
+export type Empresa = { id: string; name: string; tax_id: string | null; country: string; currency: string; phone: string | null; address: string | null; employee_sees_costs: boolean; employee_max_discount: number | null };
 
 export const COOKIE_EMPRESA = "dc_empresa";
 
@@ -32,18 +32,23 @@ export const exigirEmpresa = cache(async () => {
   const id = (propias.find((m) => m.org_id === preferida) ?? propias[0]).org_id as string;
 
   const [empresas, acceso] = await Promise.all([
-    supabase.from("organizations").select("id, name, tax_id, country, currency, phone, address").in("id", propias.map((m) => m.org_id)).order("name"),
+    supabase.from("organizations").select("id, name, tax_id, country, currency, phone, address, employee_sees_costs, employee_max_discount").in("id", propias.map((m) => m.org_id)).order("name"),
     supabase.rpc("org_access", { p_org: id }),
   ]);
   if (empresas.error || acceso.error) throw new Error("No se pudo leer la empresa");
   const a = acceso.data as { role: Rol; apps: string[]; max_users: number; max_products: number };
+  const empresa = (empresas.data as Empresa[]).find((e) => e.id === id)!;
+  const puedeGestionar = a.role === "owner" || a.role === "admin";
   return {
-    supabase, usuario,
-    empresa: (empresas.data as Empresa[]).find((e) => e.id === id)!,
+    supabase, usuario, empresa,
     empresas: empresas.data as Empresa[],
     rol: a.role, apps: a.apps, maxUsuarios: a.max_users, maxProductos: a.max_products,
     puedeEscribir: a.role !== "viewer",
-    puedeGestionar: a.role === "owner" || a.role === "admin",
+    puedeGestionar,
+    // La base aplica lo mismo: esto solo decide qué se muestra.
+    veCostos: puedeGestionar || empresa.employee_sees_costs,
+    /** Descuento máximo de esta persona, en %. Nulo si no tiene tope. */
+    tope: a.role === "employee" ? empresa.employee_max_discount : null,
   };
 });
 

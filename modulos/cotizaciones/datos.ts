@@ -82,9 +82,9 @@ export async function versiones(db: SupabaseClient, org: string, c: Cotizacion) 
 /** Stock actual de los productos de unas líneas. Vacío sin Inventario: el RLS no devuelve nada. */
 export async function stockDe(db: SupabaseClient, org: string, lineas: { product_id: string | null }[]) {
   const ids = [...new Set(lineas.flatMap((l) => l.product_id ?? []))];
-  if (!ids.length) return new Map<string, { stock: number; costo: number }>();
-  const { data } = await db.from("products").select("id, stock, cost").eq("org_id", org).in("id", ids);
-  return new Map((data ?? []).map((p) => [p.id as string, { stock: p.stock as number, costo: p.cost as number }]));
+  if (!ids.length) return new Map<string, { stock: number; costo?: number; lista: number }>();
+  const { data } = await db.from("product_list").select("id, stock, cost, price").eq("org_id", org).in("id", ids);
+  return new Map((data ?? []).map((p) => [p.id as string, { stock: p.stock as number, costo: (p.cost as number | null) ?? undefined, lista: p.price as number }]));
 }
 
 export async function leerAjustes(db: SupabaseClient, empresa: Empresa): Promise<Ajustes> {

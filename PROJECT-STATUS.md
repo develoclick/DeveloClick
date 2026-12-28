@@ -87,6 +87,14 @@ Las pantallas de acceso usan dos mitades (formulario y producto).
 
 Programado y probado con el emulador; **apagado** hasta poner las credenciales en Supabase ([pasos](docs/architecture/authentication.md)). El botón aparece solo al encenderlo. Sin probar con Google real.
 
+## Mostrador (28 de diciembre)
+
+Caja diaria, abono a toda la cuenta del cliente, ticket de 80 mm, envío por WhatsApp y permisos del empleado (costos ocultos y tope de rebaja). Detalle en [sales-specification.md](docs/products/sales-specification.md) y [permissions.md](docs/architecture/permissions.md).
+
+**Orden para publicarlo:** 1) migración `20261228000001_mostrador`, que solo añade; 2) la web; 3) migración `20261228000002_ocultar_costos`, que cierra la lectura directa de los costos y dejaría sin inventario a la versión anterior de la web.
+
+Sin probar: impresora térmica física, el envío real por WhatsApp y «Compartir PDF» en un celular.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

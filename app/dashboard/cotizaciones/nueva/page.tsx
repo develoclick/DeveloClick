@@ -10,13 +10,13 @@ import { PAISES } from "@/modulos/organizacion/paises";
 export const metadata: Metadata = { title: "Nueva cotización" };
 
 export default async function Nueva({ searchParams }: { searchParams: Promise<{ cliente?: string }> }) {
-  const { supabase, empresa, apps, puedeEscribir } = await exigirApp("cotizaciones");
+  const { supabase, empresa, apps, puedeEscribir, tope } = await exigirApp("cotizaciones");
   if (!puedeEscribir) redirect("/dashboard/cotizaciones");
   const [a, c] = await Promise.all([leerAjustes(supabase, empresa), leerCliente(supabase, empresa.id, (await searchParams).cliente ?? "")]);
   return (
     <>
       <Encabezado titulo="Nueva cotización" volver={{ href: "/dashboard/cotizaciones", texto: "Cotizaciones" }} />
-      <FormularioCotizacion
+      <FormularioCotizacion tope={tope}
         pais={empresa.country} monedaEmpresa={empresa.currency} fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"}
         conInventario={apps.includes("inventario")} hoy={fechaEn(empresa.country)}
         inicial={{

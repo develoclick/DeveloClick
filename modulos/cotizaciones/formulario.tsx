@@ -10,14 +10,14 @@ import { EditorLineas, ElegirCliente, useLineas, type LineaInicial } from "./par
 
 export type Inicial = Omit<EntradaCotizacion, "lineas" | "cliente" | "nuevo"> & { cliente: ClienteHallado | null; lineas: LineaInicial[] };
 
-export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, conInventario, hoy }: {
-  inicial: Inicial; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; hoy: string;
+export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, conInventario, hoy, tope }: {
+  inicial: Inicial; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; hoy: string; tope: number | null;
 }) {
   const [estado, enviar, enviando] = useActionState(guardarCotizacion, {});
   const [d, setD] = useState(inicial);
   const [cliente, setCliente] = useState(inicial.cliente);
   const [nuevo, setNuevo] = useState<ClienteNuevo | null>(null);
-  const l = useLineas(inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario });
+  const l = useLineas(inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario, tope });
   const aviso = useRef<HTMLDivElement>(null);
   const e = estado.errores ?? {};
   useEffect(() => { if (estado.mensaje) aviso.current?.scrollIntoView({ block: "center" }); }, [estado]);
@@ -33,7 +33,7 @@ export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, con
 
       <Panel titulo="Cliente"><div className="p-5"><ElegirCliente cliente={cliente} alElegir={setCliente} nuevo={nuevo} alCrear={setNuevo} errores={e} fiscal={fiscal} /></div></Panel>
 
-      <Panel titulo="Qué cotizas"><EditorLineas l={l} errores={e} impuesto={d.impuesto} avisoStock="Puedes cotizarlo igual." /></Panel>
+      <Panel titulo="Qué cotizas"><EditorLineas l={l} errores={e} impuesto={d.impuesto} avisoStock="Puedes cotizarlo igual." avisoTope="Guárdala como borrador y pide a un administrador que la emita." /></Panel>
 
       <Panel titulo="Condiciones">
         <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4">

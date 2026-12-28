@@ -21,11 +21,8 @@ export type Documento = {
   pagos?: [string, number][]; condiciones?: string | null; pie: string; nombre: string;
 };
 
-/** Hoja A4 que comparten la cotización y la nota de venta. */
-export async function crearDocumento(c: Documento, lineas: Linea[], cliente: DatosCliente | null, emisor: Emisor, logo: string | null) {
-  const doc = await PDFDocument.create();
-  const normal = await doc.embedFont(StandardFonts.Helvetica);
-  const negrita = await doc.embedFont(StandardFonts.HelveticaBold);
+/** Limpieza y corte de texto que comparten la hoja A4 y el ticket. */
+export function herramientasTexto(normal: PDFFont) {
   // Las fuentes estándar cubren español y €, pero no emojis ni otros alfabetos: sin este filtro el PDF fallaría entero.
   const admitidos = new Set(normal.getCharacterSet());
   const limpio = (s: string) => [...s.normalize("NFC").replace(/[\t\u202f\u2009]/g, " ")].map((x) => (admitidos.has(x.codePointAt(0)!) ? x : "?")).join("");
@@ -51,6 +48,15 @@ export async function crearDocumento(c: Documento, lineas: Linea[], cliente: Dat
     }
     return salida;
   }
+  return { limpio, partir };
+}
+
+/** Hoja A4 que comparten la cotización y la nota de venta. */
+export async function crearDocumento(c: Documento, lineas: Linea[], cliente: DatosCliente | null, emisor: Emisor, logo: string | null) {
+  const doc = await PDFDocument.create();
+  const normal = await doc.embedFont(StandardFonts.Helvetica);
+  const negrita = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { limpio, partir } = herramientasTexto(normal);
 
   let hoja!: PDFPage;
   let y = 0;

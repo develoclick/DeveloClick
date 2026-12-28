@@ -1,19 +1,22 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Aviso } from "@/componentes/ui/campo";
 import { Encabezado } from "@/componentes/panel/piezas";
 import { fechaEn } from "@/lib/cotizacion";
 import { exigirApp } from "@/lib/sesion";
 import { leerCliente, leerCotizacion, stockDe } from "@/modulos/cotizaciones/datos";
 import { PAISES } from "@/modulos/organizacion/paises";
 import { deudaDe } from "@/modulos/ventas/acciones";
+import { estadoCaja } from "@/modulos/caja/datos";
 import { impuestoHabitual, ventaDeCotizacion } from "@/modulos/ventas/datos";
 import { FormularioVenta } from "@/modulos/ventas/formulario";
 
 export const metadata: Metadata = { title: "Nueva venta" };
 
 export default async function Nueva({ searchParams }: { searchParams: Promise<{ cliente?: string; cotizacion?: string }> }) {
-  const { supabase, usuario, empresa, apps, puedeEscribir } = await exigirApp("ventas");
+  const { supabase, usuario, empresa, apps, puedeEscribir, tope } = await exigirApp("ventas");
   if (!puedeEscribir) redirect("/dashboard/ventas");
   const p = await searchParams;
   const q = p.cotizacion && apps.includes("cotizaciones") ? await leerCotizacion(supabase, empresa.id, p.cotizacion) : null;
@@ -23,13 +26,14 @@ export default async function Nueva({ searchParams }: { searchParams: Promise<{ 
     if (q.cotizacion.state !== "accepted") redirect(`/dashboard/cotizaciones/${q.cotizacion.id}`);
   }
   const idCliente = q?.cotizacion.customer_id ?? p.cliente ?? "";
-  const [c, i, stock] = await Promise.all([leerCliente(supabase, empresa.id, idCliente), q ? q.cotizacion : impuestoHabitual(supabase, empresa), stockDe(supabase, empresa.id, q?.lineas ?? [])]);
+  const [c, i, stock, caja] = await Promise.all([leerCliente(supabase, empresa.id, idCliente), q ? q.cotizacion : impuestoHabitual(supabase, empresa), stockDe(supabase, empresa.id, q?.lineas ?? []), estadoCaja(supabase, empresa.id)]);
   const deuda = c && (await deudaDe(c.id));
   return (
     <>
       <Encabezado titulo={q ? `Vender ${q.cotizacion.code}` : "Nueva venta"} volver={q ? { href: `/dashboard/cotizaciones/${q.cotizacion.id}`, texto: "Volver a la cotización" } : { href: "/dashboard/ventas", texto: "Ventas" }}
         descripcion={q ? "Revisa lo que entregas y registra cómo te pagan." : undefined} />
-      <FormularioVenta
+      {!caja.session && caja.last_counted !== null && <div className="mb-6"><Aviso tipo="info">La caja está cerrada: el efectivo de esta venta no entrará en ningún cierre. <Link href="/dashboard/caja" className="text-rojo underline underline-offset-4">Abrir caja</Link></Aviso></div>}
+      <FormularioVenta tope={tope}
         donde={`dc_venta:${empresa.id}:${usuario.id}:${q?.cotizacion.id ?? c?.id ?? ""}`}
         pais={empresa.country} monedaEmpresa={empresa.currency} fiscal={PAISES.find((x) => x.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"}
         conInventario={apps.includes("inventario")} conCredito={apps.includes("cuentas-por-cobrar")} hoy={fechaEn(empresa.country)}
@@ -38,7 +42,7 @@ export default async function Nueva({ searchParams }: { searchParams: Promise<{ 
           moneda: q?.cotizacion.currency ?? empresa.currency, impuesto: i.tax_name, tasa: String(i.tax_rate), incluido: i.tax_included, vence: fechaEn(empresa.country, 30),
           lineas: (q?.lineas ?? []).map((l) => ({
             producto: l.product_id ?? undefined, sku: l.sku ?? undefined, descripcion: l.description, unidad: l.unit, cantidad: String(l.quantity), precio: String(l.unit_price),
-            descuento: l.discount ? String(l.discount) : "", ...(l.product_id ? stock.get(l.product_id) : undefined),
+            descuento: l.discount ? String(l.discount) : "", ...(l.product_id ? stock.get(l.product_id) : undefined), aprobado: l.unit_price * (1 - l.discount / 100),
           })),
         }}
       />

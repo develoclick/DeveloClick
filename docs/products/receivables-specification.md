@@ -12,6 +12,7 @@ Estado: construida y probada con emulador. Código en `modulos/cobranzas` y `app
 - Lista ordenada por vencimiento, con vistas: por cobrar, vencidas, vencen en 7 días, llamar hoy, pagadas y canceladas.
 - Totales por moneda y antigüedad: 1 a 30, 31 a 60 y más de 60 días.
 - Gestiones: qué respondió, cuándo volver a llamar y, si se acordó, la nueva fecha. La anterior se conserva.
+- Abono a toda la cuenta: un solo pago se reparte entre las deudas del cliente en esa moneda, desde la que vence antes. No admite saldo a favor.
 - Al vender, avisa si el cliente ya debe.
 
 ## Reglas
@@ -23,4 +24,4 @@ Estado: construida y probada con emulador. Código en `modulos/cobranzas` y `app
 
 ## Límites
 
-Una fecha de vencimiento por deuda: sin cuotas, intereses ni moras. No envía recordatorios.
+Una fecha de vencimiento por deuda: sin cuotas, intereses ni moras. No envía recordatorios por su cuenta: deja el mensaje de WhatsApp escrito.

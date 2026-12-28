@@ -15,7 +15,7 @@ type Q = { q?: string; categoria?: string; ver?: string; pagina?: string; import
 const VISTAS = [["", "Todos"], ["reponer", "Por reponer"], ["archivados", "Archivados"]] as const;
 
 export default async function Productos({ searchParams }: { searchParams: Promise<Q> }) {
-  const { supabase, empresa, puedeEscribir } = await exigirApp("inventario");
+  const { supabase, empresa, puedeEscribir, veCostos } = await exigirApp("inventario");
   const f = await searchParams;
   const pagina = Math.max(1, Math.min(10_000, Number.parseInt(f.pagina ?? "1", 10) || 1));
   const [{ productos, total, parecidos }, categorias] = await Promise.all([listarProductos(supabase, empresa.id, f, pagina), listarCategorias(supabase, empresa.id)]);
@@ -59,21 +59,21 @@ export default async function Productos({ searchParams }: { searchParams: Promis
                 <th scope="col" className={`${th} hidden md:table-cell`}>Categoría</th>
                 <th scope="col" className={`${th} text-right`}>Stock</th>
                 <th scope="col" className={`${th} hidden text-right sm:table-cell`}>Mínimo</th>
-                <th scope="col" className={`${th} hidden text-right lg:table-cell`}>Costo</th>
+                {veCostos && <th scope="col" className={`${th} hidden text-right lg:table-cell`}>Costo</th>}
                 <th scope="col" className={`${th} hidden text-right sm:table-cell`}>Precio</th>
-                <th scope="col" className={`${th} hidden text-right lg:table-cell`}>Margen</th>
+                {veCostos && <th scope="col" className={`${th} hidden text-right lg:table-cell`}>Margen</th>}
               </tr></thead>
               <tbody>{productos.map((p) => {
-                const m = margen(p.cost, p.price);
+                const m = p.cost === null ? null : margen(p.cost, p.price);
                 return (
                   <tr key={p.id} className="border-b border-borde last:border-0 hover:bg-fondo">
                     <td className={td}><Link href={`/dashboard/inventario/${p.id}`} className="font-medium hover:text-rojo">{p.name}</Link>{p.sku && <span className="block text-sm text-gris">{p.sku}</span>}</td>
                     <td className={`${td} hidden text-gris md:table-cell`}>{p.category_id && nombreCategoria.get(p.category_id)}</td>
                     <td className={`${td} text-right whitespace-nowrap tabular-nums`}><span className={p.needs_restock ? "font-semibold text-rojo" : "font-medium"}>{cantidad(p.stock)}</span> <span className="text-sm text-gris">{p.unit}</span>{p.needs_restock && <span className="block text-sm text-rojo">Por reponer</span>}</td>
                     <td className={`${td} hidden text-right text-gris tabular-nums sm:table-cell`}>{p.min_stock > 0 ? cantidad(p.min_stock) : "—"}</td>
-                    <td className={`${td} hidden text-right tabular-nums lg:table-cell`}>{dinero(p.cost, empresa.currency)}</td>
+                    {p.cost !== null && <td className={`${td} hidden text-right tabular-nums lg:table-cell`}>{dinero(p.cost, empresa.currency)}</td>}
                     <td className={`${td} hidden text-right tabular-nums sm:table-cell`}>{dinero(p.price, empresa.currency)}</td>
-                    <td className={`${td} hidden text-right tabular-nums lg:table-cell ${m !== null && m < 0 ? "text-rojo" : "text-gris"}`}>{m === null ? "—" : `${m.toFixed(0)} %`}</td>
+                    {veCostos && <td className={`${td} hidden text-right tabular-nums lg:table-cell ${m !== null && m < 0 ? "text-rojo" : "text-gris"}`}>{m === null ? "—" : `${m.toFixed(0)} %`}</td>}
                   </tr>
                 );
               })}</tbody>
