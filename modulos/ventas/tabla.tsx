@@ -16,7 +16,7 @@ export function TablaVentas({ ventas, sinCliente }: { ventas: FilaVenta[]; sinCl
         </tr></thead>
         <tbody>{ventas.map((v) => (
           <tr key={v.id} className="border-b border-borde last:border-0 hover:bg-fondo">
-            <td className={td}><Link href={`/dashboard/ventas/${v.id}`} className="font-medium whitespace-nowrap hover:text-rojo">{v.code}</Link>
+            <td className={td}><Link href={`/dashboard/ventas/${v.id}`} className="font-medium whitespace-nowrap hover:text-rojo">{v.code}</Link>{v.external_document && <span className="block text-sm break-words text-gris">{v.external_document}</span>}
               {v.status === "voided" ? <span className="block text-sm text-rojo">Anulada</span> : v.credit > 0 && <span className="block text-sm text-ambar">Al crédito</span>}
               <span className="block text-sm text-gris md:hidden">{fechaCorta(v.sold_on)}</span></td>
             {!sinCliente && <td className={td}>{v.customer_name ?? <span className="text-gris">Sin cliente</span>}</td>}

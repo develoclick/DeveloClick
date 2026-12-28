@@ -6,7 +6,7 @@ import { fechaEn, totales, totalLinea } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
 import { dinero } from "@/lib/formato";
 import { exigirApp } from "@/lib/sesion";
-import { valoresDe, type Estado } from "@/lib/validacion/comun";
+import { fallo, opcional, valoresDe, type Estado } from "@/lib/validacion/comun";
 import { leerCliente } from "@/modulos/cotizaciones/datos";
 import { comoCliente } from "@/modulos/cotizaciones/esquema";
 import { impedimento } from "@/modulos/facturacion/comprobante";
@@ -66,6 +66,11 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
     p_payments: pagos,
   });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
+  if (d.externo && !tipo) {
+    // Si no se guarda, la ficha lo avisa y se escribe ahí.
+    const x = await supabase.rpc("set_external_document", { p_org: empresa.id, p_sale: data as string, p_number: d.externo });
+    if (x.error) console.error("La venta se registró sin el número del comprobante:", x.error.message);
+  }
   // La venta ya vale. Si la emisión falla, la ficha lo dice y desde ahí se reintenta.
   if (tipo) {
     try {
@@ -75,6 +80,17 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
   }
   refrescar();
   return { ok: true, venta: data as string };
+}
+
+/** Anota el número de una boleta o factura hecha fuera de DeveloClick. Vacío lo borra. */
+export async function anotarComprobante(_: Estado, datos: FormData): Promise<Estado> {
+  const { supabase, empresa } = await exigirApp("ventas");
+  const r = z.object({ id: z.uuid(), numero: opcional(40) }).safeParse(Object.fromEntries(datos));
+  if (!r.success) return fallo(r.error, datos);
+  const { error } = await supabase.rpc("set_external_document", { p_org: empresa.id, p_sale: r.data.id, p_number: r.data.numero ?? null });
+  if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  refrescar();
+  return { ok: true };
 }
 
 export async function anularVenta(_: Estado, datos: FormData): Promise<Estado> {

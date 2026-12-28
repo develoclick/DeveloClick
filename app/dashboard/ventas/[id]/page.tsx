@@ -16,15 +16,16 @@ import { TIPOS } from "@/modulos/facturacion/comprobante";
 import { numeroDe, PanelComprobantes } from "@/modulos/facturacion/panel";
 import { anularVenta } from "@/modulos/ventas/acciones";
 import { leerVenta } from "@/modulos/ventas/datos";
+import { PanelExterno } from "@/modulos/ventas/externo";
 import { METODOS } from "@/modulos/ventas/metodos";
 
 export const metadata: Metadata = { title: "Venta" };
 // Emitir puede esperar a Nubefact más que el límite normal de una petición.
 export const maxDuration = 60;
 
-export default async function PaginaVenta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ registrada?: string; vuelto?: string; comprobante?: string }> }) {
+export default async function PaginaVenta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ registrada?: string; vuelto?: string; comprobante?: string; numero?: string }> }) {
   const { supabase, empresa, apps, puedeEscribir, puedeGestionar } = await exigirApp("ventas");
-  const [{ id }, { registrada, vuelto, comprobante: pedido }] = await Promise.all([params, searchParams]);
+  const [{ id }, { registrada, vuelto, comprobante: pedido, numero }] = await Promise.all([params, searchParams]);
   const x = await leerVenta(supabase, empresa.id, id);
   if (!x) notFound();
   const { venta: v, lineas, pagos } = x;
@@ -41,6 +42,8 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
   const tipo = recien && factura && (pedido === "1" || pedido === "2") ? (Number(pedido) as 1 | 2) : null;
   const emitido = tipo && documentos.findLast((d) => d.type !== 3);
   const salio = emitido && (emitido.status === "accepted" || emitido.status === "sent");
+  const externo = v.external_document;
+  const conDocumento = documentos.some((d) => d.type !== 3 && !["rejected", "voided"].includes(d.status));
   return (
     <>
       {recien && (
@@ -62,6 +65,7 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
           {!emitido ? "Revisa la venta y emítela" : emitido.status === "pending" ? "Pulsa «Reintentar», no se duplica," : "Mira el motivo"} en «Comprobante electrónico», en esta misma página.
         </Aviso></div>
       )}
+      {recien && numero === "si" && !externo && !conDocumento && <div className="mb-6"><Aviso><strong className="font-semibold">La venta quedó registrada, pero no se guardó el número del comprobante.</strong> Escríbelo en «Comprobante de otro sistema», en esta misma página.</Aviso></div>}
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
         {vigente && <Whatsapp telefono={v.customer_data?.phone} pais={empresa.country} archivo={{ url: `/dashboard/ventas/${id}/nota`, nombre: `${v.code}.pdf` }}
           texto={mensajeVenta({ empresa: empresa.name, venta: v, lineas, vence: deuda?.due_on, debe: deuda ? deuda.balance : v.credit, comprobante })}>Enviar por WhatsApp</Whatsapp>}
@@ -109,12 +113,14 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
             </dl>
             {deuda && vigente && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
           </Panel>
-          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} ajustes={ajustes} documentos={documentos} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
+          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} ajustes={ajustes} documentos={documentos} externo={Boolean(externo)} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
+          {(externo || (vigente && puedeEscribir && !conDocumento)) && <PanelExterno venta={id} numero={externo} pais={empresa.country} edita={vigente && puedeEscribir} configurar={factura && !ajustes && vigente && puedeGestionar && !externo} />}
           {puedeGestionar && vigente && (
             <details className="rounded-panel border border-borde bg-white">
               <summary className="cursor-pointer px-5 py-4 font-medium">Anular la venta</summary>
               <Formulario accion={anularVenta} className="px-5 pb-5"><input type="hidden" name="id" value={id} />
                 <p className="text-sm text-gris">{lineas.some((l) => l.moved_stock) ? "Devuelve el stock y deja la venta marcada como anulada." : "La venta queda marcada como anulada."} No se puede deshacer.</p>
+                {externo && <p className="text-sm text-ambar">El comprobante {externo} se hizo en otro sistema: anúlalo también allí.</p>}
                 <CampoF name="motivo" etiqueta="Motivo" maxLength={300} autoComplete="off" /><Enviar variante="peligro" enviando="Anulando…">Anular venta</Enviar>
               </Formulario>
             </details>

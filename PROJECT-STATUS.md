@@ -95,6 +95,8 @@ Publicado el 28/12/2026, con las migraciones `20261228000001_mostrador` y `20261
 
 La boleta o factura se elige al registrar la venta y se emite en el mismo paso. Probado con el emulador de Nubefact, no con una cuenta real.
 
+Sin Nubefact se anota el número de la boleta o factura hecha en otro sistema. Necesita la migración `20261228000003_comprobante_externo`, que solo añade y va **antes** que la web. Aplicada y publicada el 28/12/2026.
+
 Sin probar: impresora térmica física, el envío real por WhatsApp y «Compartir PDF» en un celular.
 
 ## Volver atrás

@@ -7,7 +7,7 @@ import type { Metodo } from "./metodos";
 
 export type FilaVenta = {
   id: string; code: string; status: "completed" | "voided"; customer_id: string | null; customer_name: string | null; quote_id: string | null; sold_on: string;
-  currency: string; subtotal: number; tax: number; total: number; paid: number; credit: number; created_by_email: string | null; created_at: string;
+  currency: string; subtotal: number; tax: number; total: number; paid: number; credit: number; external_document: string | null; created_by_email: string | null; created_at: string;
 };
 export type Venta = FilaVenta & {
   customer_data: DatosCliente | null; tax_name: string; tax_rate: number; tax_included: boolean; note: string | null;
@@ -26,7 +26,7 @@ export type Reporte = {
 };
 
 export const POR_PAGINA = 50;
-const FILA = "id, code, status, customer_id, customer_name, quote_id, sold_on, currency, subtotal, tax, total, paid, credit, created_by_email, created_at";
+const FILA = "id, code, status, customer_id, customer_name, quote_id, sold_on, currency, subtotal, tax, total, paid, credit, external_document, created_by_email, created_at";
 export const esFecha = (f?: string) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(Date.parse(f)) ? f : undefined);
 
 function consulta(db: SupabaseClient, org: string, f: FiltrosVenta) {
@@ -37,7 +37,7 @@ function consulta(db: SupabaseClient, org: string, f: FiltrosVenta) {
   const desde = esFecha(f.desde), hasta = esFecha(f.hasta);
   if (desde) c = c.gte("sold_on", desde);
   if (hasta) c = c.lte("sold_on", hasta);
-  for (const x of filtrosDeBusqueda(f.q ?? "", ["code", "customer_name"])) c = c.or(x);
+  for (const x of filtrosDeBusqueda(f.q ?? "", ["code", "customer_name", "external_document"])) c = c.or(x);
   return c.order("number", { ascending: false });
 }
 

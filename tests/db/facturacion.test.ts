@@ -97,3 +97,22 @@ it("los comprobantes de prueba no bloquean la venta ni la numeración real", asy
   expect(real).not.toBe(d);
   expect((await doc(real)).number).toBe(500);
 });
+
+it("el número de otro sistema lo anota quien vende, queda en el historial y no convive con uno emitido aquí", async () => {
+  const anotar = (u: string, v: string, n: string | null) => como(db, u, "select public.set_external_document($1, $2, $3)", [org, v, n]);
+  const leer = async (v: string) => (await como(db, ana, "select external_document n from public.sale_list where id = $1", [v]))[0].n;
+  const v = await vender();
+  for (const u of [vera, beto]) await expect(anotar(u, v, "EB01-1")).rejects.toThrow("sin_permiso");
+  await expect(como(db, ana, "update public.sales set external_document = 'x' where id = $1", [v])).rejects.toThrow(/permission denied/);
+  await anotar(eva, v, "  EB01-1 ");
+  expect(await leer(v)).toBe("EB01-1");
+  await expect(anotar(ana, v, "x".repeat(41))).rejects.toThrow("numero_largo");
+  await anotar(ana, v, " ");
+  expect(await leer(v)).toBeNull();
+  const h = await db.query("select data ->> 'antes' antes, data ->> 'numero' numero from public.audit_log where entity = 'comprobante externo' and entity_id = $1 order by id", [v]);
+  expect(h.rows).toEqual([{ antes: null, numero: "EB01-1" }, { antes: "EB01-1", numero: null }]);
+  await anular(v);
+  await expect(anotar(ana, v, "EB01-2")).rejects.toThrow("venta_anulada");
+  const otra = (await como(db, beto, "select id from public.organizations limit 1"))[0].id;
+  await expect(como(db, beto, "select public.set_external_document($1, $2, 'E-1')", [otra, await vender()])).rejects.toThrow(/no_encontrado|app_no_contratada/);
+});

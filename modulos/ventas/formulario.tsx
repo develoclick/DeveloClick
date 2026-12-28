@@ -14,7 +14,7 @@ import { EditorLineas, ElegirCliente, useLineas, type LineaInicial } from "@/mod
 import { deudaDe, registrarVenta, type EstadoVenta } from "./acciones";
 import { guardarBorrador, leerBorrador, type Borrador, type DatosVenta } from "./borrador";
 import type { EntradaVenta, PagoEntrada, TipoElegido } from "./esquema";
-import { listaMetodos } from "./metodos";
+import { etiquetaExterno, listaMetodos } from "./metodos";
 
 export type InicialVenta = { clave: string; cotizacion?: string; cliente: ClienteHallado | null; deuda: string | null; moneda: string; impuesto: string; tasa: string; incluido: boolean; vence: string; lineas: LineaInicial[] };
 const COMPROBANTES: [TipoElegido, string, string][] = [
@@ -36,6 +36,8 @@ type Props = {
   inicial: InicialVenta; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; conCredito: boolean; hoy: string; tope: number | null;
   /** Nulo si la empresa no emite comprobantes electrónicos. */
   facturacion: { prueba: boolean } | null;
+  /** Puede conectar Nubefact y todavía no lo hizo. */
+  configurar: boolean;
   /** Nombre del borrador en esta pestaña: distinto por empresa, persona y origen de la venta. */
   donde: string;
 };
@@ -64,7 +66,7 @@ export function FormularioVenta(p: Props) {
   return <Venta key={v.n} {...p} borrador={v.b} leido={v.leido} alEmpezarDeCero={() => { guardarBorrador(donde, null); setV((x) => ({ n: x.n + 1, b: null, leido: true })); }} />;
 }
 
-function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito, hoy, tope, facturacion, donde, borrador: b, leido, alEmpezarDeCero }: Props & { borrador: Borrador | null; leido: boolean; alEmpezarDeCero: () => void }) {
+function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito, hoy, tope, facturacion, configurar, donde, borrador: b, leido, alEmpezarDeCero }: Props & { borrador: Borrador | null; leido: boolean; alEmpezarDeCero: () => void }) {
   const router = useRouter();
   const [estado, enviar, pendiente] = useActionState(enviarVenta, {});
   const enviando = pendiente || Boolean(estado.venta);
@@ -95,6 +97,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
   const total = l.totales.total;
   const conComprobante = facturacion && d.moneda === "PEN";
   const tipo: TipoElegido = conComprobante ? d.comprobante ?? "" : "";
+  const externo = conComprobante ? "" : (d.externo ?? "").trim();
   const elegido = COMPROBANTES.find(([v]) => v === tipo)!;
   const pagado = pagos.reduce((t, p) => t + l.num(p.importe), 0);
   const falta = Math.round((total - pagado) * 100) / 100;
@@ -107,6 +110,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
     const p = new URLSearchParams({ registrada: estado.yaEstaba ? "antes" : "si" });
     if (d.modo === "completo" && d.metodo === "cash" && vuelto > 0) p.set("vuelto", String(vuelto));
     if (tipo) p.set("comprobante", tipo);
+    else if (externo) p.set("numero", "si");
     router.push(`/dashboard/ventas/${estado.venta}?${p}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega el resultado
   }, [estado]);
@@ -121,7 +125,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
   const nuevoPago = (importe: number) => setPagos((ps) => [...ps, { clave: clave.current++, metodo: "cash", importe: importe > 0 ? String(importe) : "", referencia: "" }]);
   const editarPago = (n: number, cambios: Partial<PagoEntrada>) => setPagos((ps) => ps.map((p) => (p.clave === n ? { ...p, ...cambios } : p)));
   const registrar = () => { setIntentos((n) => n + 1); startTransition(() => enviar({
-    clave: claveVenta, reintento: intentos > 0, cotizacion: inicial.cotizacion, cliente: nuevo ? undefined : cliente?.id, nuevo: nuevo ?? undefined, ...d, comprobante: tipo,
+    clave: claveVenta, reintento: intentos > 0, cotizacion: inicial.cotizacion, cliente: nuevo ? undefined : cliente?.id, nuevo: nuevo ?? undefined, ...d, comprobante: tipo, externo,
     pagos: pagos.map(({ metodo, importe, referencia }) => ({ metodo, importe, referencia })), lineas: l.entrada(),
   })); };
 
@@ -182,26 +186,30 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
         </div>
       </Panel>
 
-      {facturacion && (
-        <Panel titulo="Comprobante">
-          <div className="p-5">
-            {conComprobante ? (
-              <>
-                <fieldset aria-describedby="comprobante-nota">
-                  <legend className="sr-only">Qué comprobante emites</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {COMPROBANTES.map(([v, t]) => <Pastilla key={v} nombre="comprobante" valor={v} elegida={tipo === v} alElegir={() => poner({ comprobante: v })}>{t}</Pastilla>)}
-                  </div>
-                </fieldset>
-                <div id="comprobante-nota" className="mt-3 text-sm">
-                  {e.comprobante ? <p className="text-rojo">{e.comprobante} {cliente && !nuevo && <a href={`/dashboard/clientes/${cliente.id}`} target="_blank" className="underline underline-offset-4">Abrir la ficha del cliente</a>}</p> : <p className="text-gris">{elegido[2]}</p>}
-                  {tipo && <p className="mt-1 text-gris">{facturacion.prueba ? "Tu cuenta de Nubefact está marcada como de prueba: no tiene valor ante SUNAT." : "Se envía a SUNAT al registrar la venta. No se puede editar después."}</p>}
+      <Panel titulo="Comprobante">
+        <div className="p-5">
+          {conComprobante ? (
+            <>
+              <fieldset aria-describedby="comprobante-nota">
+                <legend className="sr-only">Qué comprobante emites</legend>
+                <div className="flex flex-wrap gap-2">
+                  {COMPROBANTES.map(([v, t]) => <Pastilla key={v} nombre="comprobante" valor={v} elegida={tipo === v} alElegir={() => poner({ comprobante: v })}>{t}</Pastilla>)}
                 </div>
-              </>
-            ) : <p className="text-gris">Las boletas y facturas se emiten solo en soles.</p>}
-          </div>
-        </Panel>
-      )}
+              </fieldset>
+              <div id="comprobante-nota" className="mt-3 text-sm">
+                {e.comprobante ? <p className="text-rojo">{e.comprobante} {cliente && !nuevo && <a href={`/dashboard/clientes/${cliente.id}`} target="_blank" className="underline underline-offset-4">Abrir la ficha del cliente</a>}</p> : <p className="text-gris">{elegido[2]}</p>}
+                {tipo && <p className="mt-1 text-gris">{facturacion.prueba ? "Tu cuenta de Nubefact está marcada como de prueba: no tiene valor ante SUNAT." : "Se envía a SUNAT al registrar la venta. No se puede editar después."}</p>}
+              </div>
+            </>
+          ) : (
+            <>
+              <Campo name="externo" etiqueta={etiquetaExterno(pais)} opcional maxLength={40} autoComplete="off" className="max-w-xl" value={d.externo ?? ""} error={e.externo} onChange={(ev) => poner({ externo: ev.target.value })} ayuda="Solo se anota. También puedes escribirlo después, desde la venta." />
+              {facturacion && <p className="mt-3 text-sm text-gris">Desde aquí, las boletas y facturas se emiten solo en soles.</p>}
+              {configurar && <p className="mt-3 text-sm text-gris">¿Quieres emitirla al vender? <a href="/dashboard/ventas/facturacion" target="_blank" className="text-rojo underline underline-offset-4">Conectar Nubefact</a></p>}
+            </>
+          )}
+        </div>
+      </Panel>
 
       <details className="rounded-panel border border-borde bg-white" open={Boolean(e.impuesto || e.tasa || e.nota) || undefined}>
         <summary className="cursor-pointer px-5 py-4 font-semibold">Moneda, impuesto y nota</summary>

@@ -15,10 +15,11 @@ type Contexto = Awaited<ReturnType<typeof exigirApp>>;
 export const CAIDA: Estado = { ok: false, mensaje: "No pudimos completar la emisión. Recarga la página: si quedó «Sin confirmar», usa Reintentar; no se duplicará." };
 export const refrescar = () => revalidatePath("/dashboard", "layout");
 
-async function facturable({ supabase, empresa }: Contexto, id: string): Promise<VentaFacturable | string> {
+async function facturable({ supabase, empresa }: Contexto, id: string, nuevo = false): Promise<VentaFacturable | string> {
   const x = await leerVenta(supabase, empresa.id, id);
   if (!x) return mensajeDe({ message: "no_encontrado" });
   const { venta: v, lineas } = x;
+  if (nuevo && v.external_document) return `Esta venta ya tiene anotado el comprobante ${v.external_document} de otro sistema. Si fue un error, borra ese número antes de emitir.`;
   // La ficha actual: si faltaba el RUC o la dirección, basta con completarla ahí.
   const cliente = v.customer_id ? await leerCliente(supabase, empresa.id, v.customer_id) : null;
   let credito: VentaFacturable["credito"];
@@ -54,7 +55,7 @@ export async function procesar(c: Contexto, d: Documento): Promise<Estado> {
 export async function emitirVenta(c: Contexto, venta: string, tipo: 1 | 2 | 3, motivo?: string): Promise<Estado> {
   if (tipo !== 3) {
     // Antes de gastar un número, se comprueba lo que SUNAT va a exigir.
-    const v = await facturable(c, venta);
+    const v = await facturable(c, venta, true);
     const no = typeof v === "string" ? v : impedimento(tipo, v);
     if (no) return { ok: false, mensaje: no };
   }

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CampoF, Formulario } from "@/componentes/panel/formulario";
 import { Panel } from "@/componentes/panel/piezas";
 import { Enviar } from "@/componentes/ui/enviar";
@@ -16,12 +15,10 @@ export function EstadoDocumentoEtiqueta({ d }: { d: Documento }) {
 export const numeroDe = (d: Pick<Documento, "series" | "number">) => `${d.series}-${d.number}`;
 
 /** Comprobantes electrónicos de una venta, con lo que se puede hacer en cada estado. */
-export function PanelComprobantes({ venta, vigente, ajustes, documentos, escribe, gestiona }: {
-  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; escribe: boolean; gestiona: boolean;
+export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo, escribe, gestiona }: {
+  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; escribe: boolean; gestiona: boolean;
 }) {
-  if (!ajustes && !documentos.length) return gestiona && vigente ? (
-    <Panel titulo="Comprobante electrónico"><p className="p-5 text-gris">Emite facturas y boletas con tu cuenta de Nubefact. <Link href="/dashboard/ventas/facturacion" className="text-rojo underline underline-offset-4">Configurar</Link></p></Panel>
-  ) : null;
+  if (!documentos.length && (!ajustes || externo)) return null;
   const activo = documentos.find((d) => d.type !== 3 && d.is_demo === ajustes?.is_demo && !["rejected", "voided"].includes(d.status));
   const conNota = documentos.some((d) => d.ref_id === activo?.id && !["rejected", "voided"].includes(d.status));
   const emitido = activo && (activo.status === "accepted" || activo.status === "sent");
@@ -44,7 +41,7 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, escribe
           </li>
         ))}
       </ul>
-      {ajustes && escribe && vigente && !activo && (
+      {ajustes && escribe && vigente && !activo && !externo && (
         <Formulario accion={emitir} className="p-5"><input type="hidden" name="venta" value={venta} />
           <p className="text-sm text-gris">{ajustes.is_demo ? "Tu cuenta de Nubefact está marcada como de prueba: lo que emitas no tiene valor ante SUNAT." : "Se envía a SUNAT con la fecha de hoy. No se puede editar después."}</p>
           <div className="grid grid-cols-2 gap-3"><Enviar name="tipo" value="2" enviando="Emitiendo…">Boleta</Enviar><Enviar name="tipo" value="1" variante="secundario" enviando="Emitiendo…">Factura</Enviar></div>

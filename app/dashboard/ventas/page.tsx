@@ -41,7 +41,7 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<Q
           <div className="space-y-3 border-b border-borde p-4">
             <form role="search" className="flex flex-wrap items-end gap-2.5">
               {ver && <input type="hidden" name="ver" value={ver} />}
-              <input type="search" name="q" defaultValue={f.q} aria-label="Buscar venta" placeholder="Número o cliente" className={clases(estiloControl, "sm:max-w-64")} />
+              <input type="search" name="q" defaultValue={f.q} aria-label="Buscar venta" placeholder="Venta, cliente o boleta" className={clases(estiloControl, "sm:max-w-64")} />
               <label className="text-sm text-gris">Desde<input type="date" name="desde" defaultValue={desde} className={clases(estiloControl, "mt-1")} /></label>
               <label className="text-sm text-gris">Hasta<input type="date" name="hasta" defaultValue={hasta} className={clases(estiloControl, "mt-1")} /></label>
               <Boton variante="secundario">Buscar</Boton>

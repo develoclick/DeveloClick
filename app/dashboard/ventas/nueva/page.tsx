@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Nueva venta" };
 export const maxDuration = 60;
 
 export default async function Nueva({ searchParams }: { searchParams: Promise<{ cliente?: string; cotizacion?: string }> }) {
-  const { supabase, usuario, empresa, apps, puedeEscribir, tope } = await exigirApp("ventas");
+  const { supabase, usuario, empresa, apps, puedeEscribir, puedeGestionar, tope } = await exigirApp("ventas");
   if (!puedeEscribir) redirect("/dashboard/ventas");
   const p = await searchParams;
   const q = p.cotizacion && apps.includes("cotizaciones") ? await leerCotizacion(supabase, empresa.id, p.cotizacion) : null;
@@ -37,7 +37,7 @@ export default async function Nueva({ searchParams }: { searchParams: Promise<{ 
       <Encabezado titulo={q ? `Vender ${q.cotizacion.code}` : "Nueva venta"} volver={q ? { href: `/dashboard/cotizaciones/${q.cotizacion.id}`, texto: "Volver a la cotización" } : { href: "/dashboard/ventas", texto: "Ventas" }}
         descripcion={q ? "Revisa lo que entregas y registra cómo te pagan." : undefined} />
       {!caja.session && caja.last_counted !== null && <div className="mb-6"><Aviso tipo="info">La caja está cerrada: el efectivo de esta venta no entrará en ningún cierre. <Link href="/dashboard/caja" className="text-rojo underline underline-offset-4">Abrir caja</Link></Aviso></div>}
-      <FormularioVenta tope={tope} facturacion={ajustes && { prueba: ajustes.is_demo }}
+      <FormularioVenta tope={tope} configurar={puedeGestionar && !ajustes && empresa.country === "PE" && FACTURACION_ACTIVA} facturacion={ajustes && { prueba: ajustes.is_demo }}
         donde={`dc_venta:${empresa.id}:${usuario.id}:${q?.cotizacion.id ?? c?.id ?? ""}`}
         pais={empresa.country} monedaEmpresa={empresa.currency} fiscal={PAISES.find((x) => x.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"}
         conInventario={apps.includes("inventario")} conCredito={apps.includes("cuentas-por-cobrar")} hoy={fechaEn(empresa.country)}

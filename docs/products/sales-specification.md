@@ -43,6 +43,13 @@ Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/da
 - Primero se registra la venta y luego se emite. Si Nubefact falla, la venta vale y la ficha ofrece reintentar.
 - Si se perdió la respuesta de un intento anterior, el siguiente encuentra la venta y no emite por su cuenta: lo guardado puede no ser lo que hay en pantalla.
 
+## Comprobante de otro sistema
+
+- Sin Nubefact, o en dólares, la venta deja anotar el número de la boleta o factura hecha fuera (web de SUNAT, otro programa). Es opcional y se puede escribir, corregir o borrar después (`set_external_document`); cada cambio queda en el historial.
+- DeveloClick no emite ni comprueba ese número, y la pantalla lo dice.
+- Una venta no lleva dos comprobantes: con un número anotado no se emite desde aquí, y con uno emitido aquí no se anota otro.
+- Se busca por él en Ventas y sale en la exportación.
+
 ## Límites
 
 Una sola caja abierta por empresa. Sin devoluciones parciales, comisiones ni cobro con tarjeta. La ganancia bruta solo cuenta productos con costo y ventas en la moneda de la empresa.

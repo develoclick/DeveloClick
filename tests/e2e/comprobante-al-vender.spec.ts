@@ -28,10 +28,30 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   const ventas = async () => (await sql<{ n: number }>("select count(*)::int n from public.sales where org_id = $1", [org]))[0].n;
   await importar(page, [["Martillo 16 oz", "HER-1", "Herramientas", "unidad", "18.50", "29.90", 90, 6]]);
 
-  // Sin Nubefact configurado no se ofrece.
+  // Sin Nubefact se anota el número hecho en otro sistema, al vender o después.
   await empezar(page);
-  await expect(page.getByRole("heading", { name: "Pago" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Comprobante" })).toHaveCount(0);
+  await expect(page.getByLabel("Boleta", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Conectar Nubefact" })).toHaveAttribute("href", "/dashboard/ventas/facturacion");
+  await page.getByLabel(/^Número de boleta o factura/).fill(" EB01-15 ");
+  expect(await accesibilidad(page)).toEqual([]);
+  await page.screenshot({ path: info.outputPath("externo-nueva.png"), fullPage: true });
+  await boton(page).click();
+  await expect(h1(page)).toHaveText("V-000001");
+  await expect(page.getByText("EB01-15", { exact: true })).toBeVisible();
+  await expect(page.getByText(/no se guardó el número/)).toHaveCount(0);
+  await page.getByText("Corregir el número").click();
+  await page.getByLabel(/^Número de boleta o factura/).fill("EB01-16");
+  await page.getByRole("button", { name: "Guardar número" }).click();
+  await expect(page.getByText("EB01-16", { exact: true })).toBeVisible();
+  expect(await accesibilidad(page)).toEqual([]);
+  await page.screenshot({ path: info.outputPath("externo-venta.png"), fullPage: true });
+  await page.goto("/dashboard/ventas?q=eb01-16");
+  await expect(page.getByRole("link", { name: "V-000001" })).toBeVisible();
+  await empezar(page);
+  await boton(page).click();
+  await expect(h1(page)).toHaveText("V-000002");
+  await expect(page.getByRole("link", { name: "Conectar Nubefact" })).toBeVisible();
+  const sinNumero = page.url().split("?")[0];
 
   await page.goto("/dashboard/ventas/facturacion");
   await page.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
@@ -39,11 +59,19 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   await page.getByRole("button", { name: "Guardar configuración" }).click();
   await expect(page.getByText("Configuración guardada.")).toBeVisible();
 
+  // Con un número anotado no se emite otro; sin él, la venta anterior ya se puede emitir.
+  await page.goto("/dashboard/ventas?q=eb01-16");
+  await page.getByRole("link", { name: "V-000001" }).click();
+  await expect(page.getByText("EB01-16", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Boleta", exact: true })).toHaveCount(0);
+  await page.goto(sinNumero);
+  await expect(page.getByRole("button", { name: "Boleta", exact: true })).toBeVisible();
+
   // Por defecto no emite nada.
   await empezar(page);
   await expect(page.getByLabel("Sin comprobante", { exact: true })).toBeChecked();
   await boton(page).click();
-  await expect(h1(page)).toHaveText("V-000001");
+  await expect(h1(page)).toHaveText("V-000003");
   expect(await emitidos()).toEqual([]);
 
   // Boleta en un solo paso, con el vuelto a la vista.
@@ -54,7 +82,7 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   expect(await accesibilidad(page)).toEqual([]);
   await page.screenshot({ path: info.outputPath("elegir.png"), fullPage: true });
   await boton(page).click();
-  await expect(h1(page)).toHaveText("V-000002");
+  await expect(h1(page)).toHaveText("V-000004");
   await expect(page.getByText(/Boleta B001-1 aceptada por SUNAT\. Es de prueba/)).toBeVisible();
   await expect(page.getByText(/Entrega de vuelto S\/\s?10\.30/)).toBeVisible();
   expect(await emitidos()).toMatchObject([{ tipo_de_comprobante: 2, numero: 1, total: "89.70" }]);
@@ -71,7 +99,7 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   await page.getByLabel(/^RUC/).fill("20600695771");
   await boton(page).click();
   await expect(page.getByText(/necesita la dirección del cliente/).first()).toBeVisible();
-  expect(await ventas()).toBe(2);
+  expect(await ventas()).toBe(4);
   await page.getByLabel(/^Dirección/).fill("Av. Uno 123");
   await boton(page).click();
   await expect(page.getByText(/Factura F001-1 aceptada por SUNAT/)).toBeVisible();
@@ -101,7 +129,7 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   await expect(page.getByText(/Ya había llegado en el intento anterior/)).toBeVisible();
   await expect(page.getByText(/Boleta B001-3 aceptada por SUNAT/)).toBeVisible();
   expect(await emitidos()).toHaveLength(4);
-  expect(await ventas()).toBe(5);
+  expect(await ventas()).toBe(7);
 
   // En dólares no se ofrece, y en el celular nada se sale de la pantalla.
   await page.setViewportSize({ width: 360, height: 740 });
