@@ -32,7 +32,7 @@ async function pedir<T>(ruta: string, cuerpo?: object, metodo = "POST"): Promise
 /** Suscripción mensual sin plan asociado, pendiente hasta que la persona registre su medio de pago. */
 export async function crearSuscripcion(c: { id: string; importe: number; moneda: string; plan: string; correo: string }) {
   const s = await pedir<Suscripcion>("/preapproval", {
-    payer_email: c.correo, reason: `DeveloClick Business: ${c.plan}`.slice(0, 60), external_reference: c.id, status: "pending",
+    payer_email: c.correo, reason: `DeveloClick, plan ${c.plan}`.slice(0, 60), external_reference: c.id, status: "pending",
     back_url: `${SITE_URL}/dashboard/suscripcion?pago=recibido`,
     auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: c.importe, currency_id: c.moneda },
   });

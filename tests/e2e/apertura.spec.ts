@@ -16,6 +16,7 @@ test("de la web al registro, y del Yape informado al plan activo", async ({ page
   await page.getByRole("link", { name: "Elegir plan" }).click();
 
   const informar = async () => {
+    await page.getByLabel("Qué pagaste").selectOption({ label: "Negocio, 1 año: S/ 1,090.00" });
     await page.getByLabel("Número de operación").fill(operacion);
     await page.getByRole("button", { name: "Ya pagué" }).click();
     await expect(page.getByText(/Estamos revisando tu pago/)).toBeVisible();
@@ -52,7 +53,9 @@ test("de la web al registro, y del Yape informado al plan activo", async ({ page
   await expect(pago).toHaveCount(0);
   await page.reload();
   await expect(page.getByText(/^Activo hasta/)).toBeVisible();
+  await expect(page.getByText(/S\/\s1,090\.00 por Yape/).first()).toBeVisible();
   await expect(page.getByText(/^Confirmado, hasta/)).toBeVisible();
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/p-plan.png`, fullPage: true });
   await page.setViewportSize({ width: 375, height: 780 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

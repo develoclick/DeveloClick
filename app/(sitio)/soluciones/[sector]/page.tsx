@@ -55,7 +55,7 @@ export default async function PaginaSector({ params }: Props) {
       <section className="border-y border-borde bg-fondo seccion">
         <div className="contenedor">
           <h2 className="titulo-2">Empieza por una y suma las demás</h2>
-          <p className="mt-4 max-w-[58ch] text-gris">Cada aplicación funciona sola. Juntas comparten productos, clientes y stock.</p>
+          <p className="mt-4 max-w-[58ch] text-gris">Todas vienen en el mismo plan y comparten productos, clientes y stock.</p>
           <div className="mt-10 grid gap-5 md:grid-cols-2">{APPS.map((a) => <TarjetaApp key={a.slug} app={a} />)}</div>
         </div>
       </section>

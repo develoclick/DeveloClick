@@ -112,7 +112,7 @@ export const APPS: App[] = [
       "Arma la cotización con los precios de tu catálogo, descárgala en PDF con tu logo y mira en una lista cuáles esperan respuesta y cuáles están por vencer.",
     tituloSeo: "Software de cotizaciones y presupuestos para pymes",
     descripcionSeo:
-      "Haz cotizaciones en PDF con tu logo, impuestos, descuentos y vencimiento, y dales seguimiento. Úsala sola o con tu inventario. Desde S/ 45 al mes.",
+      "Haz cotizaciones en PDF con tu logo, impuestos, descuentos y vencimiento, y dales seguimiento. Toma los precios de tu inventario. Desde S/ 45 al mes.",
     problema: [
       "Cada cotización empieza copiando la anterior, con el riesgo de dejar el nombre o el precio de otro cliente.",
       "Nadie recuerda qué cotizaciones se enviaron la semana pasada ni cuáles están por vencer.",
@@ -141,7 +141,7 @@ export const APPS: App[] = [
       "No reserva stock al aceptarse. Con Clientes y ventas la conviertes en venta y el stock se descuenta ahí.",
     ],
     preguntas: [
-      { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes las líneas a mano. Con Inventario, además, buscas tus productos y ves el stock." },
+      { p: "¿Tengo que cargar mis productos primero?", r: "No. Puedes escribir las líneas a mano. Si los cargas en Inventario, los buscas y ves el stock." },
       { p: "¿Puedo cotizar en dólares?", r: "Sí, en la moneda de tu empresa o en dólares. No convierte precios: el tipo de cambio lo decides tú." },
       { p: "¿Qué pasa si el cliente pide un cambio?", r: "Creas una nueva versión con el mismo número. Al emitirla reemplaza a la anterior, que se conserva para consulta." },
       { p: "¿Puedo poner mis condiciones y mi cuenta bancaria?", r: "Sí. Las escribes una vez en los ajustes y aparecen en cada cotización nueva, donde puedes cambiarlas." },
@@ -196,8 +196,8 @@ export const APPS: App[] = [
       ...(FACTURA_ELECTRONICA ? ["La nota de crédito por una devolución parcial se hace en el panel de Nubefact."] : []),
     ],
     preguntas: [
-      { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes a mano lo que vendes. Con Inventario, además, buscas tus productos y el stock se descuenta." },
-      { p: "¿Puedo vender al crédito?", r: "Sí, si también tienes Cuentas por cobrar: el saldo pasa allí con su fecha de vencimiento." },
+      { p: "¿Tengo que cargar mis productos primero?", r: "No. Puedes escribir a mano lo que vendes. Si los cargas en Inventario, los buscas y el stock se descuenta." },
+      { p: "¿Puedo vender al crédito?", r: "Sí. El saldo pasa a Cuentas por cobrar con su fecha de vencimiento." },
       { p: "¿Puedo cerrar la caja del día?", r: "Sí. Abres con tu sencillo, anotas gastos y retiros, y al cerrar escribes cuánto contaste. El dueño y los administradores ven si sobró o faltó." },
       { p: "¿Imprime tickets?", r: "Sí. Abres el ticket de 80 mm en PDF y lo imprimes desde el navegador, con cualquier impresora que tengas instalada en tu equipo. No reemplaza a la boleta o factura." },
       { p: "¿Mis vendedores ven mis costos?", r: "No, salvo que tú lo permitas. También decides cuánto pueden rebajar." },
@@ -276,48 +276,46 @@ export type Plan = {
 
 export const DIAS_PRUEBA = 14;
 
+/** Quien paga el año paga 10 meses y usa 12. La misma cuenta está en `report_payment`. */
+export const MESES_DEL_ANUAL = 10;
+export const totalDe = (p: { pen: number }, meses: number) => p.pen * (meses === 12 ? MESES_DEL_ANUAL : meses);
+
 export const PLANES: Plan[] = [
   {
-    id: "inventario",
-    nombre: "Una aplicación",
+    id: "basico",
+    nombre: "Básico",
     usd: 12,
     pen: 45,
     usuarios: 2,
     productos: 1000,
-    para: "Para resolver una sola cosa: inventario, cotizaciones, ventas o cobranzas.",
-    incluye: ["1 aplicación, la que elijas", "2 usuarios", "1,000 productos con Inventario", "Exportación a Excel y CSV", "Soporte por correo"],
+    para: "Para el negocio que atiende el dueño, solo o con una persona más.",
+    incluye: ["Todas las aplicaciones", "2 usuarios", "1,000 productos", "Exportación a Excel y CSV", "Soporte por correo"],
   },
   {
     id: "business",
-    nombre: "Business",
+    nombre: "Negocio",
     usd: 29,
     pen: 109,
     usuarios: 5,
     productos: 10000,
-    para: "Para un equipo que quiere que inventario, cotizaciones, ventas y cobranzas compartan datos.",
-    incluye: ["Todas las aplicaciones publicadas", "5 usuarios", "10,000 productos", "Exportación a Excel y CSV", "Soporte por correo"],
-  },
-  {
-    id: "pro",
-    nombre: "Pro",
-    usd: 79,
-    pen: 289,
-    usuarios: 20,
-    productos: 50000,
-    para: "Para equipos grandes que quieren que los acompañemos al empezar.",
-    incluye: ["Todas las aplicaciones publicadas", "20 usuarios", "50,000 productos", "Carga inicial de productos hecha por nosotros", "Sesión de capacitación por videollamada"],
+    para: "Para el negocio con vendedores, almacén y un catálogo grande.",
+    incluye: ["Todas las aplicaciones", "5 usuarios", "10,000 productos", "Exportación a Excel y CSV", "Soporte por correo"],
   },
 ];
+
+/** Lo que cuesta emitir con Nubefact, que se contrata aparte. Publicado en su web el día indicado. */
+export const NUBEFACT = { mes: 70, anio: 700, documentos: 500, fecha: "28 de diciembre de 2026", url: "https://www.nubefact.com/precios" };
 
 /** Meta interna de ingreso mensual por suscripciones, en dólares. No es un pronóstico. */
 export const META_MRR = 5000;
 
-/** Lo que el equipo puede activar: «Una aplicación» existe en la base con cada aplicación por separado. */
+/** Lo que el equipo puede activar. Pro no se publica: se cotiza a quien necesita más usuarios o productos. */
 export const PLANES_ASIGNABLES = [
-  ...[["inventario", "Inventario"], ["cotizaciones", "Cotizaciones"], ["ventas", "Clientes y ventas"], ["cuentas-por-cobrar", "Cuentas por cobrar"]]
-    .map(([id, app]) => ({ id, nombre: `Una aplicación (${app})`, usd: PLANES[0].usd, pen: PLANES[0].pen })),
-  ...PLANES.slice(1).map(({ id, nombre, usd, pen }) => ({ id, nombre, usd, pen })),
+  ...PLANES.map(({ id, nombre, usd, pen }) => ({ id, nombre, usd, pen })),
+  { id: "pro", nombre: "Pro (a medida)", usd: 79, pen: 289 },
 ];
+/** Los planes de «Una aplicación» ya no se venden, pero pueden aparecer en el historial. */
+export const nombreDePlan = (id: string) => PLANES_ASIGNABLES.find((p) => p.id === id)?.nombre ?? "Una aplicación (plan anterior)";
 
 export type Sector = {
   slug: string;
@@ -332,7 +330,7 @@ export type Sector = {
   preguntas: { p: string; r: string }[];
 };
 
-const PRECIO_SECTOR = `Desde S/ ${PLANES[0].pen} al mes por empresa con una aplicación y ${PLANES[0].usuarios} usuarios. Con todas las aplicaciones, ${PLANES[1].usuarios} usuarios y hasta ${PLANES[1].productos.toLocaleString("en-US")} productos, S/ ${PLANES[1].pen}. Hay ${DIAS_PRUEBA} días de prueba sin tarjeta.`;
+const PRECIO_SECTOR = `Desde S/ ${PLANES[0].pen} al mes por empresa, con todas las aplicaciones, ${PLANES[0].usuarios} usuarios y ${PLANES[0].productos.toLocaleString("en-US")} productos. Con ${PLANES[1].usuarios} usuarios y hasta ${PLANES[1].productos.toLocaleString("en-US")} productos, S/ ${PLANES[1].pen}. Hay ${DIAS_PRUEBA} días de prueba sin tarjeta.`;
 
 export const SECTORES: Sector[] = [
   {

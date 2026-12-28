@@ -180,6 +180,10 @@ test("contacto: valida, guarda con origen y no se puede leer desde fuera", async
 test("antes de pagar se ve quién vende, el precio final y el Libro de Reclamaciones", async ({ page }) => {
   await page.goto("/precios");
   await expect(page.getByText("con impuestos incluidos")).toBeVisible();
+  await expect(page.getByText("O S/ 1,090 al año: pagas 10 meses y usas 12.")).toBeVisible();
+  await expect(page.getByRole("row", { name: "Total al mes S/ 115 S/ 179" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/p-precios-${page.viewportSize()!.width}.png`, fullPage: true });
   await expect(page.getByRole("link", { name: "Libro de Reclamaciones" })).toHaveAttribute("href", "https://libro.prueba.test/");
   await page.goto("/terminos");
   await expect(page.getByText("DeveloClick es un servicio de Vendedor de prueba, RUC 10000000000, Perú.")).toBeVisible();

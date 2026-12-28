@@ -87,11 +87,11 @@ const PASOS = [
 const FAQ = [
   { p: "¿Necesito instalar algo o comprar un equipo?", r: "No. Funciona en el navegador del celular, la tablet o la computadora que ya tienes. Sí necesitas internet." },
   { p: "¿Cuánto demoro en empezar?", r: "Depende de tu lista. Si la tienes en Excel, la pegas y ves los errores marcados antes de guardar. También puedes empezar solo con una familia de productos." },
-  { p: "¿Tengo que contratar todas las aplicaciones?", r: "No. Puedes contratar solo la que necesitas y sumar otras después sin volver a cargar tus datos." },
+  { p: "¿Tengo que usar todas las aplicaciones?", r: "No. Vienen todas en tu plan, pero puedes empezar con una y usar las demás cuando las necesites, con los mismos datos." },
   { p: "¿Emiten facturas electrónicas de SUNAT?", r: FACTURA_ELECTRONICA ? "Sí, en soles y desde Clientes y ventas. Necesitas tu propia cuenta de Nubefact, que se contrata y paga aparte. No cubre detracciones, percepciones, exportación ni guías de remisión." : "Todavía no. Nuestras aplicaciones conviven con el sistema con el que hoy emites tus comprobantes. Estamos preparando la emisión desde Clientes y ventas y la anunciaremos cuando esté probada." },
   { p: "¿Qué significa acceso anticipado?", r: PLATAFORMA_ACTIVA ? "Que la aplicación ya funciona y puedes usarla, pero es nueva y mejora seguido con lo que nos cuentan sus primeros negocios." : "Que la aplicación funciona, pero abrimos cuentas de a poco para acompañar a cada negocio en la puesta en marcha." },
   { p: "¿Quién ve mis datos?", r: "Solo las personas que tú invitas. La separación entre empresas se aplica en la base de datos, no solo en la pantalla." },
-  { p: "¿Hay contrato de permanencia?", r: "No. El pago es mensual y puedes cancelar cuando quieras; conservas el acceso hasta terminar el mes pagado." },
+  { p: "¿Hay contrato de permanencia?", r: "No. Pagas mes a mes y cancelas cuando quieras; conservas el acceso hasta terminar lo pagado. Si prefieres, pagas el año: 10 meses por 12." },
 ];
 
 export default function Inicio() {
@@ -143,7 +143,7 @@ export default function Inicio() {
       <section className="bg-fondo seccion">
         <div className="contenedor">
           <h2 className="titulo-2 max-w-[22ch]">Cuatro aplicaciones para manejar tu negocio.</h2>
-          <p className="entrada mt-4 max-w-[58ch]">Contrata solo la que necesitas. Cuando sumas otra, tus productos y clientes ya están ahí.</p>
+          <p className="entrada mt-4 max-w-[58ch]">Vienen todas en tu plan y comparten productos y clientes. Empieza por la que más te urge.</p>
           <div className="mt-12">
             <Recorrido pasos={APPS.map((a) => ({
               id: a.slug, nombre: a.nombre, resumen: a.resumen, icono: <IconoApp icono={a.icono} />,

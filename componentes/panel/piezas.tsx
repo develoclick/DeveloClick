@@ -45,7 +45,7 @@ export const td = "px-3 py-3 align-top first:pl-5 last:pr-5";
 
 export function TablaMovimientos({ movimientos, conProducto }: { movimientos: Movimiento[]; conProducto?: boolean }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" aria-label="Movimientos" tabIndex={0}>
       <table className="w-full text-[0.9375rem]">
         <thead className="border-b border-borde"><tr>
           <th scope="col" className={th}>Fecha</th>

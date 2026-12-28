@@ -14,6 +14,7 @@ El cobro con Mercado Pago está **construido y apagado**: sin sus claves, la pan
 - Prueba de 14 días con plan Business, una sola vez por usuario.
 - Al vencer, los datos se conservan y no se pueden usar hasta reactivar.
 - Con varios planes vigentes se aplica el límite más alto.
+- Se venden Básico y Negocio, ambos con todas las aplicaciones (`plans.is_public`). Los demás solo los activa el equipo.
 - Al bajar de plan no se borra nada; solo se impide agregar por encima del límite.
 
 ## Mercado Pago
@@ -27,6 +28,8 @@ Suscripción mensual en soles, sin plan asociado. Código en `modulos/pagos`.
 5. `apply_subscription_payment` activa el plan por un mes más tres días de margen. Un aviso repetido no hace nada; un importe distinto se guarda sin activar.
 
 Volver a la página después de pagar no activa nada.
+
+Solo cobra cada mes: su documentación no confirma el cobro anual, y renovar un año sin aviso invita a contracargos. Quien ya pagó por adelantado un plan igual o mayor no puede empezar otro cobro hasta su última semana (`plan_pagado`).
 
 Cada enlace queda atado al correo con que se pidió. Al volver a pagar se anula el enlace sin usar y se crea otro; si ya estaba autorizado, no se abre un segundo pago. Si Mercado Pago no confirma la anulación, se sigue con el mismo enlace.
 
@@ -52,7 +55,8 @@ Funciona sin Mercado Pago. Aparece al definir `DATOS_DE_PAGO`.
 1. El propietario o administrador paga por fuera e informa plan, meses y número de operación (`report_payment`). No activa nada.
 2. Llega un correo a `AVISOS_EMAIL` y el pago aparece en `/admin`.
 3. El equipo confirma **solo al ver el dinero en su cuenta** (`review_payment`), o lo rechaza con un motivo que ve el cliente.
-4. Los meses se suman al final de la prueba o del plan vigente. Una operación confirmada no se puede reutilizar.
+4. Los meses se suman al final de la prueba o del plan vigente, si es igual o mayor. Al subir de Básico a Negocio, el tiempo sin usar se convierte según el precio: 109 días de Básico son 45 de Negocio. Al bajar, primero se termina el mayor.
+5. Doce meses cuestan diez. Una operación confirmada no se puede reutilizar.
 
 No se renueva solo ni emite comprobante: eso se hace por fuera.
 

@@ -31,6 +31,6 @@ Regla: no se acepta trabajo a medida que no termine en el producto, salvo para c
 | Riesgo | Respuesta |
 | --- | --- |
 | Los sistemas de facturación ya incluyen inventario | Validar en entrevistas antes de construir más |
-| Ingresos bajos por cliente | Segunda aplicación y plan Business |
+| Ingresos bajos por cliente | Plan Negocio y pago anual |
 | Una sola persona atiende todo | Importación sin ayuda y límites claros de soporte |
 | Prometer de más | Lo que está en desarrollo se etiqueta así en toda la web |

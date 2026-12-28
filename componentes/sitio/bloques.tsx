@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BotonEnlace } from "@/componentes/ui/boton";
-import { DIAS_PRUEBA, ETIQUETA_ESTADO, PLANES, type App, type Estado } from "@/lib/catalogo";
+import { DIAS_PRUEBA, ETIQUETA_ESTADO, PLANES, totalDe, type App, type Estado } from "@/lib/catalogo";
 import { clases } from "@/lib/clases";
 import { accionPrincipal, SITE_EMAIL } from "@/lib/site";
 import { Anillos } from "./anillos";
@@ -73,18 +73,18 @@ export function Preguntas({ items }: { items: { p: string; r: string }[] }) {
 export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
   return (
     <div>
-      <div className="grid gap-5 lg:grid-cols-3 lg:gap-0">
+      <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2 md:gap-0">
         {PLANES.map((p, i) => {
           const central = i === 1;
           return (
-            <div key={p.id} className={clases("flex flex-col rounded-panel p-6 sm:p-8", central ? "oscuro relative shadow-captura lg:z-10 lg:py-13" : "border border-borde-fuerte bg-white lg:my-5", i === 0 && "lg:rounded-r-none lg:border-r-0", i === 2 && "lg:rounded-l-none lg:border-l-0")}>
+            <div key={p.id} className={clases("flex flex-col rounded-panel p-6 sm:p-8", central ? "oscuro relative shadow-captura md:z-10 md:py-13" : "border border-borde-fuerte bg-white md:my-5 md:rounded-r-none md:border-r-0")}>
               <H className="titulo-3">{p.nombre}</H>
-              <p className="mt-2 min-h-12 text-[0.9375rem] text-gris lg:min-h-18">{p.para}</p>
+              <p className="mt-2 min-h-12 text-[0.9375rem] text-gris">{p.para}</p>
               <p className="mt-6 flex items-baseline gap-2">
                 <span className="text-5xl font-semibold tracking-[-0.04em] tabular-nums">S/ {p.pen}</span>
                 <span className="text-gris">al mes</span>
               </p>
-              <p className="mt-2 text-sm text-gris">Por empresa. Unos US$ {p.usd}.</p>
+              <p className="mt-2 text-sm text-gris">Por empresa. O S/ {totalDe(p, 12).toLocaleString("en-US")} al año: pagas 10 meses y usas 12.</p>
               <ul className="mt-6 mb-8 space-y-2.5 text-[0.9375rem]">
                 {p.incluye.map((x) => (
                   <li key={x} className="flex gap-2.5"><Check aria-hidden className={clases("mt-1 size-4 shrink-0", central ? "text-white" : "text-verde")} />{x}</li>
@@ -95,8 +95,8 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
           );
         })}
       </div>
-      <p className="mt-6 max-w-[75ch] text-sm text-gris">
-        Precios de lanzamiento. Se paga en soles y ese es el precio final, con impuestos incluidos. {DIAS_PRUEBA} días de prueba sin tarjeta. Incluye Inventario, Cotizaciones, Clientes y ventas, y Cuentas por cobrar. Las próximas se suman a Business y Pro cuando estén listas.
+      <p className="mx-auto mt-6 max-w-4xl text-sm text-gris">
+        Precios de lanzamiento. Se paga en soles y ese es el precio final, con impuestos incluidos. {DIAS_PRUEBA} días de prueba sin tarjeta. Los dos planes incluyen Inventario, Cotizaciones, Clientes y ventas, y Cuentas por cobrar. ¿Más de {PLANES[1].usuarios} usuarios? <Link href="/contacto?app=implementacion" className="underline underline-offset-4">Pídenos una cotización</Link>.
       </p>
     </div>
   );

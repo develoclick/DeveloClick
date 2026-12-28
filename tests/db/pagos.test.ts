@@ -51,7 +51,7 @@ it("del intento de compra a la renovación, el fallo de cobro y la baja", async 
   expect((await sub("pre-1")).dias).toBeLessThan(35);
   expect((await db.query("select 1 from public.subscriptions where org_id = $1 and status = 'trialing'", [org])).rows).toEqual([]);
   await expect(iniciar(ana, org, "business")).rejects.toThrow("ya_suscrito");
-  await expect(iniciar(ana, org, "inventario")).rejects.toThrow("ya_suscrito");
+  await expect(iniciar(ana, org, "basico")).rejects.toThrow("ya_suscrito");
 
   await servidor("select public.sync_subscription('pre-1', 'past_due')");
   expect((await sub("pre-1")).status).toBe("past_due");
@@ -62,16 +62,25 @@ it("del intento de compra a la renovación, el fallo de cobro y la baja", async 
   const fin = await sub("pre-1");
   expect(fin.status).toBe("canceled");
   expect(fin.dias).toBeGreaterThan(55); // conserva lo pagado
-  expect((await iniciar(ana, org, "pro")).amount).toBe(289);
+  expect((await iniciar(ana, org, "basico")).amount).toBe(45);
 });
 
-it("una app suelta se suma a otra, pero no a un plan completo", async () => {
-  const u = await crearUsuario(db, "suelta@a.test"), o = await crearEmpresa(db, u, "Suelta");
-  const c = await iniciar(u, o, "ventas");
-  await servidor("select public.attach_checkout($1, 'pre-s', 'x')", [c.id]);
-  expect(await cobrar("pre-s", "pago-s", 45)).toBe("aplicado");
-  await expect(iniciar(u, o, "ventas")).rejects.toThrow("ya_suscrito");
+it("solo se venden los dos planes publicados, y ambos traen todas las aplicaciones", async () => {
+  const u = await crearUsuario(db, "planes@a.test"), o = await crearEmpresa(db, u, "Planes");
+  for (const p of ["inventario", "cotizaciones", "ventas", "cuentas-por-cobrar", "pro"]) await expect(iniciar(u, o, p)).rejects.toThrow("no_encontrado");
+  const c = await iniciar(u, o, "basico");
+  await servidor("select public.attach_checkout($1, 'pre-b', 'x')", [c.id]);
+  expect(await cobrar("pre-b", "pago-b", 45)).toBe("aplicado");
+  expect((await como(db, u, "select public.org_access($1) a", [o]))[0].a).toMatchObject({ apps: ["cotizaciones", "cuentas-por-cobrar", "inventario", "ventas"], max_users: 2, max_products: 1000 });
   await expect(iniciar(u, o, "business")).rejects.toThrow("ya_suscrito");
-  expect((await iniciar(u, o, "cuentas-por-cobrar")).amount).toBe(45);
   expect(await como(db, beto, "select 1 from public.checkouts where org_id = $1 union all select 1 from public.subscription_payments where org_id = $1", [o])).toEqual([]);
+});
+
+it("quien pagó por adelantado no paga otra vez hasta la última semana, pero puede subir de plan", async () => {
+  const u = await crearUsuario(db, "anual@a.test"), o = await crearEmpresa(db, u, "Anual");
+  await db.query("update public.subscriptions set status = 'active', plan_id = 'basico', current_period_end = now() + interval '200 days' where org_id = $1", [o]);
+  await expect(iniciar(u, o, "basico")).rejects.toThrow("plan_pagado");
+  expect((await iniciar(u, o, "business")).amount).toBe(109);
+  await db.query("update public.subscriptions set current_period_end = now() + interval '5 days' where org_id = $1", [o]);
+  expect((await iniciar(u, o, "basico")).amount).toBe(45);
 });

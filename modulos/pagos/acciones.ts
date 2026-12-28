@@ -82,14 +82,15 @@ export async function informarPago(_: Estado, datos: FormData): Promise<Estado> 
   const { supabase, empresa } = await exigirEmpresa();
   if (!DATOS_DE_PAGO.length) return { ok: false, mensaje: "Esta forma de pago no está activa." };
   const r = z.object({
-    plan: z.string().min(1).max(40), meses: z.enum(MESES), metodo: z.enum(Object.keys(METODOS_MANUALES) as (keyof typeof METODOS_MANUALES)[]),
+    compra: z.string().regex(new RegExp(`^[a-z-]{1,40}:(${MESES.join("|")})$`), "Elige qué pagaste"), metodo: z.enum(Object.keys(METODOS_MANUALES) as (keyof typeof METODOS_MANUALES)[]),
     operacion: z.string().trim().min(4, "Escribe el número de operación").max(60),
   }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
-  const { data, error } = await supabase.rpc("report_payment", { p_org: empresa.id, p_plan: r.data.plan, p_months: Number(r.data.meses), p_method: r.data.metodo, p_reference: r.data.operacion });
+  const [plan, meses] = r.data.compra.split(":");
+  const { data, error } = await supabase.rpc("report_payment", { p_org: empresa.id, p_plan: plan, p_months: Number(meses), p_method: r.data.metodo, p_reference: r.data.operacion });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   const p = data as { amount: number; plan: string };
-  await enviarCorreo({ para: CORREO_EQUIPO, asunto: `Pago por confirmar: ${empresa.name}`, texto: `${empresa.name} informó S/ ${p.amount} por ${METODOS_MANUALES[r.data.metodo]}, operación ${r.data.operacion}. Plan: ${p.plan}, ${r.data.meses} mes(es).\n\nConfírmalo solo cuando veas el dinero en tu cuenta:\n${SITE_URL}/admin` });
+  await enviarCorreo({ para: CORREO_EQUIPO, asunto: `Pago por confirmar: ${empresa.name}`, texto: `${empresa.name} informó S/ ${p.amount} por ${METODOS_MANUALES[r.data.metodo]}, operación ${r.data.operacion}. Plan: ${p.plan}, ${meses} mes(es).\n\nConfírmalo solo cuando veas el dinero en tu cuenta:\n${SITE_URL}/admin` });
   revalidatePath("/dashboard/suscripcion");
   return { ok: true, mensaje: "Recibimos los datos. Activamos tu plan al confirmar el pago y te avisamos por correo." };
 }

@@ -107,6 +107,14 @@ Publicado el 28/12/2026, con la migración `20261229000001_ferreteria` aplicada 
 
 El 28/12/2026 pasaron las 250 pruebas de base y unidades y las 51 de navegador, con Postgres embebido y el emulador, no con Supabase real. Sin probar: dos personas comprando o devolviendo a la vez, y la nota de crédito tras devolver todo con Nubefact real.
 
+## Precios (28 de diciembre)
+
+Dos planes con todas las aplicaciones, pago anual de 10 meses por 12 y costo total con Nubefact a la vista. Razones e hipótesis en [pricing-strategy.md](docs/business/pricing-strategy.md); reglas en [subscriptions.md](docs/architecture/subscriptions.md).
+
+Publicado el 28/12/2026, con la migración `20261230000001_precios` aplicada antes que la web.
+
+Para que el cliente informe el pago anual desde su cuenta falta `DATOS_DE_PAGO` en Vercel. Sin ella, la web pide escribir por correo. Pasaron 255 pruebas de base y cálculos y las 51 de navegador, con el emulador y sin dinero real.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

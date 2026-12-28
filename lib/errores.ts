@@ -46,6 +46,7 @@ const MENSAJES: Record<string, string> = {
   comprobante_ya_existe: "Esta venta ya tiene otro tipo de comprobante en curso.",
   comprobante_no_emitido: "Primero tiene que existir una factura o boleta emitida.",
   numero_repetido: "Ese número ya se usó. Corrige el siguiente número en la configuración de facturación.",
+  plan_pagado: "Tu plan ya está pagado por adelantado. Podrás pasar al cobro mensual en su última semana.",
   reporte_invalido: "Revisa el número de operación: entre 4 y 40 letras o números.",
   reporte_pendiente: "Ya informaste un pago y lo estamos revisando.",
   reporte_revisado: "Este pago ya se revisó.",

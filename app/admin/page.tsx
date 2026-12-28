@@ -21,18 +21,18 @@ export default async function Interno() {
   const { data, error } = await supabase.rpc("admin_overview");
   if (error) throw new Error("No se pudo leer el resumen");
   const r = data as Resumen, mrr = Number(r.mrr);
-  // Sin clientes todavía se estima con Business; después, con lo que pagan de verdad.
+  // Sin clientes todavía se estima con Negocio; después, con lo que pagan de verdad.
   const medio = r.paying ? mrr / r.paying : PLANES[1].usd;
   const faltan = Math.max(0, Math.ceil((META_MRR - mrr) / medio));
   const cifras = [["Pagan", r.paying], ["En prueba", r.trials], ["Altas en 30 días", r.signups_30d], ["Con uso en 7 días", r.active_7d]] as const;
   return (
     <>
-      <Encabezado titulo="Resumen" descripcion="Ingreso mensual a precio de lista, sin impuestos ni comisiones." />
+      <Encabezado titulo="Resumen" descripcion="Ingreso mensual a precio de lista, sin descontar impuestos ni comisiones. Un pago anual cuenta como 10 de 12 meses." />
       <Panel>
         <div className="p-5">
           <p className="text-3xl font-semibold tabular-nums">US$ {cantidad(mrr)} <span className="text-base font-normal text-gris">de US$ {cantidad(META_MRR)} al mes</span></p>
           <div role="progressbar" aria-label="Avance hacia la meta mensual" aria-valuenow={Math.min(mrr, META_MRR)} aria-valuemin={0} aria-valuemax={META_MRR} className="mt-4 h-2 overflow-hidden rounded-full bg-borde"><div className="h-full bg-rojo" style={{ width: `${Math.min(100, (mrr / META_MRR) * 100)}%` }} /></div>
-          <p className="mt-3 text-gris">{faltan ? `Faltan unos ${cantidad(faltan)} clientes de US$ ${cantidad(Math.round(medio))} al mes${r.paying ? ", tu promedio actual" : ", el precio de Business"}.` : "Meta alcanzada."}</p>
+          <p className="mt-3 text-gris">{faltan ? `Faltan unos ${cantidad(faltan)} clientes de US$ ${cantidad(Math.round(medio))} al mes${r.paying ? ", tu promedio actual" : ", el precio de Negocio"}.` : "Meta alcanzada."}</p>
         </div>
         <dl className="grid border-t border-borde sm:grid-cols-4">{cifras.map(([t, v], i) => <div key={t} className={`px-5 py-4 ${i ? "border-t border-borde sm:border-t-0 sm:border-l" : ""}`}><dt className="text-sm text-gris">{t}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{cantidad(v)}</dd></div>)}</dl>
       </Panel>

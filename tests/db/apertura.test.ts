@@ -1,5 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
-import { beforeAll, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import { MESES_DEL_ANUAL, PLANES, totalDe } from "@/lib/catalogo";
 import { como, crearBase, crearEmpresa, crearUsuario, sumarMiembro } from "./ayuda";
 
 let db: PGlite, ana: string, eva: string, beto: string, jefe: string, org: string, orgB: string;
@@ -81,4 +82,58 @@ it("avisos: una vez por vencimiento, y no a quien ya informó su pago o tiene ot
   expect(await avisos()).toMatchObject([{ org_id: orgB, kind: "vencido" }]);
   await db.query("update public.subscriptions set current_period_end = now() - interval '9 days' where org_id = $1", [orgB]);
   expect(await avisos()).toEqual([]);
+});
+
+describe("año adelantado y cambio de plan", () => {
+  const nueva = async (n: string) => { const u = await crearUsuario(db, `${n}@c.test`), o = await crearEmpresa(db, u, n); await db.query("update public.subscriptions set status = 'expired' where org_id = $1", [o]); return [u, o] as const; };
+  let op = 0;
+  const pagar = async (u: string, o: string, plan: string, meses: number) => { const r = await informar(u, o, `OP-${++op}000`, plan, meses); return { ...r, ...(await revisar(jefe, r.id, true)) }; };
+
+  it("el año cuesta 10 meses, igual en la web y en la base", async () => {
+    const [u, o] = await nueva("importes");
+    for (const p of PLANES) for (const m of [1, 3, 6, 12]) {
+      const r = await informar(u, o, `IM-${p.id.slice(0, 3)}${m}`, p.id, m);
+      expect(Number(r.amount)).toBe(totalDe(p, m));
+      await revisar(jefe, r.id, false, "Prueba");
+    }
+    expect(totalDe(PLANES[1], 12)).toBe(109 * MESES_DEL_ANUAL);
+    await expect(informar(u, o, "PRO1", "pro")).rejects.toThrow("no_encontrado");
+  });
+
+  it("da 12 meses y cuenta como 10 en el ingreso mensual", async () => {
+    const [u, o] = await nueva("anio"), antes = Number((await resumen()).mrr);
+    await pagar(u, o, "business", 12);
+    const [s] = await vigentes(o);
+    expect(s.dias).toBeGreaterThanOrEqual(365);
+    expect(s.dias).toBeLessThanOrEqual(366);
+    expect(Number((await resumen()).mrr) - antes).toBeCloseTo((29 * 10) / 12, 1);
+  });
+
+  it("al subir de plan, lo pagado sin usar se convierte en días del mayor", async () => {
+    const [u, o] = await nueva("sube");
+    await pagar(u, o, "basico", 12);
+    const [b] = await vigentes(o);
+    await pagar(u, o, "business", 1);
+    const v = await vigentes(o);
+    expect(v).toMatchObject([{ plan_id: "business", status: "active" }]);
+    const esperado = (b.dias * 45) / 109;
+    expect(v[0].dias).toBeGreaterThanOrEqual(Math.floor(esperado + 28) - 1);
+    expect(v[0].dias).toBeLessThanOrEqual(Math.ceil(esperado + 31) + 1);
+  });
+
+  it("al bajar, primero se termina el mayor; y volver a subir no cuenta días dos veces", async () => {
+    const [u, o] = await nueva("baja");
+    await pagar(u, o, "business", 3);
+    const n = (await vigentes(o))[0].dias;
+    await pagar(u, o, "basico", 6);
+    const v = await vigentes(o), basico = v.find((x) => x.plan_id === "basico")!;
+    expect(v.find((x) => x.plan_id === "business")!.dias).toBe(n);
+    expect(basico.dias - n).toBeGreaterThanOrEqual(180);
+    await pagar(u, o, "business", 1);
+    const [f, ...mas] = await vigentes(o);
+    expect(mas).toEqual([]);
+    const esperado = n + ((basico.dias - n) * 45) / 109;
+    expect(f.dias).toBeGreaterThanOrEqual(Math.floor(esperado + 28) - 1);
+    expect(f.dias).toBeLessThanOrEqual(Math.ceil(esperado + 31) + 1);
+  });
 });
