@@ -51,3 +51,8 @@ next-env.d.ts
 
 # Enlace local de la CLI de Supabase
 supabase/.temp/
+
+# Anexo interno del manual: el repositorio es público
+/docs/manual/anexo-interno.mjs
+/docs/manual/Anexo-interno-administracion.pdf
+/docs/manual/capturas/admin-*.png
