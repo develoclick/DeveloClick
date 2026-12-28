@@ -17,7 +17,7 @@ export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, con
   const [d, setD] = useState(inicial);
   const [cliente, setCliente] = useState(inicial.cliente);
   const [nuevo, setNuevo] = useState<ClienteNuevo | null>(null);
-  const l = useLineas(inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario, tope });
+  const l = useLineas(inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario, tope, mayorista: !nuevo && Boolean(cliente?.mayorista) });
   const aviso = useRef<HTMLDivElement>(null);
   const e = estado.errores ?? {};
   useEffect(() => { if (estado.mensaje) aviso.current?.scrollIntoView({ block: "center" }); }, [estado]);

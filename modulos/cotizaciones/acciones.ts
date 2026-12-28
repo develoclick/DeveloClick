@@ -8,8 +8,9 @@ import { fechaEn } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
 import { CON_CLIENTES, exigirApp } from "@/lib/sesion";
 import { fallo, opcional, texto, valoresDe, numero, type Estado } from "@/lib/validacion/comun";
-import { listarProductos } from "@/modulos/inventario/datos";
-import { leerAjustes, listarClientes } from "./datos";
+import type { Tarifa } from "@/lib/precios";
+import { listarProductos, tarifaDe } from "@/modulos/inventario/datos";
+import { comoHallado, leerAjustes, listarClientes } from "./datos";
 import { camposCliente, comoCliente, esquemaCotizacion, type EntradaCotizacion } from "./esquema";
 import { logoValido } from "./logo";
 
@@ -116,12 +117,12 @@ export async function guardarLogo(_: Estado, datos: FormData): Promise<Estado> {
   return { ok: true, mensaje: logo ? "Logo guardado." : "Logo retirado." };
 }
 
-export type ProductoHallado = { id: string; nombre: string; sku: string | null; unidad: string; precio: number; costo?: number; stock: number; parecido?: boolean };
+export type ProductoHallado = { id: string; nombre: string; sku: string | null; tarifa: Tarifa; costo?: number; stock: number; parecido?: boolean };
 export async function buscarProductos(q: string): Promise<ProductoHallado[]> {
-  const { supabase, empresa, apps } = await exigirApp("cotizaciones", "ventas");
+  const { supabase, empresa, apps } = await exigirApp("cotizaciones", "ventas", "inventario");
   if (!apps.includes("inventario")) return [];
   const texto = String(q), { productos, parecidos } = await listarProductos(supabase, empresa.id, { q: texto }, 1);
-  const hallados = productos.map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, unidad: p.unit, precio: p.price, costo: p.cost ?? undefined, stock: p.stock, parecido: parecidos }));
+  const hallados = productos.map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, tarifa: tarifaDe(p), costo: p.cost ?? undefined, stock: p.stock, parecido: parecidos }));
   // Un código de barras leído con el lector es ese producto y ningún otro.
   const leido = productos.findIndex((p) => p.barcode && p.barcode === texto.trim());
   if (leido >= 0) return [hallados[leido]];
@@ -129,19 +130,19 @@ export async function buscarProductos(q: string): Promise<ProductoHallado[]> {
   return hallados.sort((a, b) => orden.get(a.id)! - orden.get(b.id)!).slice(0, 8);
 }
 
-export type ClienteHallado = { id: string; nombre: string; detalle: string; parecido?: boolean };
+export type ClienteHallado = { id: string; nombre: string; detalle: string; mayorista: boolean; parecido?: boolean };
 export async function buscarClientes(q: string): Promise<ClienteHallado[]> {
   const { supabase, empresa } = await exigirApp(...CON_CLIENTES);
   const { clientes, parecidos } = await listarClientes(supabase, empresa.id, { q: String(q) }, 1, 8);
-  return clientes.map((c) => ({ id: c.id, nombre: c.name, detalle: [c.tax_id, c.contact].filter(Boolean).join(" · "), parecido: parecidos }));
+  return clientes.map((c) => ({ ...comoHallado(c), parecido: parecidos }));
 }
 
 export async function guardarCliente(_: Estado, datos: FormData): Promise<Estado> {
-  const { supabase, empresa } = await exigirApp(...CON_CLIENTES);
-  const r = z.object({ id: z.uuid().optional(), notas: opcional(4000), ...camposCliente }).safeParse(Object.fromEntries(datos));
+  const { supabase, empresa, tope } = await exigirApp(...CON_CLIENTES);
+  const r = z.object({ id: z.uuid().optional(), notas: opcional(4000), precios: z.enum(["normal", "mayor"]).optional(), ...camposCliente }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
-  const { id, notas, ...c } = r.data;
-  const fila = { ...comoCliente(c), notes: notas ?? null };
+  const { id, notas, precios, ...c } = r.data;
+  const fila = { ...comoCliente(c), notes: notas ?? null, ...(precios && tope === null && { wholesale: precios === "mayor" }) };
   const { data, error } = id
     ? await supabase.from("customers").update(fila).eq("org_id", empresa.id).eq("id", id).select("id")
     : await supabase.from("customers").insert({ org_id: empresa.id, ...fila }).select("id");

@@ -8,7 +8,7 @@ export const TIPOS: Record<TipoComprobante, string> = { 1: "Factura", 2: "Boleta
 export type VentaFacturable = {
   tax_rate: number; tax_included: boolean; subtotal: number; tax: number; total: number;
   cliente: { name: string; tax_id: string | null; address: string | null; email: string | null } | null;
-  lineas: { product_id: string | null; sku: string | null; description: string; unit: string; quantity: number; unit_price: number; discount: number; total: number }[];
+  lineas: { product_id: string | null; sku: string | null; description: string; unit: string; quantity: number; unit_price: number; discount: number; total: number; /** Distinto de 1 si se vendió por caja, rollo u otra presentación. */ factor?: number }[];
   credito?: { importe: number; vence: string };
 };
 export type Comprobante = { tipo: TipoComprobante; serie: string; numero: number; fecha: string; motivo?: string | null; modifica?: { tipo: number; serie: string; numero: number } };
@@ -72,7 +72,7 @@ export function armar(c: Comprobante, v: VentaFacturable, codigoSinImpuesto: num
     descuentos += descuento;
     return {
       unidad_de_medida: !l.product_id && /^serv/i.test(l.unit) ? "ZZ" : "NIU",
-      codigo: l.sku ?? "", descripcion: limpio(l.description, 250), cantidad: String(l.quantity),
+      codigo: l.sku ?? "", descripcion: limpio((l.factor ?? 1) === 1 ? l.description : `${l.description} (${l.unit})`, 250), cantidad: String(l.quantity),
       valor_unitario: unitario(valor), precio_unitario: unitario(v.tax_included ? l.unit_price : l.unit_price * (1 + r)),
       descuento: descuento ? soles(descuento) : "", subtotal: soles(partes[i].base),
       tipo_de_igv: v.tax_rate > 0 ? 1 : codigoSinImpuesto, igv: soles(partes[i].igv), total: soles(partes[i].base + partes[i].igv),

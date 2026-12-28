@@ -15,8 +15,8 @@ export function EstadoDocumentoEtiqueta({ d }: { d: Documento }) {
 export const numeroDe = (d: Pick<Documento, "series" | "number">) => `${d.series}-${d.number}`;
 
 /** Comprobantes electrónicos de una venta, con lo que se puede hacer en cada estado. */
-export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo, escribe, gestiona }: {
-  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; escribe: boolean; gestiona: boolean;
+export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo, devuelto, escribe, gestiona }: {
+  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; devuelto: "nada" | "parte" | "todo"; escribe: boolean; gestiona: boolean;
 }) {
   if (!documentos.length && (!ajustes || externo)) return null;
   const activo = documentos.find((d) => d.type !== 3 && d.is_demo === ajustes?.is_demo && !["rejected", "voided"].includes(d.status));
@@ -41,7 +41,9 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
           </li>
         ))}
       </ul>
-      {ajustes && escribe && vigente && !activo && !externo && (
+      {devuelto === "parte" && (activo || (ajustes && !externo)) && <p className="border-b border-borde p-5 text-sm text-ambar">{activo ? `Hubo una devolución parcial. La nota de crédito por esa parte se hace en el panel de Nubefact, sobre ${numeroDe(activo)}.` : "Esta venta tiene devoluciones. Emite el comprobante en el panel de Nubefact, por lo que quedó."}</p>}
+      {devuelto === "todo" && emitido && !conNota && <p className="border-b border-borde p-5 text-sm text-ambar">Se devolvió toda la venta: falta anular el comprobante con una nota de crédito.</p>}
+      {ajustes && escribe && vigente && !activo && !externo && devuelto === "nada" && (
         <Formulario accion={emitir} className="p-5"><input type="hidden" name="venta" value={venta} />
           <p className="text-sm text-gris">{ajustes.is_demo ? "Tu cuenta de Nubefact está marcada como de prueba: lo que emitas no tiene valor ante SUNAT." : "Se envía a SUNAT con la fecha de hoy. No se puede editar después."}</p>
           <div className="grid grid-cols-2 gap-3"><Enviar name="tipo" value="2" enviando="Emitiendo…">Boleta</Enviar><Enviar name="tipo" value="1" variante="secundario" enviando="Emitiendo…">Factura</Enviar></div>
@@ -55,10 +57,10 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
               <p className="text-sm text-gris">Comunica la baja a SUNAT. Solo se acepta dentro del plazo; si ya pasó, usa la nota de crédito.</p>
               <CampoF id="motivo-baja" name="motivo" etiqueta="Motivo de la baja" maxLength={100} autoComplete="off" /><Enviar variante="peligro" enviando="Enviando…">Comunicar baja</Enviar>
             </Formulario>}
-            <Formulario accion={emitir} className="border-t border-borde pt-5"><input type="hidden" name="venta" value={venta} /><input type="hidden" name="tipo" value="3" />
+            {devuelto !== "parte" && <Formulario accion={emitir} className="border-t border-borde pt-5"><input type="hidden" name="venta" value={venta} /><input type="hidden" name="tipo" value="3" />
               <p className="text-sm text-gris">Anula la operación por el importe total. Para notas parciales usa el panel de Nubefact.</p>
               <CampoF id="motivo-nota" name="motivo" etiqueta="Motivo de la nota" maxLength={100} autoComplete="off" /><Enviar variante="peligro" enviando="Emitiendo…">Emitir nota de crédito</Enviar>
-            </Formulario>
+            </Formulario>}
           </div>
         </details>
       )}

@@ -23,10 +23,21 @@ Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/da
 - El formulario lleva una clave única: enviarlo dos veces registra una venta.
 - El importe lo calcula la base. El vuelto es solo de pantalla y no se guarda.
 
+## Devoluciones
+
+- Devolver una parte o todo, varias veces, desde la ficha. Solo propietario y administradores, con motivo. No se deshace.
+- La venta original no cambia: la devolución se guarda aparte (D-000001) y se resta de ella en listas, reportes, nota y ticket.
+- Por línea se decide si vuelve al stock. Lo dañado no vuelve y su costo sigue contando.
+- Primero baja la deuda; solo lo ya pagado se entrega en dinero, y nunca más de lo recibido. Si sale en efectivo, se descuenta de la caja abierta.
+- Los importes se calculan sobre el acumulado: devolver todo de a poco suma exactamente el total.
+- Con devoluciones ya no se anula la venta, ni se anula un abono si se entregó dinero.
+- **Comprobantes:** con una devolución parcial no se emite boleta, factura ni nota de crédito desde aquí, porque saldrían por el total. Se hacen en el panel de Nubefact y la pantalla lo dice. Si se devolvió todo, la nota de crédito sí sale desde aquí.
+- El reporte las resta del día de la venta, no del día en que se devolvió.
+
 ## Caja
 
 - Se abre con el sencillo, se anotan gastos, retiros e ingresos, y se cierra escribiendo cuánto se contó. Un cierre no se edita.
-- Debe haber = apertura + ventas y abonos en efectivo + ingresos − gastos − lo devuelto por anulaciones.
+- Debe haber = apertura + ventas y abonos en efectivo + ingresos − gastos − lo devuelto por anulaciones y devoluciones.
 - Cada cobro en efectivo queda unido a la caja abierta en ese momento, dentro de la misma transacción. Con la caja cerrada se vende igual, pero ese efectivo no entra en ningún cierre y la pantalla lo avisa.
 - Un abono con fecha de otro día no entra en la caja de hoy. Lo cobrado en otra moneda se muestra aparte.
 - Anular saca el dinero de la caja abierta ese día, no de la que ya se cerró.
@@ -52,4 +63,4 @@ Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/da
 
 ## Límites
 
-Una sola caja abierta por empresa. Sin devoluciones parciales, comisiones ni cobro con tarjeta. La ganancia bruta solo cuenta productos con costo y ventas en la moneda de la empresa.
+Una sola caja abierta por empresa. Sin comisiones, notas de crédito parciales ni cobro con tarjeta. La ganancia bruta solo cuenta productos con costo y ventas en la moneda de la empresa.

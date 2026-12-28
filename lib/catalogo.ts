@@ -63,6 +63,8 @@ export const APPS: App[] = [
       { titulo: "Aviso de reposición", texto: "Pon un mínimo por producto y mira en una sola lista lo que toca comprar." },
       { titulo: "Pega desde Excel", texto: "Copia las celdas de tu hoja y pégalas. Ves una vista previa con los errores marcados antes de guardar." },
       { titulo: "Búsqueda rápida", texto: "Encuentra por nombre, SKU o código de barras. Un lector USB funciona como un teclado: apunta y listo." },
+      { titulo: "Compras y proveedores", texto: "Registras la factura completa: sube el stock, cambia el costo y queda anotado lo que le debes a cada proveedor." },
+      { titulo: "Por caja y por unidad", texto: "El mismo clavo por kilo y por caja, con un solo stock. Y un precio por mayor desde cierta cantidad o para tus clientes de siempre." },
       { titulo: "Costo, precio y margen", texto: "Mira cuánto dinero tienes en mercadería y qué margen deja cada producto." },
       { titulo: "Tus datos salen cuando quieras", texto: "Exporta productos y movimientos a Excel o CSV en cualquier momento." },
     ],
@@ -177,6 +179,7 @@ export const APPS: App[] = [
       { titulo: "Reportes", texto: "Lo vendido por día, producto, cliente, vendedor y método de pago, con la ganancia bruta de tus productos." },
       ...(FACTURA_ELECTRONICA ? [{ titulo: "Boletas y facturas", texto: "En Perú, eliges boleta o factura al registrar la venta, se emite con tu cuenta de Nubefact y descargas su PDF y XML." }] : []),
       { titulo: "Nada se borra", texto: "Una venta mal hecha se anula con su motivo: devuelve el stock y queda en el historial." },
+      { titulo: "Devoluciones", texto: "Te devuelven 1 de 10: dices cuál, si vuelve al stock y cuánto dinero entregas. Si te debía, primero baja su deuda." },
     ],
     pasos: [
       { titulo: "Agrega lo que vendes", texto: "Buscas el producto y pones la cantidad. El total sale solo." },
@@ -190,6 +193,7 @@ export const APPS: App[] = [
         : "Todavía no emite facturas ni boletas electrónicas: sigue usando el sistema con el que hoy las haces. Sí descargas una nota de venta en PDF, que no las reemplaza.",
       "Lleva una sola caja a la vez por empresa: no maneja varias cajas ni turnos en paralelo, y no abre la gaveta de dinero.",
       "No cobra tarjetas ni billeteras: registra cómo te pagaron.",
+      ...(FACTURA_ELECTRONICA ? ["La nota de crédito por una devolución parcial se hace en el panel de Nubefact."] : []),
     ],
     preguntas: [
       { p: "¿Funciona sin contratar Inventario?", r: "Sí. Escribes a mano lo que vendes. Con Inventario, además, buscas tus productos y el stock se descuenta." },
@@ -197,7 +201,7 @@ export const APPS: App[] = [
       { p: "¿Puedo cerrar la caja del día?", r: "Sí. Abres con tu sencillo, anotas gastos y retiros, y al cerrar escribes cuánto contaste. El dueño y los administradores ven si sobró o faltó." },
       { p: "¿Imprime tickets?", r: "Sí. Abres el ticket de 80 mm en PDF y lo imprimes desde el navegador, con cualquier impresora que tengas instalada en tu equipo. No reemplaza a la boleta o factura." },
       { p: "¿Mis vendedores ven mis costos?", r: "No, salvo que tú lo permitas. También decides cuánto pueden rebajar." },
-      { p: "¿Puedo corregir una venta?", r: "No se edita. La anulas con un motivo, el stock vuelve, y registras la correcta. Solo pueden anular el dueño y los administradores." },
+      { p: "¿Puedo corregir una venta?", r: "No se edita. Si te devuelven una parte, registras la devolución. Si estaba mal hecha, la anulas con un motivo, el stock vuelve, y registras la correcta. Solo el dueño y los administradores pueden devolver o anular." },
       { p: "¿Es un CRM?", r: "Cubre lo básico: clientes, historial y notas. No incluye campañas ni automatizaciones de marketing." },
     ],
     lecturas: [{ href: "/blog/crm-para-empresas-guia", texto: "Cómo elegir e implementar un CRM" }, { href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
@@ -342,8 +346,9 @@ export const SECTORES: Sector[] = [
       "Tornillos por unidad, cable por metro, cemento por bolsa. Una ferretería mueve muchos ítems de poco valor, y ahí es donde el Excel deja de cuadrar.",
     situaciones: [
       { titulo: "Productos que se parecen", hoy: "«Codo PVC 1/2» aparece tres veces en la hoja, escrito de tres formas, y ningún saldo es el correcto.", con: "Cada producto tiene su SKU único. Si intentas repetirlo, el sistema te avisa." },
-      { titulo: "Venta por metro o por kilo", hoy: "Quedan 37.5 metros de cable y se anotan como «casi un rollo».", con: "Cada producto lleva su unidad y acepta decimales." },
-      { titulo: "Reposición", hoy: "El proveedor pasa y pides de memoria.", con: "Abres la lista de productos por reponer y la descargas en Excel para hacer el pedido." },
+      { titulo: "Venta por metro o por kilo", hoy: "Quedan 37.5 metros de cable y se anotan como «casi un rollo».", con: "Cada producto lleva su unidad y acepta decimales. Si además lo vendes por caja o por rollo, el stock es el mismo." },
+      { titulo: "Precio al maestro", hoy: "Cada vendedor recuerda, o no, a quién se le cobra menos.", con: "Marcas al cliente una vez y sus ventas salen con el precio por mayor." },
+      { titulo: "Reposición", hoy: "El proveedor pasa y pides de memoria.", con: "Abres la lista de productos por reponer y la descargas en Excel para hacer el pedido. Cuando llega, registras la factura completa y sube todo el stock." },
       { titulo: "Diferencias al contar", hoy: "Falta mercadería y no hay forma de saber desde cuándo.", con: "El kardex muestra cada movimiento con fecha y responsable. El conteo queda como ajuste." },
       { titulo: "Listas de obra", hoy: "El maestro manda treinta materiales por WhatsApp y armar el precio toma media hora.", con: "En Cotizaciones buscas cada producto, sale con tu precio y descargas el PDF con tu logo." },
       { titulo: "Ventas al fiado", hoy: "Lo que debe cada maestro está en un cuaderno del mostrador.", con: "Cuentas por cobrar muestra el saldo, los abonos y los días de atraso de cada cliente." },
@@ -353,7 +358,7 @@ export const SECTORES: Sector[] = [
     preguntas: [
       { p: "¿Cuánto cuesta un sistema para una ferretería?", r: PRECIO_SECTOR },
       { p: "¿Funciona con lector de código de barras?", r: "Sí. Un lector USB escribe como un teclado: apuntas y encuentra el producto por su código." },
-      { p: "¿Puedo vender cable por metro o clavos por kilo?", r: "Sí. Cada producto tiene su unidad y el stock acepta decimales, por ejemplo 37.5 metros." },
+      { p: "¿Puedo vender cable por metro o clavos por kilo?", r: "Sí. Cada producto tiene su unidad y el stock acepta decimales, por ejemplo 37.5 metros. También puedes vender el mismo producto por caja o por rollo, cada uno con su precio." },
       { p: "¿Emite boletas y facturas?", r: FACTURA_ELECTRONICA ? "Sí, desde Clientes y ventas, con tu propia cuenta de Nubefact, que se paga aparte. Inventario por sí solo no emite comprobantes." : "Todavía no. Convive con el sistema con el que hoy emites tus comprobantes." },
       { p: "¿Es un punto de venta con caja?", r: "Registra ventas y pagos, cierra la caja del día e imprime tickets de 80 mm desde el navegador. Maneja una sola caja a la vez y no cobra tarjetas." },
       { p: "¿Hay una versión gratis?", r: "Hay 14 días de prueba sin tarjeta. Si recién empiezas, también puedes usar nuestra plantilla de inventario en Excel, que es gratuita." },
@@ -370,7 +375,7 @@ export const SECTORES: Sector[] = [
       "Cuando compras por volumen y vendes por caja, un error de stock no es una unidad: es un pedido que no sale. El primer paso es que todos miren el mismo número.",
     situaciones: [
       { titulo: "Ventas promete lo que no hay", hoy: "El vendedor consulta el stock por teléfono o confía en la hoja de ayer.", con: "Consulta el saldo desde su celular con un usuario de solo lectura." },
-      { titulo: "Costo que cambia en cada compra", hoy: "El precio de venta se calcula con un costo de hace tres meses.", con: "Al registrar la compra anotas el costo nuevo y ves el margen que queda." },
+      { titulo: "Costo que cambia en cada compra", hoy: "El precio de venta se calcula con un costo de hace tres meses.", con: "Al registrar la factura del proveedor ves cuánto subió el costo y puedes cambiar ahí mismo el precio de venta." },
       { titulo: "Capital detenido", hoy: "Sabes que hay dinero en el almacén, pero no cuánto.", con: "El panel muestra el valor del inventario a costo y a precio de venta." },
       { titulo: "Varias personas en almacén", hoy: "Si algo falta, nadie recuerda quién lo sacó.", con: "Cada salida queda con la persona, la hora y una nota." },
       { titulo: "Crédito a 15 y 30 días", hoy: "Se despacha otro pedido a quien todavía debe el anterior.", con: "Clientes y ventas, junto con Cuentas por cobrar, avisa antes de vender si el cliente tiene deuda y cuántos días lleva atrasado." },

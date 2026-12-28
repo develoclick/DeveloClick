@@ -35,7 +35,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
   const m = r.margin;
   return (
     <>
-      <Encabezado titulo="Reportes de ventas" volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={desde === hasta ? fechaLarga(desde) : `Del ${fechaLarga(desde)} al ${fechaLarga(hasta)}. No cuenta las ventas anuladas.`} />
+      <Encabezado titulo="Reportes de ventas" volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={desde === hasta ? fechaLarga(desde) : `Del ${fechaLarga(desde)} al ${fechaLarga(hasta)}. No cuenta las ventas anuladas y resta lo devuelto de la venta original.`} />
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <nav aria-label="Rangos" className="flex gap-1">{rangos.map(([t, a, b]) => <Link key={t} href={`/dashboard/ventas/reportes?desde=${a}&hasta=${b}`} aria-current={a === desde && b === hasta ? "page" : undefined} className={clases("flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] whitespace-nowrap", a === desde && b === hasta ? "bg-navy text-white" : "text-gris hover:text-navy")}>{t}</Link>)}</nav>
         <form className="flex flex-wrap items-end gap-2.5">

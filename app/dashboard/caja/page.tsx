@@ -12,7 +12,7 @@ import { cierres, estadoCaja, type Cierre, type Totales } from "@/modulos/caja/d
 export const metadata: Metadata = { title: "Caja" };
 
 function Cuenta({ t, moneda, final = "Debe haber" }: { t: Totales; moneda: string; final?: string }) {
-  const filas: [string, number][] = [["Con lo que se abrió", t.opening], ["Ventas en efectivo", t.sales], ["Abonos en efectivo", t.collections], ["Otros ingresos", t.ins], ["Gastos y retiros", -t.outs], ["Devuelto por anulaciones", -t.refunds]];
+  const filas: [string, number][] = [["Con lo que se abrió", t.opening], ["Ventas en efectivo", t.sales], ["Abonos en efectivo", t.collections], ["Otros ingresos", t.ins], ["Gastos y retiros", -t.outs], ["Devuelto a clientes", -t.refunds]];
   return (
     <dl className="space-y-1.5 tabular-nums">
       {filas.filter(([, n], i) => i < 2 || n !== 0).map(([x, n]) => <div key={x} className="flex justify-between gap-4 text-gris"><dt>{x}</dt><dd className="whitespace-nowrap">{dinero(n, moneda)}</dd></div>)}

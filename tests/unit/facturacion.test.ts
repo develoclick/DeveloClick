@@ -26,6 +26,11 @@ describe("JSON de Nubefact", () => {
     expect(j.items[0]).toMatchObject({ valor_unitario: "500", descuento: "200.00", subtotal: "300.00", igv: "54.00", total: "354.00" });
   });
 
+  it("dice la presentación solo si no es la unidad del producto", () => {
+    const j = armar(F, { ...oficial, lineas: [linea({ product_id: "p", description: "Clavo", unit: "caja", factor: 25 }), linea({ product_id: "p", description: "Clavo", unit: "kilo", factor: 1 })] }, 8);
+    expect(j.items.map((i) => i.descripcion)).toEqual(["Clavo (caja)", "Clavo"]);
+  });
+
   it("al crédito informa la cuota; en boleta o si vence hoy, no", () => {
     const v = { ...oficial, credito: { importe: 208, vence: "2026-12-04" } };
     expect(armar(F, v, 8)).toMatchObject({ medio_de_pago: "credito", fecha_de_vencimiento: "04-12-2026", venta_al_credito: [{ cuota: 1, fecha_de_pago: "04-12-2026", importe: "208.00" }] });

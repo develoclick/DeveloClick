@@ -15,9 +15,10 @@ export async function GET(request: NextRequest) {
     filas = (await todosLosMovimientos(supabase, empresa.id)).map((m) => [m.created_at.slice(0, 19).replace("T", " "), m.product_name, m.product_sku, TIPOS_MOVIMIENTO[m.type], m.quantity, m.stock_after, m.unit_cost, m.created_by_email, m.note]);
   } else {
     // Mismos títulos que reconoce la importación: lo exportado se puede volver a pegar.
-    titulos = ["Nombre", "SKU", "Código de barras", "Categoría", "Unidad", "Costo", "Precio", "Stock", "Mínimo"];
+    titulos = ["Nombre", "SKU", "Código de barras", "Categoría", "Unidad", "Costo", "Precio", "Stock", "Mínimo", "Precio por mayor", "Por mayor desde", "Presentaciones"];
     const categorias = new Map((await listarCategorias(supabase, empresa.id)).map((c) => [c.id, c.name]));
-    filas = (await todosLosProductos(supabase, empresa.id, Object.fromEntries(q))).map((p) => [p.name, p.sku, p.barcode, p.category_id ? (categorias.get(p.category_id) ?? null) : null, p.unit, p.cost, p.price, p.stock, p.min_stock]);
+    filas = (await todosLosProductos(supabase, empresa.id, Object.fromEntries(q))).map((p) => [p.name, p.sku, p.barcode, p.category_id ? (categorias.get(p.category_id) ?? null) : null, p.unit, p.cost, p.price, p.stock, p.min_stock, p.wholesale_price, p.wholesale_from,
+      p.units.map((u) => `${u.name} de ${u.factor}: ${u.price}`).join("; ") || null]);
   }
 
   if (!veCostos) {

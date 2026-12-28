@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,12 +11,14 @@ import { Enviar } from "@/componentes/ui/enviar";
 import { cantidad, dinero, fechaHora, fechaLarga, precioUnitario } from "@/lib/formato";
 import { mensajeVenta } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
+import { estadoCaja } from "@/modulos/caja/datos";
 import { deudaDeVenta } from "@/modulos/cobranzas/datos";
 import { ajustesFactura, documentosDeVenta, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
 import { TIPOS } from "@/modulos/facturacion/comprobante";
 import { numeroDe, PanelComprobantes } from "@/modulos/facturacion/panel";
 import { anularVenta } from "@/modulos/ventas/acciones";
-import { leerVenta } from "@/modulos/ventas/datos";
+import { devolucionesDe, leerVenta } from "@/modulos/ventas/datos";
+import { FormularioDevolucion } from "@/modulos/ventas/devolucion";
 import { PanelExterno } from "@/modulos/ventas/externo";
 import { METODOS } from "@/modulos/ventas/metodos";
 
@@ -30,10 +33,14 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
   if (!x) notFound();
   const { venta: v, lineas, pagos } = x;
   const factura = empresa.country === "PE" && v.currency === "PEN" && FACTURACION_ACTIVA;
-  const [deuda, ajustes, documentos] = await Promise.all([
+  const devuelve = puedeGestionar && v.status === "completed" && lineas.some((l) => l.returned_quantity < l.quantity);
+  const [deuda, ajustes, documentos, devoluciones, caja] = await Promise.all([
     v.credit > 0 ? deudaDeVenta(supabase, empresa.id, id) : null, factura ? ajustesFactura(supabase, empresa.id) : null, documentosDeVenta(supabase, empresa.id, id),
+    v.returned_total > 0 || lineas.some((l) => l.returned_quantity > 0) ? devolucionesDe(supabase, empresa.id, id) : [], devuelve ? estadoCaja(supabase, empresa.id) : null,
   ]);
   const vigente = v.status === "completed";
+  const devuelto = !devoluciones.length ? "nada" : lineas.every((l) => l.returned_quantity >= l.quantity) ? "todo" : "parte";
+  const linea = new Map(lineas.map((l) => [l.id, l]));
   const conDescuento = lineas.some((l) => l.discount > 0);
   // Solo un comprobante de verdad: uno de prueba no se le manda a un cliente.
   const comprobante = documentos.find((d) => d.status === "accepted" && !d.is_demo && !d.ref_id && (d.link || d.pdf_url));
@@ -68,7 +75,7 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
       {recien && numero === "si" && !externo && !conDocumento && <div className="mb-6"><Aviso><strong className="font-semibold">La venta quedó registrada, pero no se guardó el número del comprobante.</strong> Escríbelo en «Comprobante de otro sistema», en esta misma página.</Aviso></div>}
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
         {vigente && <Whatsapp telefono={v.customer_data?.phone} pais={empresa.country} archivo={{ url: `/dashboard/ventas/${id}/nota`, nombre: `${v.code}.pdf` }}
-          texto={mensajeVenta({ empresa: empresa.name, venta: v, lineas, vence: deuda?.due_on, debe: deuda ? deuda.balance : v.credit, comprobante })}>Enviar por WhatsApp</Whatsapp>}
+          texto={mensajeVenta({ empresa: empresa.name, venta: v, lineas, vence: deuda?.due_on, debe: deuda ? (deuda.canceled_at ? 0 : deuda.balance) : v.credit - v.returned_credit, comprobante })}>Enviar por WhatsApp</Whatsapp>}
         <a href={`/dashboard/ventas/${id}/ticket`} target="_blank" className={estiloBoton("secundario")}>Ticket 80 mm</a>
         <a href={`/dashboard/ventas/${id}/nota`} className={estiloBoton("secundario")}>Nota de venta PDF</a>
         {puedeEscribir && !recien && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
@@ -86,7 +93,7 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
                 <tbody>{lineas.map((l, i) => (
                   <tr key={i} className="border-b border-borde last:border-0">
                     <td className={td}>{l.description}{l.sku && <span className="block text-sm text-gris">{l.sku}</span>}<span className="block text-sm text-gris sm:hidden">{precioUnitario(l.unit_price, v.currency)}{l.discount > 0 && `, −${cantidad(l.discount)} %`}</span></td>
-                    <td className={`${td} text-right whitespace-nowrap tabular-nums`}>{cantidad(l.quantity)} <span className="text-sm text-gris">{l.unit}</span></td>
+                    <td className={`${td} text-right whitespace-nowrap tabular-nums`}>{cantidad(l.quantity)} <span className="text-sm text-gris">{l.unit}</span>{l.returned_quantity > 0 && <span className="block text-sm text-ambar">Devolvió {cantidad(l.returned_quantity)}</span>}</td>
                     <td className={`${td} hidden text-right tabular-nums sm:table-cell`}>{precioUnitario(l.unit_price, v.currency)}</td>
                     {conDescuento && <td className={`${td} hidden text-right tabular-nums sm:table-cell`}>{l.discount > 0 ? `${cantidad(l.discount)} %` : "—"}</td>}
                     <td className={`${td} text-right whitespace-nowrap tabular-nums`}>{dinero(l.total, v.currency)}</td>
@@ -98,8 +105,25 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
               {v.tax_rate > 0 && <><div className="flex justify-between text-gris"><dt>Subtotal</dt><dd>{dinero(v.subtotal, v.currency)}</dd></div>
                 <div className="flex justify-between text-gris"><dt>{v.tax_name} ({cantidad(v.tax_rate)} %)</dt><dd>{dinero(v.tax, v.currency)}</dd></div></>}
               <div className="flex justify-between text-lg font-semibold"><dt>Total</dt><dd>{dinero(v.total, v.currency)}</dd></div>
+              {v.returned_total > 0 && <><div className="flex justify-between text-ambar"><dt>Devuelto</dt><dd>{dinero(-v.returned_total, v.currency)}</dd></div><div className="flex justify-between font-semibold"><dt>Quedó en</dt><dd>{dinero(Math.round((v.total - v.returned_total) * 100) / 100, v.currency)}</dd></div></>}
             </dl>
           </Panel>
+          {devoluciones.length > 0 && <Panel titulo="Devoluciones"><ul>{devoluciones.map((d) => (
+            <li key={d.id} className="border-b border-borde px-5 py-3.5 last:border-0">
+              <div className="flex justify-between gap-4"><span className="font-medium">{d.code}<span className="block text-sm font-normal text-gris">{[fechaLarga(d.returned_on), d.created_by_email].filter(Boolean).join(", ")}</span></span><span className="font-medium whitespace-nowrap tabular-nums">{dinero(d.total, v.currency)}</span></div>
+              <ul className="mt-1.5 text-[0.9375rem]">{d.items.map((i) => { const l = linea.get(i.sale_item_id); return l && <li key={i.sale_item_id}>{cantidad(i.quantity)} {l.unit} de {l.description}{l.moved_stock && l.product_id && <span className="text-sm text-gris">, {i.restocked ? "volvió al stock" : "no volvió al stock"}</span>}</li>; })}</ul>
+              <p className="mt-1 text-sm text-gris">{d.refund > 0 ? `Se le entregó ${dinero(d.refund, v.currency)}: ${METODOS[d.method!].toLowerCase()}${d.reference ? `, ${d.reference}` : ""}.` : ""}{d.total > d.refund && ` ${dinero(Math.round((d.total - d.refund) * 100) / 100, v.currency)} se descontó de lo que debía.`} Motivo: {d.reason}</p>
+            </li>
+          ))}</ul></Panel>}
+          {devuelve && (
+            <details key={devoluciones.length} className="rounded-panel border border-borde bg-white">
+              <summary className="cursor-pointer px-5 py-4 font-semibold">Devolver productos</summary>
+              <FormularioDevolucion venta={id} clave={randomUUID()} pais={empresa.country} moneda={v.currency} tasa={v.tax_rate} incluido={v.tax_included} totalVenta={v.total} devuelto={v.returned_total}
+                deuda={v.credit === 0 || deuda?.canceled_at ? 0 : (deuda?.balance ?? null)} recibido={v.credit > 0 && !deuda ? null : Math.round((v.paid + (deuda?.paid ?? 0) - v.returned_total + v.returned_credit) * 100) / 100} cajaCerrada={!caja?.session}
+                lineas={lineas.map((l) => ({ id: l.id, descripcion: l.description, unidad: l.unit, vendida: l.quantity, devuelta: l.returned_quantity, total: l.total, devueltoTotal: l.returned_total, vuelveAlStock: l.moved_stock && Boolean(l.product_id) }))} />
+              {externo && <p className="px-5 pb-5 text-sm text-ambar">El comprobante {externo} se hizo en otro sistema: haz allí la nota de crédito.</p>}
+            </details>
+          )}
           {v.note && <Panel titulo="Nota interna"><p className="px-5 py-4 whitespace-pre-line">{v.note}</p></Panel>}
         </div>
         <div className="space-y-6">
@@ -111,11 +135,12 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
               {v.credit > 0 && <div className="flex justify-between gap-4 text-ambar"><dt>Al crédito</dt><dd className="whitespace-nowrap">{dinero(v.credit, v.currency)}</dd></div>}
               {!pagos.length && v.credit === 0 && <p className="text-gris">Sin importe por cobrar.</p>}
             </dl>
-            {deuda && vigente && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
+            {deuda?.canceled_at && vigente && <p className="border-t border-borde px-5 py-4 text-sm"><Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">La deuda se cerró</Link>: ya no se cobra.</p>}
+            {deuda && !deuda.canceled_at && vigente && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
           </Panel>
-          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} ajustes={ajustes} documentos={documentos} externo={Boolean(externo)} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
+          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} ajustes={ajustes} documentos={documentos} externo={Boolean(externo)} devuelto={devuelto} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
           {(externo || (vigente && puedeEscribir && !conDocumento)) && <PanelExterno venta={id} numero={externo} pais={empresa.country} edita={vigente && puedeEscribir} configurar={factura && !ajustes && vigente && puedeGestionar && !externo} />}
-          {puedeGestionar && vigente && (
+          {puedeGestionar && vigente && devuelto === "nada" && (
             <details className="rounded-panel border border-borde bg-white">
               <summary className="cursor-pointer px-5 py-4 font-medium">Anular la venta</summary>
               <Formulario accion={anularVenta} className="px-5 pb-5"><input type="hidden" name="id" value={id} />

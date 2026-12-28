@@ -76,8 +76,8 @@ export function saldoPorMoneda(deudas: { currency: string; balance: number }[]) 
 }
 
 export async function deudaDeVenta(db: SupabaseClient, org: string, venta: string) {
-  const { data } = await db.from("receivable_list").select("id, balance, due_on, state, amount").eq("org_id", org).eq("sale_id", venta).maybeSingle();
-  return data as Pick<Deuda, "id" | "balance" | "due_on" | "state" | "amount"> | null;
+  const { data } = await db.from("receivable_list").select("id, balance, due_on, state, amount, paid, canceled_at").eq("org_id", org).eq("sale_id", venta).maybeSingle();
+  return data as Pick<Deuda, "id" | "balance" | "due_on" | "state" | "amount" | "paid" | "canceled_at"> | null;
 }
 
 export async function resumenDeudas(db: SupabaseClient, org: string) {

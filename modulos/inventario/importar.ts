@@ -3,7 +3,7 @@ import { leerNumero } from "@/lib/validacion/comun";
 /** Lee productos pegados desde Excel (tabuladores) o de un CSV. Función pura:
  *  la usa la vista previa en el navegador y, otra vez, el servidor al guardar. */
 
-export type Producto = { name: string; sku?: string; barcode?: string; category?: string; unit?: string; cost: number; price: number; stock: number; min_stock: number };
+export type Producto = { name: string; sku?: string; barcode?: string; category?: string; unit?: string; cost: number; price: number; stock: number; min_stock: number; wholesale_price?: number; wholesale_from?: number };
 export type Fila = { linea: number; producto: Producto; error?: string };
 export const MAX_FILAS = 2000;
 
@@ -18,9 +18,11 @@ const SINONIMOS: Record<Clave, string[]> = {
   price: ["precio", "precio venta", "precio de venta", "pvp"],
   stock: ["stock", "cantidad", "existencias", "existencia", "saldo", "stock actual"],
   min_stock: ["minimo", "stock minimo", "min", "stock min"],
+  wholesale_price: ["precio por mayor", "por mayor", "precio mayor", "precio mayorista", "mayorista", "precio al maestro", "precio maestro"],
+  wholesale_from: ["por mayor desde", "mayor desde", "desde", "cantidad por mayor"],
 };
 export const ORDEN: Clave[] = ["name", "sku", "category", "unit", "cost", "price", "stock", "min_stock"];
-const NUMERICAS: [Clave, string][] = [["cost", "El costo"], ["price", "El precio"], ["stock", "El stock"], ["min_stock", "El mínimo"]];
+const NUMERICAS: [Clave, string][] = [["cost", "El costo"], ["price", "El precio"], ["stock", "El stock"], ["min_stock", "El mínimo"], ["wholesale_price", "El precio por mayor"], ["wholesale_from", "La cantidad por mayor"]];
 const LARGOS: [Clave, number, string][] = [["name", 160, "El nombre"], ["sku", 60, "El SKU"], ["barcode", 60, "El código de barras"], ["category", 60, "La categoría"], ["unit", 20, "La unidad"]];
 
 const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.:_]/g, " ").replace(/\s+/g, " ").trim();
@@ -75,6 +77,8 @@ export function leerProductos(texto: string, pais = "PE"): { filas: Fila[]; colu
       else if (v > 9_999_999_999) error ??= `${n} es demasiado grande`;
       else (producto[k] as number) = v;
     }
+    if (producto.wholesale_from && !producto.wholesale_price) error ??= "Falta el precio por mayor";
+    if (producto.price && producto.wholesale_price && producto.wholesale_price >= producto.price) error ??= "El precio por mayor no es menor que el normal";
     for (const k of ["sku", "barcode"] as const) {
       const clave = producto[k] && `${k}:${producto[k].toLowerCase()}`;
       if (!clave) continue;

@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowLeftRight, Boxes, Building2, Contact, CreditCard, FileCheck, FileText, HandCoins, LayoutDashboard, Menu, ShoppingCart, Users, Wallet } from "lucide-react";
+import { ArrowLeftRight, Boxes, Building2, Contact, CreditCard, FileCheck, FileText, HandCoins, LayoutDashboard, Menu, ShoppingCart, Truck, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { clases } from "@/lib/clases";
 
-const ICONOS = { inicio: LayoutDashboard, productos: Boxes, movimientos: ArrowLeftRight, cotizaciones: FileText, ventas: ShoppingCart, caja: Wallet, comprobantes: FileCheck, cobranzas: HandCoins, clientes: Contact, equipo: Users, empresa: Building2, plan: CreditCard };
+const ICONOS = { inicio: LayoutDashboard, productos: Boxes, movimientos: ArrowLeftRight, compras: Truck, cotizaciones: FileText, ventas: ShoppingCart, caja: Wallet, comprobantes: FileCheck, cobranzas: HandCoins, clientes: Contact, equipo: Users, empresa: Building2, plan: CreditCard };
 /** Lo de todos los días va a la vista en el celular; el resto, en «Más». */
 const DIARIO: (keyof typeof ICONOS)[] = ["inicio", "ventas", "productos", "cobranzas", "cotizaciones", "clientes"];
 export type Enlace = { href: string; texto: string; icono: keyof typeof ICONOS };

@@ -13,12 +13,13 @@ export const metadata: Metadata = { title: { default: "Panel", template: "%s | D
 
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   const contexto = await exigirEmpresa();
-  const { empresa, empresas, usuario, apps } = contexto;
+  const { empresa, empresas, usuario, apps, veCostos } = contexto;
   const enlaces: Enlace[] = [
     { href: "/dashboard", texto: "Inicio", icono: "inicio" },
     ...(apps.includes("inventario") ? [
       { href: "/dashboard/inventario", texto: "Productos", icono: "productos" } as const,
       { href: "/dashboard/inventario/movimientos", texto: "Movimientos", icono: "movimientos" } as const,
+      ...(veCostos ? [{ href: "/dashboard/compras", texto: "Compras", icono: "compras" } as const] : []),
     ] : []),
     ...(apps.includes("cotizaciones") ? [{ href: "/dashboard/cotizaciones", texto: "Cotizaciones", icono: "cotizaciones" } as const] : []),
     ...(apps.includes("ventas") ? [{ href: "/dashboard/ventas", texto: "Ventas", icono: "ventas" } as const, { href: "/dashboard/caja", texto: "Caja", icono: "caja" } as const] : []),

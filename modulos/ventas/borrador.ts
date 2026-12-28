@@ -16,18 +16,19 @@ export type Borrador = {
 };
 const DURA = 12 * 3_600_000;
 
-export function leerBorrador(donde: string): Borrador | null {
+/** Compras guarda el suyo con otra forma. */
+export function leerBorrador<T = Borrador>(donde: string): T | null {
   try {
     const x = JSON.parse(sessionStorage.getItem(donde) ?? "null");
-    if (x?.v === 1 && Date.now() - x.t < DURA && Array.isArray(x.b?.lineas)) return x.b as Borrador;
+    if (x?.v === 2 && Date.now() - x.t < DURA && Array.isArray(x.b?.lineas)) return x.b as T;
     sessionStorage.removeItem(donde);
   } catch { /* Navegación privada o dato dañado: se empieza de cero. */ }
   return null;
 }
 /** Con nulo lo borra. */
-export function guardarBorrador(donde: string, b: Borrador | null) {
+export function guardarBorrador(donde: string, b: object | null) {
   try {
-    if (b) sessionStorage.setItem(donde, JSON.stringify({ v: 1, t: Date.now(), b }));
+    if (b) sessionStorage.setItem(donde, JSON.stringify({ v: 2, t: Date.now(), b }));
     else sessionStorage.removeItem(donde);
   } catch { /* Sin espacio o bloqueado: vender sigue funcionando. */ }
 }

@@ -11,12 +11,12 @@ import { PAISES } from "@/modulos/organizacion/paises";
 export const metadata: Metadata = { title: "Nuevo cliente" };
 
 export default async function NuevoCliente() {
-  const { empresa, puedeEscribir } = await exigirApp(...CON_CLIENTES);
+  const { empresa, apps, tope, puedeEscribir } = await exigirApp(...CON_CLIENTES);
   if (!puedeEscribir) redirect("/dashboard/clientes");
   return (
     <div className="max-w-3xl">
       <Encabezado titulo="Nuevo cliente" volver={{ href: "/dashboard/clientes", texto: "Clientes" }} />
-      <Panel><Formulario accion={guardarCliente} className="p-5 sm:p-7"><CamposCliente fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} /><Enviar>Guardar cliente</Enviar></Formulario></Panel>
+      <Panel><Formulario accion={guardarCliente} className="p-5 sm:p-7"><CamposCliente fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} conMayor={apps.includes("inventario") && tope === null} /><Enviar>Guardar cliente</Enviar></Formulario></Panel>
     </div>
   );
 }

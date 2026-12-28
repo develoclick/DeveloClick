@@ -1,11 +1,13 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { admiteAproximada, filtrosDeBusqueda } from "@/lib/busqueda";
+import type { Tarifa } from "@/lib/precios";
 
 export type ProductoFila = {
   id: string; name: string; sku: string | null; barcode: string | null; category_id: string | null; unit: string;
   /** Nulo si esta persona no puede ver costos. */
   cost: number | null; price: number; min_stock: number; stock: number; needs_restock: boolean; archived_at: string | null;
+  wholesale_price: number | null; wholesale_from: number | null; units: { name: string; factor: number; price: number }[];
 };
 export type Movimiento = {
   id: number; product_id: string; product_name: string; product_sku: string | null; product_unit: string;
@@ -17,7 +19,11 @@ export type Filtros = { q?: string; categoria?: string; ver?: string };
 
 export const TIPOS_MOVIMIENTO: Record<Movimiento["type"], string> = { initial: "Stock inicial", in: "Entrada", out: "Salida", adjust: "Ajuste" };
 export const POR_PAGINA = 50;
-const COLUMNAS = "id, name, sku, barcode, category_id, unit, cost, price, min_stock, stock, needs_restock, archived_at";
+const COLUMNAS = "id, name, sku, barcode, category_id, unit, cost, price, min_stock, stock, needs_restock, archived_at, wholesale_price, wholesale_from, units";
+/** Columnas con las que se arma una tarifa. */
+export const COLUMNAS_TARIFA = "unit, price, wholesale_price, wholesale_from, units";
+export const tarifaDe = (p: Pick<ProductoFila, "unit" | "price" | "wholesale_price" | "wholesale_from" | "units">): Tarifa =>
+  ({ base: p.unit, precio: p.price, mayor: p.wholesale_price, desde: p.wholesale_from, presentaciones: p.units.map((u) => ({ nombre: u.name, factor: u.factor, precio: u.price })) });
 const COLUMNAS_MOV = "id, product_id, product_name, product_sku, product_unit, type, quantity, stock_after, unit_cost, note, created_by_email, created_at";
 
 function consulta(db: SupabaseClient, org: string, f: Filtros, aproximada = false) {

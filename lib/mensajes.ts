@@ -9,15 +9,16 @@ const detalle = (lineas: Linea[], moneda: string) => [
   ...lineas.slice(0, MAX).map((l) => `• ${cantidad(l.quantity)} ${l.unit} de ${l.description.slice(0, 80)}: ${dinero(l.total, moneda)}`),
   ...(lineas.length > MAX ? [`• y ${lineas.length - MAX} más`] : []),
 ];
-const unir = (...partes: (string | string[] | false | null | undefined)[]) => partes.flatMap((p) => p || []).join("\n");
+const unir = (...partes: (string | string[] | number | false | null | undefined)[]) => partes.flatMap((p) => (typeof p === "number" ? [] : p || [])).join("\n");
 const saludo = (nombre?: string | null) => (nombre ? `Hola, ${nombre}.` : "Hola.");
 
 export function mensajeVenta({ empresa, venta: v, lineas, vence, debe, comprobante }: {
-  empresa: string; venta: { code: string; customer_name: string | null; currency: string; total: number }; lineas: Linea[]; vence?: string | null; debe: number;
+  empresa: string; venta: { code: string; customer_name: string | null; currency: string; total: number; returned_total?: number }; lineas: Linea[]; vence?: string | null; debe: number;
   comprobante?: { series: string; number: number; link: string | null; pdf_url: string | null };
 }) {
   return unir(
     `${saludo(v.customer_name)} Gracias por tu compra en ${empresa}.`, "", `Venta ${v.code}`, detalle(lineas, v.currency), `*Total: ${dinero(v.total, v.currency)}*`,
+    v.returned_total && `Devuelto después: ${dinero(v.returned_total, v.currency)}`,
     debe > 0 && `Queda por pagar ${dinero(debe, v.currency)}${vence ? `, hasta el ${fechaLarga(vence)}` : ""}.`,
     comprobante && ["", `Tu comprobante ${comprobante.series}-${comprobante.number}: ${comprobante.pdf_url ?? comprobante.link}`],
   );

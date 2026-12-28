@@ -6,7 +6,7 @@ import { Aviso } from "@/componentes/ui/campo";
 import { Encabezado } from "@/componentes/panel/piezas";
 import { fechaEn } from "@/lib/cotizacion";
 import { exigirApp } from "@/lib/sesion";
-import { leerCliente, leerCotizacion, stockDe } from "@/modulos/cotizaciones/datos";
+import { comoHallado, leerCliente, leerCotizacion, stockDe } from "@/modulos/cotizaciones/datos";
 import { PAISES } from "@/modulos/organizacion/paises";
 import { deudaDe } from "@/modulos/ventas/acciones";
 import { estadoCaja } from "@/modulos/caja/datos";
@@ -42,11 +42,12 @@ export default async function Nueva({ searchParams }: { searchParams: Promise<{ 
         pais={empresa.country} monedaEmpresa={empresa.currency} fiscal={PAISES.find((x) => x.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"}
         conInventario={apps.includes("inventario")} conCredito={apps.includes("cuentas-por-cobrar")} hoy={fechaEn(empresa.country)}
         inicial={{
-          clave: randomUUID(), cotizacion: q?.cotizacion.id, cliente: c && { id: c.id, nombre: c.name, detalle: [c.tax_id, c.contact].filter(Boolean).join(" · ") }, deuda,
+          clave: randomUUID(), cotizacion: q?.cotizacion.id, cliente: c && comoHallado(c), deuda,
           moneda: q?.cotizacion.currency ?? empresa.currency, impuesto: i.tax_name, tasa: String(i.tax_rate), incluido: i.tax_included, vence: fechaEn(empresa.country, 30),
           lineas: (q?.lineas ?? []).map((l) => ({
             producto: l.product_id ?? undefined, sku: l.sku ?? undefined, descripcion: l.description, unidad: l.unit, cantidad: String(l.quantity), precio: String(l.unit_price),
-            descuento: l.discount ? String(l.discount) : "", ...(l.product_id ? stock.get(l.product_id) : undefined), aprobado: l.unit_price * (1 - l.discount / 100),
+            descuento: l.discount ? String(l.discount) : "", ...(l.product_id ? stock.get(l.product_id) : undefined), aprobado: { neto: l.unit_price * (1 - l.discount / 100), unidad: l.unit },
+            manual: true, // el precio cotizado se respeta
           })),
         }}
       />

@@ -60,6 +60,7 @@ export async function crearTicket(v: Venta, lineas: LineaVenta[], pagos: Pago[],
   y += 2;
   for (const p of pagos) fila(METODOS[p.method], dinero(p.amount, v.currency));
   if (v.credit > 0) fila(vence ? `Al crédito, vence el ${fechaLarga(vence)}` : "Al crédito", dinero(v.credit, v.currency));
+  if (v.returned_total > 0) fila("Devuelto después", dinero(-v.returned_total, v.currency));
   raya();
   centrado("Nota de venta. No es un comprobante de pago ni reemplaza a la boleta o factura.", normal, 7.5);
   // Más ancho que alto, algunas impresoras lo girarían.

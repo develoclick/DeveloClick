@@ -52,6 +52,24 @@ const MENSAJES: Record<string, string> = {
   operacion_repetida: "Ese número de operación ya se usó para otro pago confirmado.",
   descuento_excedido: "Ese precio baja más de lo que tu rol permite. Pide a un administrador que registre la venta.",
   cotizacion_sin_autorizar: "Esta cotización baja el precio más de lo que tu rol permite. Queda en borrador: pide a un administrador que la emita.",
+  mayorista_solo_admin: "Solo un administrador da precio por mayor a un cliente.",
+  presentacion_repetida: "Ese nombre ya es la unidad del producto o de otra presentación.",
+  presentacion_invalida: "Esa presentación ya no existe. Elige la unidad de nuevo.",
+  venta_con_devoluciones: "Esta venta ya tiene devoluciones y no se puede anular. Devuelve lo que falta.",
+  devolucion_vacia: "Escribe cuánto te devuelven de al menos un producto.",
+  devolucion_excede: "Te devuelven más de lo que queda de esa venta.",
+  falta_metodo: "Elige cómo se paga.",
+  abono_con_devolucion: "Ya devolviste dinero de esa venta: este abono no se puede anular.",
+  comprobante_con_devolucion: "Esta venta tiene devoluciones. Emite el comprobante desde el panel de Nubefact por lo que quedó.",
+  nota_parcial: "Esta venta tiene una devolución parcial. La nota de crédito parcial se hace en el panel de Nubefact.",
+  compra_sin_lineas: "Agrega al menos un producto a la compra.",
+  proveedor_invalido: "Elige un proveedor de la lista o crea uno nuevo.",
+  proveedor_repetido: "Ya tienes un proveedor con esa identificación fiscal. Búscalo en la lista.",
+  deuda_sin_proveedor: "Para dejar un saldo por pagar elige a qué proveedor le debes.",
+  pago_compra_excede: "El pago supera lo que falta pagar de la compra.",
+  compra_anulada: "Esta compra ya está anulada.",
+  compra_ya_vendida: "No se puede anular: ya salió parte de lo que compraste.",
+  caja_sin_abrir: "La caja está cerrada. Ábrela o desmarca que el dinero salió de ella.",
   costo_solo_admin: "Solo un administrador cambia el costo.",
   precio_solo_admin: "Solo un administrador cambia el precio de venta.",
   importe_invalido: "Escribe un importe válido.",
@@ -62,12 +80,13 @@ const MENSAJES: Record<string, string> = {
 
 type ErrorBase = { code?: string; message?: string; details?: string | null };
 
-export const codigoDe = (e: ErrorBase) => (e.message && MENSAJES[e.message] ? e.message : e.code === "23505" ? (e.message?.includes("customers_tax_idx") ? "cliente_repetido" : "codigo_repetido") : null);
+export const codigoDe = (e: ErrorBase) => (e.message && MENSAJES[e.message] ? e.message : e.code === "23505" ? (e.message?.includes("customers_tax_idx") ? "cliente_repetido" : e.message?.includes("suppliers_tax_idx") ? "proveedor_repetido" : "codigo_repetido") : null);
 
 /** Traduce el error de la base. Lo desconocido se registra y no se muestra. */
 export function mensajeDe(e: ErrorBase) {
   const c = codigoDe(e);
   if (c === "stock_insuficiente" && e.details) return `No hay stock suficiente de «${e.details}». Revisa la cantidad.`;
+  if (["presentacion_invalida", "devolucion_excede", "compra_ya_vendida"].includes(c ?? "") && e.details) return `«${e.details}»: ${MENSAJES[c!][0].toLowerCase()}${MENSAJES[c!].slice(1)}`;
   if ((c === "descuento_excedido" || c === "cotizacion_sin_autorizar") && e.details) return `«${e.details}»: ${MENSAJES[c][0].toLowerCase()}${MENSAJES[c].slice(1)}`;
   if (c) return MENSAJES[c];
   if (e.code === "42501") return MENSAJES.sin_permiso;

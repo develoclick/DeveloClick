@@ -6,6 +6,7 @@ import { z } from "zod";
 import { codigoDe, mensajeDe } from "@/lib/errores";
 import { exigirApp } from "@/lib/sesion";
 import { fallo, leerNumero, numero, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
+import { leerProducto } from "./datos";
 import { leerProductos, MAX_FILAS } from "./importar";
 
 const RUTA = "/dashboard/inventario";
@@ -57,6 +58,36 @@ export async function editarProducto(_: Estado, datos: FormData): Promise<Estado
   if (!data.length) return { ok: false, mensaje: mensajeDe({ message: "sin_permiso" }), valores: valoresDe(datos) };
   refrescar();
   return { ok: true, mensaje: "Producto actualizado." };
+}
+
+export type EntradaPresentaciones = { producto: string; mayor: string; desde: string; presentaciones: { nombre: string; factor: string; precio: string }[] };
+/** Precio por mayor y formas de vender un producto. Se guarda todo junto. */
+export async function guardarPresentaciones(_: Estado, entrada: EntradaPresentaciones): Promise<Estado> {
+  const { supabase, empresa } = await exigirApp("inventario");
+  const positivo = (mensaje: string, max = 9_999_999_999) => z.string().transform((v) => leerNumero(v, empresa.country) ?? NaN).pipe(z.number({ error: mensaje }).min(0.0001, mensaje).max(max, "Número demasiado grande"));
+  const vacio = (x: z.ZodType) => z.preprocess((v) => (typeof v === "string" && !v.trim() ? undefined : v), x.optional());
+  const r = z.object({
+    producto: z.uuid(), mayor: vacio(positivo("Mayor que cero")), desde: vacio(positivo("Mayor que cero")),
+    presentaciones: z.array(z.object({
+      nombre: texto(1, 20, "Ponle nombre"), precio: positivo("Escribe el precio"),
+      factor: positivo("Escribe cuánto contiene", 999_999_999).refine((n) => n >= 0.001 && n !== 1, "Tiene que ser distinto de 1"),
+    })).max(10),
+  }).refine((d) => d.desde === undefined || d.mayor !== undefined, { path: ["mayor"], message: "Falta el precio por mayor" }).safeParse(entrada);
+  if (!r.success) {
+    const errores: Record<string, string> = {};
+    for (const i of r.error.issues) errores[i.path.join(".") || "general"] ??= i.message;
+    return { ok: false, errores, mensaje: "Revisa los campos marcados. No se guardó nada todavía." };
+  }
+  const d = r.data, p = await leerProducto(supabase, empresa.id, d.producto);
+  if (!p) return { ok: false, mensaje: mensajeDe({ message: "no_encontrado" }) };
+  if (d.mayor !== undefined && p.price > 0 && (d.mayor as number) >= p.price) return { ok: false, errores: { mayor: `Tiene que ser menor que el precio normal, ${p.price}` }, mensaje: "El precio por mayor no es menor que el normal. No se guardó nada todavía." };
+  const { error } = await supabase.rpc("save_product_units", {
+    p_org: empresa.id, p_product: d.producto, p_wholesale_price: d.mayor ?? null, p_wholesale_from: d.desde ?? null,
+    p_units: d.presentaciones.map((x) => ({ name: x.nombre, factor: x.factor, price: x.precio })),
+  });
+  if (error) return { ok: false, mensaje: mensajeDe(error) };
+  refrescar();
+  return { ok: true, mensaje: "Guardado. Rige desde la próxima venta." };
 }
 
 export async function archivarProducto(_: Estado, datos: FormData): Promise<Estado> {

@@ -12,11 +12,14 @@ Fuente de verdad: `supabase/migrations/`.
 | `audit_log` | Quién hizo qué |
 | `platform_admins` | Equipo de DeveloClick. Solo se edita por SQL |
 | `categories`, `products` | Catálogo de cada empresa |
+| `product_units` | Presentaciones de cada producto. Sin acceso directo: se leen en `product_list` |
 | `stock_movements` | Kardex, solo se agrega |
 | `customers` | Clientes de cada empresa. La comparten Cotizaciones, Ventas y Cuentas por cobrar |
 | `quotes`, `quote_items` | Cotizaciones y sus líneas |
 | `quote_settings` | Impuesto, numeración, condiciones y logo |
 | `sales`, `sale_items`, `sale_payments` | Ventas, líneas con su costo y pagos |
+| `sale_returns`, `sale_return_items` | Devoluciones de una venta |
+| `suppliers`, `purchases`, `purchase_items`, `purchase_payments` | Proveedores, compras, líneas con su costo y pagos. Solo para quien ve costos |
 | `receivables`, `receivable_payments`, `receivable_notes` | Deudas, abonos y gestiones |
 | `cash_sessions`, `cash_movements` | Caja: apertura, cierre y movimientos. Sin acceso directo: `cash_status` y `cash_history` |
 | `payment_reports`, `billing_notices` | Pagos informados por Yape o transferencia y avisos de vencimiento enviados |
@@ -24,11 +27,11 @@ Fuente de verdad: `supabase/migrations/`.
 | `invoice_settings`, `invoice_series`, `electronic_documents` | Credenciales cifradas de Nubefact, numeración y comprobantes |
 | `leads` | Solicitudes de la web |
 
-Vistas `movement_log` (movimientos con producto y responsable) y `quote_list` (cotizaciones con cliente y vencimiento calculado). `sale_list` y `receivable_list` hacen lo mismo con ventas y deudas. Usan `security_invoker`, así que aplican el RLS de quien consulta.
+Vistas `movement_log` (movimientos con producto y responsable) y `quote_list` (cotizaciones con cliente y vencimiento calculado). `sale_list`, `receivable_list` y `purchase_list` hacen lo mismo con ventas, deudas y compras. Usan `security_invoker`, así que aplican el RLS de quien consulta.
 
 ## Funciones que llama la aplicación
 
-`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `set_external_document`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `am_i_platform_admin`.
+`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `save_product_units`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `register_return`, `register_purchase`, `pay_purchase`, `void_purchase_payment`, `void_purchase`, `purchases_summary`, `set_external_document`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `am_i_platform_admin`.
 
 Solo el servidor, con la clave de servicio: `attach_checkout`, `apply_subscription_payment`, `sync_subscription`, `finish_document`.
 
@@ -40,7 +43,7 @@ Solo el servidor, con la clave de servicio: `attach_checkout`, `apply_subscripti
 - SKU y código de barras son únicos por empresa. El SKU no distingue mayúsculas.
 - Un producto o un cliente no se borra, se archiva.
 - Una cotización emitida no cambia. Solo se borran borradores.
-- Una venta, un abono o una deuda no se borran ni se editan: se anulan con motivo.
+- Una venta, una devolución, una compra, un abono o una deuda no se borran ni se editan: se anulan con motivo.
 - El número de cotización se asigna al emitir, de una en una por empresa.
 
 Las migraciones ya aplicadas no se editan: se crea otra.

@@ -6,13 +6,14 @@ import { fechaEn, totales, totalLinea } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
 import { dinero } from "@/lib/formato";
 import { exigirApp } from "@/lib/sesion";
-import { fallo, opcional, valoresDe, type Estado } from "@/lib/validacion/comun";
+import { fallo, leerNumero, opcional, valoresDe, type Estado } from "@/lib/validacion/comun";
 import { leerCliente } from "@/modulos/cotizaciones/datos";
 import { comoCliente } from "@/modulos/cotizaciones/esquema";
 import { impedimento } from "@/modulos/facturacion/comprobante";
 import { ajustesFactura, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
 import { emitirVenta } from "@/modulos/facturacion/proceso";
 import { esquemaVenta, type EntradaVenta } from "./esquema";
+import { esMetodo } from "./metodos";
 
 const refrescar = () => revalidatePath("/dashboard", "layout");
 
@@ -97,6 +98,30 @@ export async function anularVenta(_: Estado, datos: FormData): Promise<Estado> {
   const { supabase, empresa } = await exigirApp("ventas");
   const { error } = await supabase.rpc("void_sale", { p_org: empresa.id, p_sale: z.uuid().parse(datos.get("id")), p_reason: String(datos.get("motivo") ?? "").slice(0, 300) });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  refrescar();
+  return { ok: true };
+}
+
+export type EntradaDevolucion = { venta: string; clave: string; motivo: string; metodo: string; referencia: string; lineas: { id: number; cantidad: string; stock: boolean }[] };
+/** Devuelve una parte o todo lo vendido. Si salió bien, la ficha se refresca con la devolución ya anotada. */
+export async function registrarDevolucion(_: Estado, entrada: EntradaDevolucion): Promise<Estado> {
+  const { supabase, empresa } = await exigirApp("ventas");
+  const r = z.object({
+    venta: z.uuid(), clave: z.uuid(), motivo: z.string().trim().min(3, "Escribe el motivo").max(300), metodo: z.string().refine(esMetodo), referencia: opcional(80),
+    lineas: z.array(z.object({ id: z.int(), cantidad: z.string(), stock: z.boolean() })).max(200),
+  }).safeParse(entrada);
+  const errores: Record<string, string> = {};
+  if (!r.success) for (const i of r.error.issues) errores[String(i.path[0])] ??= i.message;
+  const items = (r.data?.lineas ?? []).flatMap((l) => {
+    const n = leerNumero(l.cantidad, empresa.country);
+    if (n === null || n < 0) errores[l.id] = "No es una cantidad";
+    return n ? [{ item: l.id, quantity: n, restock: l.stock }] : [];
+  });
+  if (Object.keys(errores).length || !r.success) return { ok: false, errores, mensaje: "Revisa los campos marcados. No se registró nada todavía." };
+  if (!items.length) return { ok: false, mensaje: mensajeDe({ message: "devolucion_vacia" }) };
+  const d = r.data;
+  const { error } = await supabase.rpc("register_return", { p_org: empresa.id, p_sale: d.venta, p_key: d.clave, p_items: items, p_method: d.metodo, p_reference: d.referencia ?? null, p_reason: d.motivo });
+  if (error) return { ok: false, mensaje: mensajeDe(error) };
   refrescar();
   return { ok: true };
 }

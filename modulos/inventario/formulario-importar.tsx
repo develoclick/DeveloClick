@@ -18,6 +18,7 @@ export function FormularioImportar({ pais }: { pais: string }) {
   const malas = filas.filter((f) => f.error);
   // Los errores van primero para que no se pierdan en una lista larga.
   const visibles = [...malas, ...filas.filter((f) => !f.error)].slice(0, 50);
+  const conMayor = filas.some((f) => f.producto.wholesale_price);
   const listo = filas.length > 0 && malas.length === 0 && filas.length <= MAX_FILAS;
   return (
     <Formulario accion={importarProductos} className="p-5 sm:p-7">
@@ -27,7 +28,7 @@ export function FormularioImportar({ pais }: { pais: string }) {
           {!texto && <button type="button" onClick={() => setTexto(EJEMPLO)} className="min-h-9 text-sm text-rojo underline underline-offset-4">Usar un ejemplo</button>}
         </div>
         <textarea id="texto" name="texto" rows={filas.length ? 4 : 9} value={texto} onChange={(e) => setTexto(e.target.value)} spellCheck={false} aria-describedby="texto-nota" className={`${estiloControl} font-mono text-sm whitespace-pre`} />
-        <p id="texto-nota" className="mt-1.5 text-sm text-gris">Incluye la fila de títulos si puedes. Sin títulos, el orden es: nombre, SKU, categoría, unidad, costo, precio, stock y mínimo.</p>
+        <p id="texto-nota" className="mt-1.5 text-sm text-gris">Incluye la fila de títulos si puedes. Sin títulos, el orden es: nombre, SKU, categoría, unidad, costo, precio, stock y mínimo. Con títulos también puedes traer «Precio por mayor» y «Por mayor desde».</p>
       </div>
       {filas.length > 0 && (
         <div aria-live="polite">
@@ -39,13 +40,13 @@ export function FormularioImportar({ pais }: { pais: string }) {
           {filas.length > MAX_FILAS && <p className="mt-1 text-rojo">Pega como máximo {cantidad(MAX_FILAS)} filas por vez.</p>}
           <div className="mt-3 max-h-[26rem] overflow-auto rounded-control border border-borde" tabIndex={0} role="region" aria-label="Vista previa">
             <table className="w-full text-sm tabular-nums">
-              <thead className="sticky top-0 bg-fondo"><tr>{["Fila", "Nombre", "SKU", "Categoría", "Unidad"].map((t) => <th key={t} className={th}>{t}</th>)}{["Costo", "Precio", "Stock", "Mínimo"].map((t) => <th key={t} className={`${th} text-right`}>{t}</th>)}</tr></thead>
+              <thead className="sticky top-0 bg-fondo"><tr>{["Fila", "Nombre", "SKU", "Categoría", "Unidad"].map((t) => <th key={t} className={th}>{t}</th>)}{["Costo", "Precio", "Stock", "Mínimo", ...(conMayor ? ["Por mayor", "Desde"] : [])].map((t) => <th key={t} className={`${th} text-right`}>{t}</th>)}</tr></thead>
               <tbody>{visibles.map(({ linea, producto: p, error }) => (
                 <tr key={linea} className={error ? "border-t border-borde bg-rojo-tenue" : "border-t border-borde"}>
                   <td className="px-3 py-2 text-gris">{linea}</td>
                   <td className="px-3 py-2">{p.name || "—"}{error && <span className="block font-medium text-rojo">{error}</span>}</td>
                   <td className="px-3 py-2">{p.sku}</td><td className="px-3 py-2">{p.category}</td><td className="px-3 py-2">{p.unit ?? "unidad"}</td>
-                  {[p.cost, p.price, p.stock, p.min_stock].map((n, i) => <td key={i} className="px-3 py-2 text-right">{cantidad(n)}</td>)}
+                  {[p.cost, p.price, p.stock, p.min_stock, ...(conMayor ? [p.wholesale_price, p.wholesale_from] : [])].map((n, i) => <td key={i} className="px-3 py-2 text-right">{n === undefined ? "" : cantidad(n)}</td>)}
                 </tr>
               ))}</tbody>
             </table>

@@ -99,6 +99,14 @@ Sin Nubefact se anota el número de la boleta o factura hecha en otro sistema. N
 
 Sin probar: impresora térmica física, el envío real por WhatsApp y «Compartir PDF» en un celular.
 
+## Ferretería (28 de diciembre)
+
+Presentaciones y precio por mayor, compras y proveedores, y devoluciones parciales. Detalle en [inventory](docs/products/inventory-specification.md), [purchases](docs/products/purchases-specification.md) y [sales](docs/products/sales-specification.md).
+
+Publicado el 28/12/2026, con la migración `20261229000001_ferreteria` aplicada **antes** que la web. Es compatible con la versión anterior: solo añade tablas y columnas, y reemplaza funciones que conservan su forma de llamarse.
+
+El 28/12/2026 pasaron las 250 pruebas de base y unidades y las 51 de navegador, con Postgres embebido y el emulador, no con Supabase real. Sin probar: dos personas comprando o devolviendo a la vez, y la nota de crédito tras devolver todo con Nubefact real.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

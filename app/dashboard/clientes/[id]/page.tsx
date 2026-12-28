@@ -27,7 +27,7 @@ import { TablaVentas } from "@/modulos/ventas/tabla";
 export const metadata: Metadata = { title: "Cliente" };
 
 export default async function PaginaCliente({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase, empresa, apps, puedeEscribir } = await exigirApp(...CON_CLIENTES);
+  const { supabase, empresa, apps, puedeEscribir, tope } = await exigirApp(...CON_CLIENTES);
   const { id } = await params;
   const c = await leerCliente(supabase, empresa.id, id);
   if (!c) notFound();
@@ -43,7 +43,7 @@ export default async function PaginaCliente({ params }: { params: Promise<{ id: 
   const oculto = <input type="hidden" name="id" value={id} />;
   return (
     <>
-      <Encabezado titulo={c.name} volver={{ href: "/dashboard/clientes", texto: "Clientes" }} descripcion={[c.tax_id, c.contact, c.phone, c.email, c.address].filter(Boolean).join(" · ")}>
+      <Encabezado titulo={c.name} volver={{ href: "/dashboard/clientes", texto: "Clientes" }} descripcion={[c.tax_id, c.contact, c.phone, c.email, c.address, c.wholesale && "Precio por mayor"].filter(Boolean).join(" · ")}>
         {puedeEscribir && !c.archived_at && <>
           {con("cuentas-por-cobrar") && !con("ventas") && <BotonEnlace href={`/dashboard/cobranzas/nueva?cliente=${id}`}>Anotar deuda</BotonEnlace>}
           {con("cotizaciones") && <BotonEnlace href={`/dashboard/cotizaciones/nueva?cliente=${id}`} variante={con("ventas") ? "secundario" : "primario"}>Cotizarle</BotonEnlace>}
@@ -78,7 +78,7 @@ export default async function PaginaCliente({ params }: { params: Promise<{ id: 
       {puedeEscribir && (
         <details className="mt-6 rounded-panel border border-borde bg-white">
           <summary className="cursor-pointer px-5 py-4 font-semibold">Editar datos del cliente</summary>
-          <Formulario accion={guardarCliente} className="max-w-3xl px-5 pb-6">{oculto}<CamposCliente c={c} fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} /><Enviar>Guardar cambios</Enviar></Formulario>
+          <Formulario accion={guardarCliente} className="max-w-3xl px-5 pb-6">{oculto}<CamposCliente c={c} fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} conMayor={con("inventario") && tope === null} /><Enviar>Guardar cambios</Enviar></Formulario>
           <Formulario accion={archivarCliente} className="border-t border-borde px-5 py-5">{oculto}<Enviar variante="secundario" name="archivar" value={c.archived_at ? "no" : "si"}>{c.archived_at ? "Reactivar cliente" : "Archivar cliente"}</Enviar></Formulario>
         </details>
       )}

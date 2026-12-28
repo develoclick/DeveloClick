@@ -81,7 +81,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
   const [intentos, setIntentos] = useState(b?.reintento ? 1 : 0);
   const clave = useRef(Math.max(-1, ...(b?.pagos ?? []).map((p) => p.clave)) + 1);
   const pedido = useRef(0);
-  const l = useLineas(b?.lineas ?? inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario, tope });
+  const l = useLineas(b?.lineas ?? inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario, tope, mayorista: !nuevo && Boolean(cliente?.mayorista) });
   const aviso = useRef<HTMLDivElement>(null);
   const e = estado.errores ?? {};
   useEffect(() => { if (estado.mensaje || estado.sinConexion) aviso.current?.scrollIntoView({ block: "center" }); }, [estado]);

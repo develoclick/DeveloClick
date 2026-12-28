@@ -3,10 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Empresa } from "@/lib/sesion";
 import { admiteAproximada, filtrosDeBusqueda } from "@/lib/busqueda";
 import { PAISES } from "@/modulos/organizacion/paises";
+import { COLUMNAS_TARIFA, tarifaDe, type ProductoFila } from "@/modulos/inventario/datos";
+import type { Tarifa } from "@/lib/precios";
+import type { ClienteHallado } from "./acciones";
 import type { EstadoCotizacion } from "./estados";
 
 export type DatosCliente = { name: string; tax_id: string | null; contact: string | null; email: string | null; phone: string | null; address: string | null };
-export type Cliente = DatosCliente & { id: string; archived_at: string | null; notes: string | null };
+export type Cliente = DatosCliente & { id: string; archived_at: string | null; notes: string | null; /** Se le cobra siempre el precio por mayor. */ wholesale: boolean };
 export type Emisor = { name: string; tax_id: string | null; phone: string | null; address: string | null; country: string };
 export type FilaCotizacion = {
   id: string; code: string | null; version: number; subject: string | null; currency: string; total: number; valid_until: string; created_at: string;
@@ -27,7 +30,7 @@ export type Resumen = { total: number; open: number; expiring: number; expired: 
 
 export const POR_PAGINA = 50;
 const FILA = "id, code, version, subject, currency, total, valid_until, created_at, sent_at, customer_id, customer_name, state, expiring, follow_up, next_action, next_action_on, created_by_email";
-const CLIENTE = "id, name, tax_id, contact, email, phone, address, archived_at, notes";
+const CLIENTE = "id, name, tax_id, contact, email, phone, address, archived_at, notes, wholesale";
 export const esId = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
 
 export type Filtros = { q?: string; ver?: string; cliente?: string };
@@ -79,12 +82,15 @@ export async function versiones(db: SupabaseClient, org: string, c: Cotizacion) 
   return data as { id: string; version: number; state: EstadoCotizacion }[];
 }
 
-/** Stock actual de los productos de unas líneas. Vacío sin Inventario: el RLS no devuelve nada. */
+/** Lo que el formulario necesita saber de un cliente. */
+export const comoHallado = (c: Cliente): ClienteHallado => ({ id: c.id, nombre: c.name, detalle: [c.tax_id, c.contact].filter(Boolean).join(" · "), mayorista: c.wholesale });
+
+/** Stock y precios actuales de los productos de unas líneas. Vacío sin Inventario: el RLS no devuelve nada. */
 export async function stockDe(db: SupabaseClient, org: string, lineas: { product_id: string | null }[]) {
   const ids = [...new Set(lineas.flatMap((l) => l.product_id ?? []))];
-  if (!ids.length) return new Map<string, { stock: number; costo?: number; lista: number }>();
-  const { data } = await db.from("product_list").select("id, stock, cost, price").eq("org_id", org).in("id", ids);
-  return new Map((data ?? []).map((p) => [p.id as string, { stock: p.stock as number, costo: (p.cost as number | null) ?? undefined, lista: p.price as number }]));
+  if (!ids.length) return new Map<string, { stock: number; costo?: number; tarifa: Tarifa }>();
+  const { data } = await db.from("product_list").select(`id, stock, cost, ${COLUMNAS_TARIFA}`).eq("org_id", org).in("id", ids);
+  return new Map(((data ?? []) as unknown as ProductoFila[]).map((p) => [p.id, { stock: p.stock, costo: p.cost ?? undefined, tarifa: tarifaDe(p) }]));
 }
 
 export async function leerAjustes(db: SupabaseClient, empresa: Empresa): Promise<Ajustes> {
