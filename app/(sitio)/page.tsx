@@ -15,12 +15,12 @@ import { APPS, DIAS_PRUEBA, FACTURA_ELECTRONICA, PLANES, SECTORES } from "@/lib/
 import { accionPrincipal, PLATAFORMA_ACTIVA } from "@/lib/site";
 import { PAGOS_ACTIVOS } from "@/modulos/pagos/mercadopago";
 
-const TITULO = "Sistema de inventario, ventas y cobranzas para pymes | DeveloClick";
+const TITULO = "Sistema de inventario y ventas para pequeñas empresas del Perú";
 
 export const metadata = {
   ...metadatos({
     titulo: TITULO,
-    descripcion: "Controla stock, cotizaciones, ventas y cuentas por cobrar desde el celular o la computadora. Pruébalo 14 días sin tarjeta. Desde S/ 45 al mes por empresa.",
+    descripcion: "Para ferreterías, distribuidoras y tiendas del Perú: stock, cotizaciones, ventas y cobranzas en un solo sistema. 14 días gratis, sin tarjeta. Desde S/ 45 al mes.",
     ruta: "/",
   }),
   title: { absolute: TITULO },
@@ -85,6 +85,7 @@ const PASOS = [
 ];
 
 const FAQ = [
+  { p: "¿Para qué empresas está pensado?", r: "Para pequeñas empresas del Perú que venden productos, cotizan o dan crédito. Los planes se pagan en soles. Si manejas stock en varios almacenes o locales, todavía no es para ti: lleva un solo stock por empresa." },
   { p: "¿Necesito instalar algo o comprar un equipo?", r: "No. Funciona en el navegador del celular, la tablet o la computadora que ya tienes. Sí necesitas internet." },
   { p: "¿Cuánto demoro en empezar?", r: "Depende de tu lista. Si la tienes en Excel, la pegas y ves los errores marcados antes de guardar. También puedes empezar solo con una familia de productos." },
   { p: "¿Tengo que usar todas las aplicaciones?", r: "No. Vienen todas en tu plan, pero puedes empezar con una y usar las demás cuando las necesites, con los mismos datos." },
@@ -107,7 +108,7 @@ export default function Inicio() {
         <div className="contenedor relative grid gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14 lg:py-24">
           <div>
             <h1 className="titulo-1">Controla tu inventario, ventas y cobranzas sin Excel.</h1>
-            <p className="entrada mt-6 max-w-[46ch]">Un sistema sencillo para ferreterías, distribuidoras y tiendas. Sabes qué tienes, qué vendiste y quién te debe, desde el celular o la computadora.</p>
+            <p className="entrada mt-6 max-w-[46ch]">Un solo sistema para pequeñas empresas del Perú: ferreterías, distribuidoras y tiendas. Sabes qué tienes, qué vendiste y quién te debe, desde el celular o la computadora.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <BotonEnlace href={accion.href} className="group min-h-12 px-7">{accion.texto}<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" /></BotonEnlace>
               <BotonEnlace href="/demo" variante="contorno" className="min-h-12 px-7">Ver demostración</BotonEnlace>

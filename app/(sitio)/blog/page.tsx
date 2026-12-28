@@ -5,7 +5,7 @@ import { Migas, metadatos } from "@/componentes/sitio/seo";
 import { getAllPosts } from "@/lib/blog";
 import { fechaLarga } from "@/lib/formato";
 
-const base = metadatos({ titulo: "Blog", descripcion: "Guías prácticas de inventario, costos y gestión para pequeñas y medianas empresas.", ruta: "/blog" });
+const base = metadatos({ titulo: "Blog", descripcion: "Guías prácticas de inventario, costos y gestión para pequeñas empresas del Perú.", ruta: "/blog" });
 export const metadata: Metadata = { ...base, alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } } };
 
 export default function Blog() {

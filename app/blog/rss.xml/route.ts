@@ -36,7 +36,7 @@ export async function GET() {
     <title>DeveloClick Blog</title>
     <link>${SITE_URL}/blog</link>
     <atom:link href="${SITE_URL}/blog/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Guías prácticas de inventario, costos y gestión para pequeñas y medianas empresas.</description>
+    <description>Guías prácticas de inventario, costos y gestión para pequeñas empresas del Perú.</description>
     <language>es</language>${items}
   </channel>
 </rss>`;

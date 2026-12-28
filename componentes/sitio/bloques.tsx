@@ -78,7 +78,10 @@ export function Planes({ nivel: H = "h3" }: { nivel?: "h2" | "h3" }) {
           const central = i === 1;
           return (
             <div key={p.id} className={clases("flex flex-col rounded-panel p-6 sm:p-8", central ? "oscuro relative shadow-captura md:z-10 md:py-13" : "border border-borde-fuerte bg-white md:my-5 md:rounded-r-none md:border-r-0")}>
-              <H className="titulo-3">{p.nombre}</H>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <H className="titulo-3">{p.nombre}</H>
+                {central && <p className="rounded-full border border-white/40 px-3 py-1 text-sm font-medium text-white">Recomendado con equipo</p>}
+              </div>
               <p className="mt-2 min-h-12 text-[0.9375rem] text-gris">{p.para}</p>
               <p className="mt-6 flex items-baseline gap-2">
                 <span className="text-5xl font-semibold tracking-[-0.04em] tabular-nums">S/ {p.pen}</span>

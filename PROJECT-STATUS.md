@@ -115,6 +115,10 @@ Publicado el 28/12/2026, con la migración `20261230000001_precios` aplicada ant
 
 Para que el cliente informe el pago anual desde su cuenta falta `DATOS_DE_PAGO` en Vercel. Sin ella, la web pide escribir por correo. Pasaron 255 pruebas de base y cálculos y las 51 de navegador, con el emulador y sin dinero real.
 
+## Web para pequeñas empresas del Perú (28 de diciembre)
+
+Solo textos: portada, precios, aplicaciones y blog dicen a quién se dirige el sistema; Negocio lleva la etiqueta «Recomendado con equipo»; una pregunta nueva aclara que hay un solo stock por empresa. Precios, límites y funciones no cambian. Pasaron 263 pruebas de base y los 24 recorridos del sitio. Publicado el 28/12/2026.
+
 ## Links de pago (28 de diciembre)
 
 Quinta aplicación, incluida en los dos planes. El negocio manda un link, su cliente paga directo a la cuenta del negocio y avisa; el negocio confirma. Detalle en [payment-links-specification.md](docs/products/payment-links-specification.md).

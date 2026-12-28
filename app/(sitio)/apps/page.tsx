@@ -5,7 +5,7 @@ import { APPS } from "@/lib/catalogo";
 
 export const metadata = metadatos({
   titulo: "Aplicaciones para pequeñas empresas",
-  descripcion: "Catálogo de aplicaciones de DeveloClick: inventario, cotizaciones, clientes y ventas, y cuentas por cobrar. Todas en un solo plan.",
+  descripcion: "Catálogo de aplicaciones de DeveloClick: inventario, cotizaciones, ventas, cuentas por cobrar y links de pago. Todas en un solo plan.",
   ruta: "/apps",
 });
 

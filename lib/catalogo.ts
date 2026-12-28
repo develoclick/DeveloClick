@@ -348,7 +348,7 @@ export const PLANES: Plan[] = [
     pen: 109,
     usuarios: 5,
     productos: 10000,
-    para: "Para el negocio con vendedores, almacén y un catálogo grande.",
+    para: "Para la empresa que ya tiene vendedores, almacén y un catálogo grande.",
     incluye: ["Todas las aplicaciones", "5 usuarios", "10,000 productos", "Exportación a Excel y CSV", "Soporte por correo"],
   },
 ];
