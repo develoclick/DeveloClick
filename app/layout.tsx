@@ -8,7 +8,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Sistema de inventario y ventas para pequeñas empresas del Perú", template: "%s | DeveloClick" },
+  title: { default: "Sistema de ventas e inventario para pequeñas empresas del Perú", template: "%s | DeveloClick" },
   description: "Stock, cotizaciones, ventas y cuentas por cobrar en un solo sistema, para pequeñas empresas del Perú.",
   applicationName: SITE_NAME,
   icons: { icon: "/imagenes/favicon.png", apple: "/imagenes/develoclick_simbolo.png" },

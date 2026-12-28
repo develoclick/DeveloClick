@@ -82,7 +82,8 @@ test("del link al pago confirmado, con un cliente sin cuenta y en celular", asyn
 
   // El aviso no paga nada: el negocio lo ve y primero lo rechaza.
   await page.goto("/dashboard");
-  await expect(page.getByText("Un cliente avisó que pagó un link.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Para atender hoy" })).toBeVisible();
+  await expect(page.getByText("Un cliente avisó que pagó un link", { exact: true })).toBeVisible();
   await page.goto(ficha);
   await expect(page.getByText("Por confirmar", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Número de operación")).toHaveValue("555001");

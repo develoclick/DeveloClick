@@ -6,7 +6,7 @@ import { PLANTILLAS } from "@/lib/plantillas";
 
 export const metadata = metadatos({
   titulo: "Plantillas de Excel y calculadoras gratis",
-  descripcion: "Descarga gratis formatos de kardex, inventario, cotización y cuentas por cobrar en Excel, y calcula IGV, margen y punto de reposición. Sin registro.",
+  descripcion: "Descarga gratis formatos de kardex, inventario, cotización, cierre de caja y cobranzas en Excel. Calcula IGV, margen y reposición. Sin registro.",
   ruta: "/recursos",
 });
 

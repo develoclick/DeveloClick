@@ -23,6 +23,7 @@ export default function Soluciones() {
           ))}
         </div>
       </section>
+      <p className="contenedor pb-16 text-lg">¿Tu proceso no se parece a ninguno? Mira <Link href="/software-a-medida" className="text-rojo underline underline-offset-4">software a medida</Link>.</p>
       <CierreCta titulo="¿Tu negocio es distinto?" texto="Cuéntanos cómo trabajas. Si no te servimos, te lo diremos." />
     </>
   );

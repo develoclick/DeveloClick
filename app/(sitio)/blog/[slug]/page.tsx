@@ -55,7 +55,9 @@ export default async function Articulo({ params }: Props) {
           <ul className="mt-4 space-y-3">{getRelatedPosts(p).map((r) => <li key={r.slug}><Link href={`/blog/${r.slug}`} className="text-rojo underline underline-offset-4 hover:text-rojo-oscuro">{r.title}</Link></li>)}</ul>
         </section>
       </div>
-      <CierreCta titulo="Lleva tu stock sin Excel." texto="Pega tu lista de productos y prueba Inventario durante 14 días." app="inventario" />
+      {p.category === "Cobranzas"
+        ? <CierreCta titulo="Sabe a quién cobrar hoy." texto="Anota tus fiados y prueba Cuentas por cobrar durante 14 días. El mensaje de WhatsApp sale con el saldo exacto." app="cuentas-por-cobrar" />
+        : <CierreCta titulo="Lleva tu stock sin Excel." texto="Pega tu lista de productos y prueba Inventario durante 14 días." app="inventario" />}
     </>
   );
 }

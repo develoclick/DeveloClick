@@ -42,7 +42,7 @@ test("todas las URL del sitemap: 200, título, descripción, canónica, un h1, s
 });
 
 test("plantillas y calculadora de IGV: se descargan sin registro y calculan bien", async ({ page, request }) => {
-  for (const r of ["formato-kardex-excel", "plantilla-inventario-excel", "formato-cotizacion-excel", "cuentas-por-cobrar-excel"]) {
+  for (const r of ["formato-kardex-excel", "plantilla-inventario-excel", "formato-cotizacion-excel", "cuentas-por-cobrar-excel", "cierre-de-caja-excel", "lista-de-productos-de-ferreteria-excel"]) {
     await page.goto(`/recursos/${r}`);
     const enlace = page.getByRole("link", { name: "Descargar en Excel" }).first();
     await expect(enlace).toHaveAttribute("download", `${r}.xlsx`);
@@ -57,8 +57,16 @@ test("plantillas y calculadora de IGV: se descargan sin registro y calculan bien
   await expect(page.getByText("S/ 632.60")).toBeVisible();
 });
 
+test("software a medida: la portada lleva a la página y el contacto llega con el motivo elegido", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Ver software a medida" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Software a medida");
+  await page.getByRole("link", { name: "Contar mi caso" }).first().click();
+  await expect(page.locator("select").filter({ hasText: "Software a medida" })).toHaveValue("implementacion");
+});
+
 test("rutas antiguas redirigen y lo inexistente da 404", async ({ request }) => {
-  for (const [de, a] of [["/servicios", "/apps"], ["/proceso", "/nosotros"]]) {
+  for (const [de, a] of [["/servicios", "/software-a-medida"], ["/proceso", "/nosotros"]]) {
     const x = await request.get(de, { maxRedirects: 0 });
     expect([x.status(), x.headers().location]).toEqual([308, a]);
   }

@@ -15,7 +15,7 @@ import { APPS, DIAS_PRUEBA, FACTURA_ELECTRONICA, PLANES, SECTORES } from "@/lib/
 import { accionPrincipal, PLATAFORMA_ACTIVA } from "@/lib/site";
 import { PAGOS_ACTIVOS } from "@/modulos/pagos/mercadopago";
 
-const TITULO = "Sistema de inventario y ventas para pequeñas empresas del Perú";
+const TITULO = "Sistema de ventas e inventario para pequeñas empresas del Perú";
 
 export const metadata = {
   ...metadatos({
@@ -76,6 +76,12 @@ const TRANQUILIDAD = [
   { t: "Al terminar la prueba no se cobra nada", d: "Nunca pedimos tu tarjeta para empezar. Si no contratas, el acceso se pausa." },
   { t: "Tus datos no se borran por eso", d: "Si vuelves, los encuentras como estaban. Si te vas, puedes pedirnos una copia." },
   { t: "Cancelas cuando quieras", d: "Sin permanencia. Conservas el acceso hasta terminar el mes pagado." },
+];
+
+const A_MEDIDA = [
+  { t: "Sistemas web para tu forma de trabajar", d: "Órdenes, aprobaciones o cálculos que hoy viven en una hoja de Excel." },
+  { t: "Conexión entre los sistemas que ya usas", d: "Para no escribir los mismos datos dos veces." },
+  { t: "Accesos para clientes y vendedores", d: "Consultan pedidos, saldos o precios sin preguntarte." },
 ];
 
 const PASOS = [
@@ -281,6 +287,20 @@ export default function Inicio() {
         <ul className="mt-16 grid gap-8 md:grid-cols-3">
           {TRANQUILIDAD.map((x) => <li key={x.t} className="border-t-2 border-navy pt-5"><h3 className="titulo-3">{x.t}</h3><p className="mt-2 text-gris">{x.d}</p></li>)}
         </ul>
+      </section>
+
+      <section className="oscuro seccion" aria-labelledby="t-medida">
+        <div className="contenedor grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:items-center">
+          <div>
+            <h2 id="t-medida" className="titulo-2">¿Tu problema no cabe en una aplicación? Lo construimos.</h2>
+            <p className="entrada mt-5 max-w-[44ch]">Desarrollamos software a medida para empresas del Perú, con alcance y precio cerrados antes de empezar.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <BotonEnlace href="/software-a-medida" className="min-h-12 px-7">Ver software a medida</BotonEnlace>
+              <BotonEnlace href="/contacto?app=implementacion" variante="contorno" className="min-h-12 px-7">Contar mi caso</BotonEnlace>
+            </div>
+          </div>
+          <ul>{A_MEDIDA.map((x) => <li key={x.t} className="border-t border-white/20 py-5"><h3 className="titulo-3">{x.t}</h3><p className="mt-1.5 text-gris">{x.d}</p></li>)}</ul>
+        </div>
       </section>
 
       <section className="border-t border-borde bg-fondo seccion">

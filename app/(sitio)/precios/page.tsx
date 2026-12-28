@@ -79,7 +79,7 @@ export default function Precios() {
             <h2 className="titulo-2">¿Necesitas algo más que la aplicación?</h2>
             <p className="entrada mt-4 max-w-[55ch]">También hacemos cargas de datos, integraciones con tu sistema actual y ajustes a medida. Se cotizan aparte, con alcance y precio cerrados antes de empezar.</p>
           </div>
-          <div className="md:justify-self-end"><BotonEnlace href="/contacto?app=implementacion" variante="secundario">Pedir una cotización</BotonEnlace></div>
+          <div className="md:justify-self-end"><BotonEnlace href="/software-a-medida" variante="secundario">Ver software a medida</BotonEnlace></div>
         </div>
       </section>
       <section className="contenedor seccion grid gap-10 lg:grid-cols-[1fr_1.8fr]"><h2 className="titulo-2">Preguntas sobre precios</h2><Preguntas items={FAQ} /></section>

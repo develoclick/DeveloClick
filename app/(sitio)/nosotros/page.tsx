@@ -17,7 +17,7 @@ const PRINCIPIOS = [
 export default function Nosotros() {
   return (
     <>
-      <Portada migas={<Migas ruta={[{ nombre: "Nosotros", href: "/nosotros" }]} />} titulo="Hacemos software que se entiende sin manual." entrada="DeveloClick nació desarrollando software a medida. Hoy nos dedicamos a crear productos: aplicaciones pequeñas para negocios que ya no caben en un Excel y a los que un ERP les queda grande." />
+      <Portada migas={<Migas ruta={[{ nombre: "Nosotros", href: "/nosotros" }]} />} titulo="Hacemos software que se entiende sin manual." entrada="DeveloClick nació desarrollando software a medida. Hoy creamos aplicaciones para negocios que ya no caben en un Excel y a los que un ERP les queda grande, y seguimos construyendo a medida lo que ninguna aplicación resuelve." />
       <section className="bg-fondo seccion">
         <div className="contenedor">
           <h2 className="titulo-2">Cómo trabajamos</h2>

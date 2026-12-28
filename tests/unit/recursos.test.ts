@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { igv } from "@/lib/calculos";
 import { appPorSlug } from "@/lib/catalogo";
 import { PLANTILLAS } from "@/lib/plantillas";
+import { leerProductos } from "@/modulos/inventario/importar";
 
 describe("igv", () => {
   it("agrega y separa el impuesto, y las partes siempre suman el total", () => {
@@ -20,5 +21,14 @@ describe("plantillas", () => {
     expect(appPorSlug(p.app)).toBeTruthy();
     for (const f of p.ejemplo.filas) expect(f).toHaveLength(p.ejemplo.cabeceras.length);
     expect(p.descripcionSeo.length).toBeLessThanOrEqual(160);
+  });
+
+  it("la lista de ferretería se puede pegar en Productos", () => {
+    const { cabeceras, filas } = PLANTILLAS.find((p) => p.slug === "lista-de-productos-de-ferreteria-excel")!.ejemplo;
+    const celda = (x: string) => (x.includes('"') ? `"${x.replaceAll('"', '""')}"` : x);
+    const r = leerProductos([cabeceras, ...filas].map((f) => f.map(celda).join("\t")).join("\n"));
+    expect(r.columnas).toEqual(["name", "sku", "category", "unit"]);
+    expect(r.filas.map((f) => f.error)).toEqual(filas.map(() => undefined));
+    expect(r.filas[0].producto.name).toBe('Tubo PVC 1/2" x 5 m');
   });
 });

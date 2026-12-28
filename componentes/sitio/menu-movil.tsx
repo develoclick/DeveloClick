@@ -8,7 +8,7 @@ export function MenuMovil({ enlaces }: { enlaces: { href: string; texto: string 
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
   return (
-    <div className="lg:hidden" onKeyDown={(e) => e.key === "Escape" && cerrar()}>
+    <div className="min-[1140px]:hidden" onKeyDown={(e) => e.key === "Escape" && cerrar()}>
       <button
         type="button" aria-expanded={abierto} aria-controls="menu-movil" onClick={() => setAbierto(!abierto)}
         className="-mr-2 grid size-11 place-items-center"

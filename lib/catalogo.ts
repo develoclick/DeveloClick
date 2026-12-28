@@ -204,7 +204,7 @@ export const APPS: App[] = [
       { p: "¿Puedo corregir una venta?", r: "No se edita. Si te devuelven una parte, registras la devolución. Si estaba mal hecha, la anulas con un motivo, el stock vuelve, y registras la correcta. Solo el dueño y los administradores pueden devolver o anular." },
       { p: "¿Es un CRM?", r: "Cubre lo básico: clientes, historial y notas. No incluye campañas ni automatizaciones de marketing." },
     ],
-    lecturas: [{ href: "/blog/crm-para-empresas-guia", texto: "Cómo elegir e implementar un CRM" }, { href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
+    lecturas: [{ href: "/blog/cuanto-cuesta-un-sistema-de-ventas-en-peru", texto: "Cuánto cuesta un sistema de ventas en Perú" }, { href: "/recursos/cierre-de-caja-excel", texto: "Formato de cierre de caja en Excel, gratis" }, { href: "/blog/crm-para-empresas-guia", texto: "Cómo elegir e implementar un CRM" }, { href: "/recursos/margen-de-ganancia", texto: "Calculadora de margen y precio de venta" }],
     capturas: {
       principal: { archivo: "venta.png", ancho: 2400, alto: 1500, alt: "Venta registrada con sus productos, impuesto, total, pago inicial y saldo al crédito." },
       uso: { archivo: "reportes.png", ancho: 2000, alto: 1300, alt: "Reporte de ventas del mes con totales, ganancia bruta y ventas por día y por producto." },
@@ -253,7 +253,7 @@ export const APPS: App[] = [
       { p: "¿Envía recordatorios por WhatsApp?", r: "Con un botón se abre WhatsApp con el saldo y la fecha ya escritos; tú lo revisas y lo envías desde tu número. No se manda nada solo." },
       { p: "¿Quién puede anular un abono?", r: "El dueño y los administradores, con un motivo. El abono anulado queda a la vista." },
     ],
-    lecturas: [{ href: "/recursos/cuentas-por-cobrar-excel", texto: "Control de cuentas por cobrar en Excel, gratis" }],
+    lecturas: [{ href: "/blog/mensajes-para-cobrar-a-un-cliente", texto: "Mensajes para cobrar a un cliente por WhatsApp" }, { href: "/recursos/cuentas-por-cobrar-excel", texto: "Control de cuentas por cobrar en Excel, gratis" }],
     capturas: {
       principal: { archivo: "cobranzas.png", ancho: 2400, alto: 1500, alt: "Lista de deudas ordenada por atraso, con los totales por cobrar y vencidos." },
       uso: { archivo: "deuda.png", ancho: 2000, alto: 1300, alt: "Deuda de un cliente con su saldo, abonos y registro de llamadas." },
@@ -303,7 +303,7 @@ export const APPS: App[] = [
       { p: "¿Acepta tarjetas?", r: "Todavía no." },
       { p: "¿Qué pasa si anulo el link o vence?", r: "Quien lo abra ve que ya no está vigente y tus cuentas dejan de mostrarse ahí." },
     ],
-    lecturas: [{ href: "/apps/cuentas-por-cobrar", texto: "Cuentas por cobrar: quién te debe y desde cuándo" }],
+    lecturas: [{ href: "/blog/mensajes-para-cobrar-a-un-cliente", texto: "Mensajes para cobrar a un cliente por WhatsApp" }, { href: "/apps/cuentas-por-cobrar", texto: "Cuentas por cobrar: quién te debe y desde cuándo" }],
     capturas: {
       principal: { archivo: "link.png", ancho: 2400, alto: 1500, alt: "Link de pago con el aviso de un cliente, su número de operación y el botón para confirmar." },
       uso: { archivo: "links.png", ancho: 2000, alto: 1300, alt: "Lista de links de pago con los totales por confirmar, por pagar y pagados en el mes." },

@@ -14,7 +14,7 @@ const columnas = [
   { titulo: "Gratis", enlaces: [...PLANTILLAS.map((p) => ({ href: `/recursos/${p.slug}`, texto: p.nombre })), { href: "/recursos/calculadora-igv", texto: "Calculadora de IGV" }] },
   {
     titulo: "Empresa",
-    enlaces: [{ href: "/nosotros", texto: "Nosotros" }, { href: "/recursos", texto: "Recursos" }, { href: "/blog", texto: "Blog" }, { href: "/contacto", texto: "Contacto" }],
+    enlaces: [{ href: "/software-a-medida", texto: "Software a medida" }, { href: "/nosotros", texto: "Nosotros" }, { href: "/recursos", texto: "Recursos" }, { href: "/blog", texto: "Blog" }, { href: "/contacto", texto: "Contacto" }],
   },
 ];
 

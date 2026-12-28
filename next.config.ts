@@ -109,7 +109,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Rutas de la etapa de agencia. Se redirigen para no perder enlaces.
-      { source: "/servicios", destination: "/apps", permanent: true },
+      { source: "/servicios", destination: "/software-a-medida", permanent: true },
       { source: "/proceso", destination: "/nosotros", permanent: true },
     ];
   },

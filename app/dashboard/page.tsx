@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Encabezado, Panel, TablaMovimientos, Vacio } from "@/componentes/panel/piezas";
 import { BotonEnlace } from "@/componentes/ui/boton";
-import { Aviso } from "@/componentes/ui/campo";
 import { fechaEn } from "@/lib/cotizacion";
 import { cantidad, dinero } from "@/lib/formato";
 import { exigirEmpresa } from "@/lib/sesion";
@@ -142,6 +141,17 @@ export default async function Inicio() {
     lin && !lin.accounts && c.puedeGestionar && { t: "Cobra con un link", d: "Agrega tu Yape o tu cuenta y manda por WhatsApp una página con el importe exacto.", href: "/dashboard/links/cuentas", b: "Agregar mi cuenta" },
   ].filter((x) => !!x);
 
+  // Primero el dinero, luego las ventas por cerrar y al final las compras.
+  const varios = (n: number, uno: string, muchos: string) => (n === 1 ? uno : `${cantidad(n)} ${muchos}`);
+  const pendientes = [
+    lin && lin.reported > 0 && { t: varios(lin.reported, "Un cliente avisó que pagó un link", "pagos de links por confirmar"), d: "Mira si el dinero llegó y confírmalo.", href: "/dashboard/links?ver=reported", b: "Comprobar" },
+    deu && deu.contact_today > 0 && { t: varios(deu.contact_today, "Quedaste en llamar a un cliente", "clientes a los que quedaste en llamar"), d: "Para cobrar lo que te deben.", href: "/dashboard/cobranzas?ver=llamar", b: "Ver a quién" },
+    deu && deu.overdue > 0 && { t: varios(deu.overdue, "Una deuda vencida", "deudas vencidas"), d: `Te deben ${porMoneda(deu.amounts.filter((a) => a.overdue > 0).map((a) => ({ currency: a.currency, total: a.overdue })), dinero)}. Empieza por la más atrasada.`, href: "/dashboard/cobranzas?ver=vencidas", b: "Cobrar" },
+    cot && cot.follow_up > 0 && { t: varios(cot.follow_up, "Una cotización por retomar", "cotizaciones por retomar"), d: "Ya toca preguntar si la aceptan.", href: "/dashboard/cotizaciones?ver=seguimiento", b: "Dar seguimiento" },
+    cot && cot.expiring > 0 && { t: varios(cot.expiring, "Una cotización está por vencer", "cotizaciones están por vencer"), d: "Vencen en los próximos 3 días y siguen sin respuesta.", href: "/dashboard/cotizaciones?ver=sent", b: "Revisar" },
+    inv && inv.restock > 0 && { t: varios(inv.restock, "Un producto por reponer", "productos por reponer"), d: "Llegaron a su mínimo. Pídelos antes de perder una venta.", href: "/dashboard/inventario?ver=reponer", b: "Ver lista" },
+  ].filter((x) => !!x);
+
   return (
     <>
       <Encabezado titulo={vacio ? "Empieza por aquí" : c.empresa.name} descripcion={vacio ? "Elige lo que más te urge. Lo demás puede esperar." : undefined}>
@@ -152,7 +162,18 @@ export default async function Inicio() {
         </>}
       </Encabezado>
       <div className="space-y-10">
-        {lin && lin.reported > 0 && <Aviso tipo="info">{lin.reported === 1 ? "Un cliente avisó que pagó un link." : `Tienes ${cantidad(lin.reported)} pagos de links por confirmar.`} <Link href="/dashboard/links?ver=reported" className="font-medium text-rojo underline underline-offset-4">Comprueba y confirma</Link>.</Aviso>}
+        {(!vacio || pendientes.length > 0) && (
+          <Panel titulo="Para atender hoy">
+            {pendientes.length === 0 ? <p className="px-5 py-6 text-gris">Nada urgente: sin deudas vencidas, cotizaciones por retomar ni productos por reponer.</p> : (
+              <ul>{pendientes.map((x) => (
+                <li key={x.href} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-borde px-5 py-4 last:border-0">
+                  <div className="min-w-0 flex-1 basis-60"><p className="font-medium">{x.t}</p><p className="mt-0.5 text-[0.9375rem] text-gris">{x.d}</p></div>
+                  <BotonEnlace href={x.href} variante="secundario">{x.b}</BotonEnlace>
+                </li>
+              ))}</ul>
+            )}
+          </Panel>
+        )}
         {ven && ven.total > 0 && <Ventas c={c} ultimas={ven} />}
         {deu && deu.total > 0 && <Cobranzas c={c} r={deu} />}
         {cot && cot.total > 0 && <Cotizaciones c={c} r={cot} />}

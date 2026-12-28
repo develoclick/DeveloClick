@@ -20,6 +20,13 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
+## 28 de diciembre: software a medida, SEO y panel de inicio
+
+- El inicio del panel abre con «Para atender hoy»: pagos por confirmar, clientes por llamar, deudas vencidas, cotizaciones por retomar o por vencer y productos por reponer, cada uno con su botón. Usa datos que ya se cargaban; no hay migración.
+- Página `/software-a-medida`, sección en la portada y enlaces en menú, pie, precios y negocios. No publica precios, plazos ni clientes: no hay datos reales que mostrar.
+- Dos plantillas de Excel (cierre de caja y lista de ferretería) y dos guías (precios de sistemas y mensajes de cobranza). Palabras clave y público en `docs/business/seo-strategy.md`.
+- Sin verificar: las plantillas se recalcularon con una biblioteca, no se abrieron en Microsoft Excel. No se conoce el volumen de búsqueda.
+
 ## Verificado
 
 | Comprobación | Resultado |

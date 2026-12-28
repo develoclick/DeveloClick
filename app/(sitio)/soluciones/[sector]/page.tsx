@@ -49,6 +49,7 @@ export default async function PaginaSector({ params }: Props) {
           <p className="mt-8 border-l-2 border-rojo pl-5 text-gris">{s.limites}</p>
           <p className="mt-6"><Link href="/blog/excel-o-sistema-de-inventario" className="text-rojo underline underline-offset-4">Excel o sistema: cuándo conviene cambiar</Link></p>
           <p className="mt-3"><Link href="/recursos/plantilla-inventario-excel" className="text-rojo underline underline-offset-4">Plantilla de inventario en Excel, gratis</Link></p>
+          {s.slug === "ferreterias" && <p className="mt-3"><Link href="/recursos/lista-de-productos-de-ferreteria-excel" className="text-rojo underline underline-offset-4">Lista de 187 productos de ferretería en Excel, gratis</Link></p>}
         </div>
         <Captura archivo="importar.png" ancho={2000} alto={1300} alt="Vista previa de una lista de productos pegada desde Excel." />
       </section>
