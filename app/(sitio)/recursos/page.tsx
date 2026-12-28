@@ -1,7 +1,11 @@
+import { Download } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { CierreCta, Portada } from "@/componentes/sitio/bloques";
 import { Migas, metadatos } from "@/componentes/sitio/seo";
+import { estiloBoton } from "@/componentes/ui/boton";
 import { getAllPosts } from "@/lib/blog";
+import manual from "@/lib/manual.json";
 import { PLANTILLAS } from "@/lib/plantillas";
 
 export const metadata = metadatos({
@@ -30,6 +34,17 @@ export default function Recursos() {
         <div className="mt-6 border-b border-borde">{HERRAMIENTAS.map((h) => (
           <Link key={h.href} href={h.href} className="group grid gap-x-10 gap-y-1 border-t border-borde py-6 hover:border-navy md:grid-cols-[20rem_1fr]"><h3 className="titulo-3 group-hover:text-rojo">{h.t}</h3><p className="text-gris">{h.d}</p></Link>
         ))}</div>
+        <div id="manual" className="mt-16 grid scroll-mt-28 items-center gap-8 rounded-panel border border-borde bg-fondo p-6 sm:grid-cols-[11rem_1fr] md:gap-12 md:p-10">
+          <Image src="/imagenes/manual-portada.webp" alt="Portada del manual oficial de DeveloClick" width={440} height={622} sizes="11rem" className="w-36 rounded-control border border-borde sm:w-full" />
+          <div>
+            <h2 className="titulo-2">Manual del sistema</h2>
+            <p className="mt-3 max-w-[60ch] text-gris">Cómo se hace cada cosa en DeveloClick, paso a paso y con capturas: productos, compras, clientes, cotizaciones, ventas, caja, cobranzas y links de pago. También explica los permisos, las reglas y los precios.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <a href={manual.archivo} download className={estiloBoton("primario", "min-h-12 px-7")}><Download aria-hidden className="size-4" />Descargar el manual</a>
+              <span className="text-gris">PDF, {manual.paginas} páginas, {manual.megas} MB. Versión {manual.version}.</span>
+            </div>
+          </div>
+        </div>
         <h2 className="titulo-2 mt-16">Guías</h2>
         <div className="mt-6 border-b border-borde">{guias.map((g) => (
           <Link key={g.slug} href={`/blog/${g.slug}`} className="group grid gap-x-10 gap-y-1 border-t border-borde py-6 hover:border-navy md:grid-cols-[20rem_1fr]"><h3 className="titulo-3 group-hover:text-rojo">{g.title}</h3><p className="text-gris">{g.excerpt}</p></Link>

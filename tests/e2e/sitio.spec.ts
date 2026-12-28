@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { accesibilidad, ipNueva, sql, vigilarConsola } from "./ayuda";
 
@@ -55,6 +56,18 @@ test("plantillas y calculadora de IGV: se descargan sin registro y calculan bien
   await page.getByLabel("Quitar IGV").check();
   await page.getByLabel("Total con IGV").fill("746.47");
   await expect(page.getByText("S/ 632.60")).toBeVisible();
+});
+
+test("manual: se llega desde el pie y el PDF baja completo", async ({ page }) => {
+  await page.goto("/precios");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Manual del sistema" }).click();
+  await expect(page).toHaveURL(/\/recursos#manual$/);
+  await expect(page.getByRole("heading", { name: "Manual del sistema" })).toBeInViewport();
+  const espera = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Descargar el manual" }).click();
+  const bajada = await espera;
+  expect(bajada.suggestedFilename()).toBe("Manual-DeveloClick.pdf");
+  expect(readFileSync(await bajada.path()).equals(readFileSync("public/manual/Manual-DeveloClick.pdf"))).toBe(true);
 });
 
 test("software a medida: la portada lleva a la página y el contacto llega con el motivo elegido", async ({ page }) => {

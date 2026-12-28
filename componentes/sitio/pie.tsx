@@ -11,7 +11,7 @@ const columnas = [
     titulo: "Para tu negocio",
     enlaces: [...SECTORES.map((s) => ({ href: `/soluciones/${s.slug}`, texto: s.nombre })), { href: "/precios", texto: "Precios" }, { href: "/demo", texto: "Demostración" }],
   },
-  { titulo: "Gratis", enlaces: [...PLANTILLAS.map((p) => ({ href: `/recursos/${p.slug}`, texto: p.nombre })), { href: "/recursos/calculadora-igv", texto: "Calculadora de IGV" }] },
+  { titulo: "Gratis", enlaces: [...PLANTILLAS.map((p) => ({ href: `/recursos/${p.slug}`, texto: p.nombre })), { href: "/recursos/calculadora-igv", texto: "Calculadora de IGV" }, { href: "/recursos#manual", texto: "Manual del sistema" }] },
   {
     titulo: "Empresa",
     enlaces: [{ href: "/software-a-medida", texto: "Software a medida" }, { href: "/nosotros", texto: "Nosotros" }, { href: "/recursos", texto: "Recursos" }, { href: "/blog", texto: "Blog" }, { href: "/contacto", texto: "Contacto" }],

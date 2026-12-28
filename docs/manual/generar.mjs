@@ -141,6 +141,21 @@ await Promise.all([MANUAL, INTERNO].filter(Boolean).map(async (doc) => {
     writeFileSync(temporal, html);
     await p.goto(pathToFileURL(temporal).href);
     await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+    // 220 puntos por pulgada bastan para papel; más solo engorda la descarga.
+    // Se incrustan antes: el navegador no deja redibujar imágenes abiertas desde el disco.
+    const rutas = await p.$$eval("figure img", (t) => t.map((i) => i.src));
+    const datos = rutas.map((x) => (x.startsWith("file:") ? `data:image/png;base64,${readFileSync(fileURLToPath(x)).toString("base64")}` : x));
+    await p.evaluate(async (datos) => {
+      for (const [i, img] of [...document.querySelectorAll("figure img")].entries()) {
+        img.src = datos[i];
+        await img.decode();
+        const ancho = Math.min(img.naturalWidth, Math.round((img.getBoundingClientRect().width / 96) * 220)), alto = Math.round((img.naturalHeight * ancho) / img.naturalWidth);
+        const hoja = Object.assign(document.createElement("canvas"), { width: ancho, height: alto }), c = hoja.getContext("2d");
+        c.imageSmoothingQuality = "high"; c.fillStyle = "#fff"; c.fillRect(0, 0, ancho, alto); c.drawImage(img, 0, 0, ancho, alto);
+        img.src = hoja.toDataURL("image/jpeg", 0.85);
+        await img.decode();
+      }
+    }, datos);
     const bytes = await p.pdf({ preferCSSPageSize: true, printBackground: true, outline: true, tagged: true });
     return { bytes, ids, ...(await dondeCae(bytes)) };
   };
@@ -148,8 +163,15 @@ await Promise.all([MANUAL, INTERNO].filter(Boolean).map(async (doc) => {
     const uno = await imprime(), dos = await imprime(uno.sale);
     const faltan = dos.ids.filter((id) => !dos.sale[id]), movidos = dos.ids.filter((id) => dos.sale[id] !== uno.sale[id]);
     if (faltan.length || movidos.length) throw new Error(`Índice incorrecto en ${doc.archivo}: faltan ${faltan}; se movieron ${movidos}`);
-    writeFileSync(join(aqui, doc.archivo), dos.bytes);
-    console.log(`${doc.archivo}: ${dos.total} páginas, ${dos.ids.length} entradas de índice comprobadas, ${(dos.bytes.length / 1e6).toFixed(1)} MB`);
+    const final = await (await PDFDocument.load(dos.bytes, { updateMetadata: false })).save({ useObjectStreams: true });
+    writeFileSync(join(aqui, doc.archivo), final);
+    if (doc === MANUAL) {
+      // La web muestra estos datos junto al botón de descarga.
+      writeFileSync(join(raiz, "public/manual", doc.archivo), final);
+      const paginas = (await PDFDocument.load(final, { updateMetadata: false })).getPageCount();
+      writeFileSync(join(raiz, "lib/manual.json"), `${JSON.stringify({ archivo: `/manual/${doc.archivo}`, version: VERSION, fecha: FECHA, paginas, megas: Math.ceil(final.length / 1e6) }, null, 2)}\n`);
+    }
+    console.log(`${doc.archivo}: ${dos.total} páginas, ${dos.ids.length} entradas de índice comprobadas, ${(final.length / 1e6).toFixed(1)} MB`);
   } finally { rmSync(temporal, { force: true }); }
 }));
 await navegador.close();
