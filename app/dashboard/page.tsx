@@ -38,7 +38,7 @@ async function Inventario({ c, r }: { c: Contexto; r: Awaited<ReturnType<typeof 
         { t: "Inventario a costo", v: dinero(r.stock_cost, c.empresa.currency) },
         { t: "Inventario a precio de venta", v: dinero(r.stock_price, c.empresa.currency) },
       ]} />
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_1.7fr]">
+      <div className="mt-6 grid gap-6 *:min-w-0 xl:grid-cols-[1fr_1.7fr]">
         <Panel titulo="Por reponer" accion={r.restock > 0 && <Link href="/dashboard/inventario?ver=reponer" className={verTodo}>Ver todos</Link>}>
           {faltan.productos.length === 0 ? <p className="px-5 py-6 text-gris">Ningún producto llegó a su mínimo.</p> : (
             <ul>{faltan.productos.slice(0, 6).map((p) => (

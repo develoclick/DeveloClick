@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { admiteAproximada, filtrosDeBusqueda } from "@/lib/busqueda";
 
 export type ProductoFila = {
   id: string; name: string; sku: string | null; barcode: string | null; category_id: string | null; unit: string;
@@ -18,25 +19,26 @@ export const POR_PAGINA = 50;
 const COLUMNAS = "id, name, sku, barcode, category_id, unit, cost, price, min_stock, stock, needs_restock, archived_at";
 const COLUMNAS_MOV = "id, product_id, product_name, product_sku, product_unit, type, quantity, stock_after, unit_cost, note, created_by_email, created_at";
 
-/** Quita lo que tiene significado en los filtros de PostgREST o en LIKE. */
-export const limpiarBusqueda = (q: string) => q.replace(/[%_\\"(),*:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-
-function consulta(db: SupabaseClient, org: string, f: Filtros) {
+function consulta(db: SupabaseClient, org: string, f: Filtros, aproximada = false) {
   let c = db.from("products").select(COLUMNAS, { count: "exact" }).eq("org_id", org);
   c = f.ver === "archivados" ? c.not("archived_at", "is", null) : c.is("archived_at", null);
   if (f.ver === "reponer") c = c.eq("needs_restock", true);
   if (f.categoria && /^[0-9a-f-]{36}$/.test(f.categoria)) c = c.eq("category_id", f.categoria);
-  const q = limpiarBusqueda(f.q ?? "");
-  if (q) c = c.or(`name.ilike."%${q}%",sku.ilike."%${q}%",barcode.eq."${q}"`);
+  for (const x of filtrosDeBusqueda(f.q ?? "", ["name", "sku"], { exactas: ["barcode"], aproximada })) c = c.or(x);
   return c.order("name").order("id");
 }
 
+/** `parecidos`: nada coincidía tal cual y se buscó tolerando un error de escritura. */
 export async function listarProductos(db: SupabaseClient, org: string, f: Filtros, pagina: number) {
   const desde = (pagina - 1) * POR_PAGINA;
-  const { data, count, error } = await consulta(db, org, f).range(desde, desde + POR_PAGINA - 1);
-  // Página fuera de rango: PostgREST responde 416, no es una avería.
-  if (error && error.code !== "PGRST103") throw new Error("No se pudieron leer los productos");
-  return { productos: (data ?? []) as ProductoFila[], total: count ?? 0 };
+  const pedir = async (aproximada: boolean) => {
+    const { data, count, error } = await consulta(db, org, f, aproximada).range(desde, desde + POR_PAGINA - 1);
+    // Página fuera de rango: PostgREST responde 416, no es una avería.
+    if (error && error.code !== "PGRST103") throw new Error("No se pudieron leer los productos");
+    return { productos: (data ?? []) as ProductoFila[], total: count ?? 0, parecidos: aproximada, fuera: Boolean(error) };
+  };
+  const r = await pedir(false);
+  return r.productos.length || r.fuera || !admiteAproximada(f.q ?? "") ? r : pedir(true);
 }
 
 /** Recorre todas las páginas: la API devuelve como máximo 1000 filas por vez. */
@@ -50,8 +52,11 @@ async function recorrer<T>(pedir: (desde: number, hasta: number) => PromiseLike<
   }
   return todo;
 }
-export const todosLosProductos = (db: SupabaseClient, org: string, f: Filtros) =>
-  recorrer<ProductoFila>((a, b) => consulta(db, org, f).range(a, b), 50_000);
+export async function todosLosProductos(db: SupabaseClient, org: string, f: Filtros) {
+  const pedir = (aproximada: boolean) => recorrer<ProductoFila>((a, b) => consulta(db, org, f, aproximada).range(a, b), 50_000);
+  const r = await pedir(false);
+  return r.length || !admiteAproximada(f.q ?? "") ? r : pedir(true);
+}
 
 export const MAX_MOVIMIENTOS_EXPORTADOS = 20_000;
 export const todosLosMovimientos = (db: SupabaseClient, org: string) =>

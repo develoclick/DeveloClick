@@ -29,7 +29,7 @@ export default async function Editar({ params }: { params: Promise<{ id: string 
           asunto: q.subject ?? "", moneda: q.currency, impuesto: q.tax_name, tasa: String(q.tax_rate), incluido: q.tax_included, vence: q.valid_until, condiciones: q.terms ?? "",
           lineas: lineas.map((l) => ({
             producto: l.product_id ?? undefined, sku: l.sku ?? undefined, descripcion: l.description, unidad: l.unit, cantidad: String(l.quantity), precio: String(l.unit_price),
-            descuento: l.discount ? String(l.discount) : "", stock: l.product_id ? stock.get(l.product_id) : undefined,
+            descuento: l.discount ? String(l.discount) : "", ...(l.product_id ? stock.get(l.product_id) : undefined),
           })),
         }}
       />

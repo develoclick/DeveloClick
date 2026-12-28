@@ -13,7 +13,7 @@ import { FormularioVenta } from "@/modulos/ventas/formulario";
 export const metadata: Metadata = { title: "Nueva venta" };
 
 export default async function Nueva({ searchParams }: { searchParams: Promise<{ cliente?: string; cotizacion?: string }> }) {
-  const { supabase, empresa, apps, puedeEscribir } = await exigirApp("ventas");
+  const { supabase, usuario, empresa, apps, puedeEscribir } = await exigirApp("ventas");
   if (!puedeEscribir) redirect("/dashboard/ventas");
   const p = await searchParams;
   const q = p.cotizacion && apps.includes("cotizaciones") ? await leerCotizacion(supabase, empresa.id, p.cotizacion) : null;
@@ -30,6 +30,7 @@ export default async function Nueva({ searchParams }: { searchParams: Promise<{ 
       <Encabezado titulo={q ? `Vender ${q.cotizacion.code}` : "Nueva venta"} volver={q ? { href: `/dashboard/cotizaciones/${q.cotizacion.id}`, texto: "Volver a la cotización" } : { href: "/dashboard/ventas", texto: "Ventas" }}
         descripcion={q ? "Revisa lo que entregas y registra cómo te pagan." : undefined} />
       <FormularioVenta
+        donde={`dc_venta:${empresa.id}:${usuario.id}:${q?.cotizacion.id ?? c?.id ?? ""}`}
         pais={empresa.country} monedaEmpresa={empresa.currency} fiscal={PAISES.find((x) => x.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"}
         conInventario={apps.includes("inventario")} conCredito={apps.includes("cuentas-por-cobrar")} hoy={fechaEn(empresa.country)}
         inicial={{
@@ -37,7 +38,7 @@ export default async function Nueva({ searchParams }: { searchParams: Promise<{ 
           moneda: q?.cotizacion.currency ?? empresa.currency, impuesto: i.tax_name, tasa: String(i.tax_rate), incluido: i.tax_included, vence: fechaEn(empresa.country, 30),
           lineas: (q?.lineas ?? []).map((l) => ({
             producto: l.product_id ?? undefined, sku: l.sku ?? undefined, descripcion: l.description, unidad: l.unit, cantidad: String(l.quantity), precio: String(l.unit_price),
-            descuento: l.discount ? String(l.discount) : "", stock: l.product_id ? stock.get(l.product_id) : undefined,
+            descuento: l.discount ? String(l.discount) : "", ...(l.product_id ? stock.get(l.product_id) : undefined),
           })),
         }}
       />

@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Empresa } from "@/lib/sesion";
-import { limpiarBusqueda } from "@/modulos/inventario/datos";
+import { admiteAproximada, filtrosDeBusqueda } from "@/lib/busqueda";
 import { PAISES } from "@/modulos/organizacion/paises";
 import type { EstadoCotizacion } from "./estados";
 
@@ -38,8 +38,7 @@ function consulta(db: SupabaseClient, org: string, f: Filtros) {
   else if (f.ver) c = c.eq("state", f.ver);
   else c = c.neq("state", "replaced");
   if (f.cliente) c = c.eq("customer_id", f.cliente);
-  const q = limpiarBusqueda(f.q ?? "");
-  if (q) c = c.or(`code.ilike."%${q}%",customer_name.ilike."%${q}%",subject.ilike."%${q}%"`);
+  for (const x of filtrosDeBusqueda(f.q ?? "", ["code", "customer_name", "subject"])) c = c.or(x);
   return c.order("created_at", { ascending: false }).order("id");
 }
 
@@ -83,9 +82,9 @@ export async function versiones(db: SupabaseClient, org: string, c: Cotizacion) 
 /** Stock actual de los productos de unas líneas. Vacío sin Inventario: el RLS no devuelve nada. */
 export async function stockDe(db: SupabaseClient, org: string, lineas: { product_id: string | null }[]) {
   const ids = [...new Set(lineas.flatMap((l) => l.product_id ?? []))];
-  if (!ids.length) return new Map<string, number>();
-  const { data } = await db.from("products").select("id, stock").eq("org_id", org).in("id", ids);
-  return new Map((data ?? []).map((p) => [p.id as string, p.stock as number]));
+  if (!ids.length) return new Map<string, { stock: number; costo: number }>();
+  const { data } = await db.from("products").select("id, stock, cost").eq("org_id", org).in("id", ids);
+  return new Map((data ?? []).map((p) => [p.id as string, { stock: p.stock as number, costo: p.cost as number }]));
 }
 
 export async function leerAjustes(db: SupabaseClient, empresa: Empresa): Promise<Ajustes> {
@@ -109,13 +108,16 @@ export async function resumenCotizaciones(db: SupabaseClient, org: string) {
 
 export async function listarClientes(db: SupabaseClient, org: string, f: { q?: string; ver?: string }, pagina = 1, porPagina = POR_PAGINA) {
   const desde = (pagina - 1) * porPagina;
-  let c = db.from("customers").select(CLIENTE, { count: "exact" }).eq("org_id", org);
-  c = f.ver === "archivados" ? c.not("archived_at", "is", null) : c.is("archived_at", null);
-  const q = limpiarBusqueda(f.q ?? "");
-  if (q) c = c.or(`name.ilike."%${q}%",tax_id.ilike."%${q}%",contact.ilike."%${q}%"`);
-  const { data, count, error } = await c.order("name").order("id").range(desde, desde + porPagina - 1);
-  if (error && error.code !== "PGRST103") throw new Error("No se pudieron leer los clientes");
-  return { clientes: (data ?? []) as Cliente[], total: count ?? 0 };
+  const pedir = async (aproximada: boolean) => {
+    let c = db.from("customers").select(CLIENTE, { count: "exact" }).eq("org_id", org);
+    c = f.ver === "archivados" ? c.not("archived_at", "is", null) : c.is("archived_at", null);
+    for (const x of filtrosDeBusqueda(f.q ?? "", ["name", "tax_id", "contact"], { aproximada })) c = c.or(x);
+    const { data, count, error } = await c.order("name").order("id").range(desde, desde + porPagina - 1);
+    if (error && error.code !== "PGRST103") throw new Error("No se pudieron leer los clientes");
+    return { clientes: (data ?? []) as Cliente[], total: count ?? 0, parecidos: aproximada, fuera: Boolean(error) };
+  };
+  const r = await pedir(false);
+  return r.clientes.length || r.fuera || !admiteAproximada(f.q ?? "") ? r : pedir(true);
 }
 
 export async function leerCliente(db: SupabaseClient, org: string, id: string) {

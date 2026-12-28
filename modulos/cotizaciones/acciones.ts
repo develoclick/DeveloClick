@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { relevancia } from "@/lib/busqueda";
 import { fechaEn } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
 import { CON_CLIENTES, exigirApp } from "@/lib/sesion";
@@ -115,19 +116,24 @@ export async function guardarLogo(_: Estado, datos: FormData): Promise<Estado> {
   return { ok: true, mensaje: logo ? "Logo guardado." : "Logo retirado." };
 }
 
-export type ProductoHallado = { id: string; nombre: string; sku: string | null; unidad: string; precio: number; stock: number };
+export type ProductoHallado = { id: string; nombre: string; sku: string | null; unidad: string; precio: number; costo: number; stock: number; parecido?: boolean };
 export async function buscarProductos(q: string): Promise<ProductoHallado[]> {
   const { supabase, empresa, apps } = await exigirApp("cotizaciones", "ventas");
   if (!apps.includes("inventario")) return [];
-  const { productos } = await listarProductos(supabase, empresa.id, { q: String(q) }, 1);
-  return productos.slice(0, 8).map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, unidad: p.unit, precio: p.price, stock: p.stock }));
+  const texto = String(q), { productos, parecidos } = await listarProductos(supabase, empresa.id, { q: texto }, 1);
+  const hallados = productos.map((p) => ({ id: p.id, nombre: p.name, sku: p.sku, unidad: p.unit, precio: p.price, costo: p.cost, stock: p.stock, parecido: parecidos }));
+  // Un código de barras leído con el lector es ese producto y ningún otro.
+  const leido = productos.findIndex((p) => p.barcode && p.barcode === texto.trim());
+  if (leido >= 0) return [hallados[leido]];
+  const orden = new Map(productos.map((p) => [p.id, relevancia(texto, { nombre: p.name, codigos: [p.sku] })]));
+  return hallados.sort((a, b) => orden.get(a.id)! - orden.get(b.id)!).slice(0, 8);
 }
 
-export type ClienteHallado = { id: string; nombre: string; detalle: string };
+export type ClienteHallado = { id: string; nombre: string; detalle: string; parecido?: boolean };
 export async function buscarClientes(q: string): Promise<ClienteHallado[]> {
   const { supabase, empresa } = await exigirApp(...CON_CLIENTES);
-  const { clientes } = await listarClientes(supabase, empresa.id, { q: String(q) }, 1, 8);
-  return clientes.map((c) => ({ id: c.id, nombre: c.name, detalle: [c.tax_id, c.contact].filter(Boolean).join(" · ") }));
+  const { clientes, parecidos } = await listarClientes(supabase, empresa.id, { q: String(q) }, 1, 8);
+  return clientes.map((c) => ({ id: c.id, nombre: c.name, detalle: [c.tax_id, c.contact].filter(Boolean).join(" · "), parecido: parecidos }));
 }
 
 export async function guardarCliente(_: Estado, datos: FormData): Promise<Estado> {

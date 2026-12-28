@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Empresa } from "@/lib/sesion";
 import { esId, leerAjustes, type DatosCliente, type Linea } from "@/modulos/cotizaciones/datos";
-import { limpiarBusqueda } from "@/modulos/inventario/datos";
+import { filtrosDeBusqueda } from "@/lib/busqueda";
 import type { Metodo } from "./metodos";
 
 export type FilaVenta = {
@@ -36,8 +36,7 @@ function consulta(db: SupabaseClient, org: string, f: FiltrosVenta) {
   const desde = esFecha(f.desde), hasta = esFecha(f.hasta);
   if (desde) c = c.gte("sold_on", desde);
   if (hasta) c = c.lte("sold_on", hasta);
-  const q = limpiarBusqueda(f.q ?? "");
-  if (q) c = c.or(`code.ilike."%${q}%",customer_name.ilike."%${q}%"`);
+  for (const x of filtrosDeBusqueda(f.q ?? "", ["code", "customer_name"])) c = c.or(x);
   return c.order("number", { ascending: false });
 }
 

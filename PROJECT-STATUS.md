@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 23 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están publicados. Las ocho migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
+Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, Cuentas por cobrar, el cobro con Mercado Pago y la facturación están publicados. Las ocho migraciones están aplicadas en Supabase; el registro funciona desde local contra esa base; el correo propio (Resend) funciona: llegó la confirmación en español y el enlace sirvió; faltan las claves en Vercel, así que la plataforma sigue cerrada.
 
 ## Fases
 
@@ -17,6 +17,7 @@ Actualizado: 23 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | 8. Suscripciones y pagos | Mercado Pago encendido en producción el 23/12/2026, sin cobro real todavía. Probado el 23/12/2026 con cuentas de prueba de Mercado Pago: el cobro aprobado activó el plan, el rechazado no, y la baja conservó el acceso pagado. Falta cobrar con la cuenta real. Mientras tanto: Yape o transferencia, confirmado en `/admin` |
 | — Facturación electrónica | Construida; se enciende con `CLAVE_CIFRADO`. Encendida en producción el 23/12/2026. En Nubefact DEMO se aceptaron facturas, nota de crédito y baja; las boletas quedaron enviadas. **Sin probar: emisión real** |
 | 9. CRM y captación | Leads, avisos por correo al terminar la prueba y resumen interno con la meta mensual |
+| — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
 ## Verificado
@@ -24,8 +25,8 @@ Actualizado: 23 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | Comprobación | Resultado |
 | --- | --- |
 | Tipos, lint y build | Sin errores |
-| Pruebas unitarias y de base de datos | 170 de 170 |
-| Recorridos en Chrome, escritorio y móvil | 31 de 31. Mercado Pago y Nubefact son servidores falsos |
+| Pruebas unitarias y de base de datos | 195 de 195 |
+| Recorridos en Chrome, escritorio y móvil | 44 de 44. Mercado Pago y Nubefact son servidores falsos |
 | `npm audit` | 0 avisos |
 | Accesibilidad automática (axe, WCAG 2.1 AA) | Sin infracciones en las páginas del sitemap ni en las del panel recorridas |
 

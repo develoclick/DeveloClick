@@ -53,7 +53,7 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   await page.getByLabel("Debe pagar hasta").fill(dia(15));
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
   await expect(h1(page)).toHaveText("V-000001");
-  const venta = page.url();
+  const venta = page.url().split("?")[0];
   const nota = await page.request.get(`${venta}/nota`);
   expect([nota.status(), nota.headers()["content-type"], (await nota.body()).subarray(0, 5).toString()]).toEqual([200, "application/pdf", "%PDF-"]);
   expect(nota.headers()["content-disposition"]).toContain("V-000001.pdf");
@@ -79,7 +79,7 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   await expect(page.getByText(/Ya te debe/)).toContainText("200.00");
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
   await expect(h1(page)).toHaveText("V-000002");
-  const segunda = page.url();
+  const segunda = page.url().split("?")[0];
   expect(await stock(org, "CEM-1")).toBe(8);
 
   // Cobranza: abono excesivo, abono, gestión, abono final.
@@ -160,7 +160,7 @@ test("otra empresa no ve ventas ni deudas; solo lectura no registra; en el celul
   const org = await orgDe(cDueno);
   await importar(dueno, FILAS);
   await vender(dueno, "Martillo", "1");
-  const url = dueno.url();
+  const url = dueno.url().split("?")[0];
 
   await registrar(ajeno, correoNuevo("av"));
   await crearEmpresa(ajeno, "Empresa W");
@@ -304,7 +304,7 @@ test("suscripción: solo un cobro confirmado y firmado activa el plan", async ({
   };
   const enMercadoPago = async () => {
     await expect(page.getByRole("heading", { name: "Mercado Pago falso" })).toBeVisible();
-    return page.url().split("/").pop()!;
+    return page.url().split("?")[0].split("/").pop()!;
   };
   const suscripcion = async (id: string) => (await fetch(`${URL_PROVEEDORES}/_suscripcion/${id}`)).json();
   // Mercado Pago rechaza el correo: se dice qué revisar.

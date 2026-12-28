@@ -6,7 +6,8 @@ import { esMetodo } from "./metodos";
 
 export type PagoEntrada = { metodo: string; importe: string; referencia: string };
 export type EntradaVenta = {
-  clave: string; cotizacion?: string; cliente?: string; nuevo?: ClienteNuevo; moneda: string; impuesto: string; tasa: string; incluido: boolean; nota: string;
+  /** `reintento`: ya se pulsó antes y no se sabe si llegó. */
+  clave: string; reintento?: boolean; cotizacion?: string; cliente?: string; nuevo?: ClienteNuevo; moneda: string; impuesto: string; tasa: string; incluido: boolean; nota: string;
   /** `completo`: un solo método por el total. `partes`: varios métodos o saldo al crédito. */
   modo: "completo" | "partes"; metodo: string; pagos: PagoEntrada[]; vence: string; lineas: LineaEntrada[];
 };

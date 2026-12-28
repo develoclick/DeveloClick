@@ -8,7 +8,7 @@ import { estiloControl } from "@/componentes/ui/campo";
  * Campo que busca en el servidor y ofrece hasta ocho opciones.
  * Enter elige si hay una sola: así funciona con un lector de códigos USB.
  */
-export function Buscador<T extends { id: string }>({ id, etiqueta, placeholder, buscar, alElegir, opcion, vacio, error }: {
+export function Buscador<T extends { id: string; parecido?: boolean }>({ id, etiqueta, placeholder, buscar, alElegir, opcion, vacio, error }: {
   id: string; etiqueta: string; placeholder?: string; buscar: (q: string) => Promise<T[]>; alElegir: (x: T) => void;
   opcion: (x: T) => ReactNode; vacio: string; error?: string;
 }) {
@@ -49,7 +49,7 @@ export function Buscador<T extends { id: string }>({ id, etiqueta, placeholder, 
           if (e.key !== "Enter") return;
           e.preventDefault();
           const r = await pedir(texto);
-          if (r?.length === 1) elegir(r[0]);
+          if (r?.length === 1 && !r[0].parecido) elegir(r[0]);
         }}
       />
       {error && <p id={`${id}-nota`} className="mt-1.5 text-sm text-rojo">{error}</p>}
@@ -57,7 +57,7 @@ export function Buscador<T extends { id: string }>({ id, etiqueta, placeholder, 
       {hallados && (
         <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-control border border-borde-fuerte bg-white shadow-captura">
           {hallados.length === 0 ? <p className="px-3 py-3 text-sm text-gris">{fallo ? "No se pudo buscar. Revisa tu conexión." : vacio}</p> : (
-            <ul>{hallados.map((x) => <li key={x.id}><button type="button" onClick={() => elegir(x)} className={clases("block min-h-11 w-full cursor-pointer px-3 py-2 text-left hover:bg-fondo focus-visible:bg-fondo")}>{opcion(x)}</button></li>)}</ul>
+            <>{hallados[0].parecido && <p className="border-b border-borde px-3 py-2 text-sm text-gris">No está escrito así. ¿Buscabas esto?</p>}<ul>{hallados.map((x) => <li key={x.id}><button type="button" onClick={() => elegir(x)} className={clases("block min-h-11 w-full cursor-pointer px-3 py-2 text-left hover:bg-fondo focus-visible:bg-fondo")}>{opcion(x)}</button></li>)}</ul></>
           )}
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Panel } from "@/componentes/panel/panel";
 import { Boton } from "@/componentes/ui/boton";
@@ -10,35 +11,86 @@ import { dinero } from "@/lib/formato";
 import type { ClienteHallado } from "@/modulos/cotizaciones/acciones";
 import type { ClienteNuevo } from "@/modulos/cotizaciones/esquema";
 import { EditorLineas, ElegirCliente, useLineas, type LineaInicial } from "@/modulos/cotizaciones/partes";
-import { deudaDe, registrarVenta } from "./acciones";
-import type { PagoEntrada } from "./esquema";
+import { deudaDe, registrarVenta, type EstadoVenta } from "./acciones";
+import { guardarBorrador, leerBorrador, type Borrador, type DatosVenta } from "./borrador";
+import type { EntradaVenta, PagoEntrada } from "./esquema";
 import { listaMetodos } from "./metodos";
 
 export type InicialVenta = { clave: string; cotizacion?: string; cliente: ClienteHallado | null; deuda: string | null; moneda: string; impuesto: string; tasa: string; incluido: boolean; vence: string; lineas: LineaInicial[] };
 const opciones = listaMetodos.map(([v, t]) => <option key={v} value={v}>{t}</option>);
 
-export function FormularioVenta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito, hoy }: {
+type Props = {
   inicial: InicialVenta; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; conCredito: boolean; hoy: string;
-}) {
-  const [estado, enviar, enviando] = useActionState(registrarVenta, {});
-  const [d, setD] = useState({ moneda: inicial.moneda, impuesto: inicial.impuesto, tasa: inicial.tasa, incluido: inicial.incluido, vence: inicial.vence, nota: "", metodo: "cash", modo: "completo" as "completo" | "partes" });
-  const [cliente, setCliente] = useState(inicial.cliente);
-  const [deuda, setDeuda] = useState(inicial.deuda);
-  const [nuevo, setNuevo] = useState<ClienteNuevo | null>(null);
-  const [pagos, setPagos] = useState<(PagoEntrada & { clave: number })[]>([]);
-  const [recibe, setRecibe] = useState("");
-  const clave = useRef(0);
+  /** Nombre del borrador en esta pestaña: distinto por empresa, persona y origen de la venta. */
+  donde: string;
+};
+type Resultado = EstadoVenta & { sinConexion?: boolean };
+
+/** Si el servidor no responde, la venta queda en pantalla en vez de perderse en la página de error. */
+async function enviarVenta(previo: Resultado, entrada: EntradaVenta): Promise<Resultado> {
+  try {
+    return await registrarVenta(previo, entrada);
+  } catch (e) {
+    unstable_rethrow(e); // sesión vencida: redirige a la entrada
+    return { ok: false, sinConexion: true };
+  }
+}
+
+/** Recupera la venta sin terminar de esta pestaña, si la hay. */
+export function FormularioVenta(p: Props) {
+  const { donde } = p;
+  const [v, setV] = useState<{ n: number; b: Borrador | null; leido: boolean }>({ n: 0, b: null, leido: false });
+  useEffect(() => {
+    const b = leerBorrador(donde);
+    // Solo se puede leer en el navegador, después de hidratar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setV((x) => ({ n: b ? x.n + 1 : x.n, b, leido: true }));
+  }, [donde]);
+  return <Venta key={v.n} {...p} borrador={v.b} leido={v.leido} alEmpezarDeCero={() => { guardarBorrador(donde, null); setV((x) => ({ n: x.n + 1, b: null, leido: true })); }} />;
+}
+
+function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito, hoy, donde, borrador: b, leido, alEmpezarDeCero }: Props & { borrador: Borrador | null; leido: boolean; alEmpezarDeCero: () => void }) {
+  const router = useRouter();
+  const [estado, enviar, pendiente] = useActionState(enviarVenta, {});
+  const enviando = pendiente || Boolean(estado.venta);
+  // Se fija al abrir: la página puede refrescarse y traer otra, y un reintento debe llevar la misma.
+  const [claveVenta] = useState(b?.clave ?? inicial.clave);
+  const [d, setD] = useState<DatosVenta>(b?.d ?? { moneda: inicial.moneda, impuesto: inicial.impuesto, tasa: inicial.tasa, incluido: inicial.incluido, vence: inicial.vence, nota: "", metodo: "cash", modo: "completo" });
+  const [cliente, setCliente] = useState(b ? b.cliente : inicial.cliente);
+  const [deuda, setDeuda] = useState(b ? b.deuda : inicial.deuda);
+  const [nuevo, setNuevo] = useState<ClienteNuevo | null>(b?.nuevo ?? null);
+  const [pagos, setPagos] = useState<(PagoEntrada & { clave: number })[]>(b?.pagos ?? []);
+  const [recibe, setRecibe] = useState(b?.recibe ?? "");
+  const [intentos, setIntentos] = useState(b?.reintento ? 1 : 0);
+  const clave = useRef(Math.max(-1, ...(b?.pagos ?? []).map((p) => p.clave)) + 1);
   const pedido = useRef(0);
-  const l = useLineas(inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario });
+  const l = useLineas(b?.lineas ?? inicial.lineas, { pais, moneda: d.moneda, monedaEmpresa, tasa: d.tasa, incluido: d.incluido, conInventario });
   const aviso = useRef<HTMLDivElement>(null);
   const e = estado.errores ?? {};
-  useEffect(() => { if (estado.mensaje) aviso.current?.scrollIntoView({ block: "center" }); }, [estado]);
+  useEffect(() => { if (estado.mensaje || estado.sinConexion) aviso.current?.scrollIntoView({ block: "center" }); }, [estado]);
+  const { filas } = l;
+  const conAlgo = filas.some((f) => f.descripcion || f.precio) || Boolean(nuevo) || pagos.length > 0 || cliente?.id !== inicial.cliente?.id;
+  useEffect(() => {
+    // Antes de leer el borrador anterior, un formulario vacío lo borraría.
+    if (!leido || estado.venta) return;
+    guardarBorrador(donde, conAlgo ? { clave: claveVenta, reintento: intentos > 0, d, cliente, deuda, nuevo, pagos, recibe, lineas: filas } : null);
+  }, [leido, estado.venta, donde, conAlgo, claveVenta, intentos, d, cliente, deuda, nuevo, pagos, recibe, filas]);
 
   const poner = (cambios: Partial<typeof d>) => setD((x) => ({ ...x, ...cambios }));
   const total = l.totales.total;
   const pagado = pagos.reduce((t, p) => t + l.num(p.importe), 0);
   const falta = Math.round((total - pagado) * 100) / 100;
   const vuelto = Math.round((l.num(recibe) - total) * 100) / 100;
+
+  // Al registrar: el borrador ya no hace falta, y la venta dice cuánto vuelto dar.
+  useEffect(() => {
+    if (!estado.venta) return;
+    guardarBorrador(donde, null);
+    const p = new URLSearchParams({ registrada: estado.yaEstaba ? "antes" : "si" });
+    if (d.modo === "completo" && d.metodo === "cash" && vuelto > 0) p.set("vuelto", String(vuelto));
+    router.push(`/dashboard/ventas/${estado.venta}?${p}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega el resultado
+  }, [estado]);
 
   function elegirCliente(c: ClienteHallado | null) {
     setCliente(c);
@@ -49,14 +101,19 @@ export function FormularioVenta({ inicial, pais, monedaEmpresa, fiscal, conInven
   }
   const nuevoPago = (importe: number) => setPagos((ps) => [...ps, { clave: clave.current++, metodo: "cash", importe: importe > 0 ? String(importe) : "", referencia: "" }]);
   const editarPago = (n: number, cambios: Partial<PagoEntrada>) => setPagos((ps) => ps.map((p) => (p.clave === n ? { ...p, ...cambios } : p)));
-  const registrar = () => startTransition(() => enviar({
-    clave: inicial.clave, cotizacion: inicial.cotizacion, cliente: nuevo ? undefined : cliente?.id, nuevo: nuevo ?? undefined, ...d,
+  const registrar = () => { setIntentos((n) => n + 1); startTransition(() => enviar({
+    clave: claveVenta, reintento: intentos > 0, cotizacion: inicial.cotizacion, cliente: nuevo ? undefined : cliente?.id, nuevo: nuevo ?? undefined, ...d,
     pagos: pagos.map(({ metodo, importe, referencia }) => ({ metodo, importe, referencia })), lineas: l.entrada(),
-  }));
+  })); };
 
   return (
-    <form noValidate onSubmit={(ev) => { ev.preventDefault(); if (!enviando) registrar(); }} className="space-y-6">
-      <div ref={aviso}>{estado.mensaje && <Aviso>{estado.mensaje}</Aviso>}</div>
+    <form noValidate onSubmit={(ev) => { ev.preventDefault(); if (!enviando) registrar(); }} className="space-y-6 [&_:is(input,select,button,summary)]:scroll-mb-28">
+      {b && !estado.mensaje && !estado.sinConexion && (
+        <Aviso tipo="info"><div className="flex flex-wrap items-center justify-between gap-x-4"><span>Recuperamos la venta que no terminaste.</span><button type="button" onClick={alEmpezarDeCero} className="min-h-11 cursor-pointer text-rojo underline underline-offset-4">Empezar de cero</button></div></Aviso>
+      )}
+      <div ref={aviso}>{estado.sinConexion
+        ? <Aviso><strong className="font-semibold">No hubo respuesta del servidor.</strong> Tu venta sigue aquí. Revisa tu internet y vuelve a pulsar «Registrar venta»: aunque ya hubiera llegado, no se registra dos veces.</Aviso>
+        : estado.mensaje && <Aviso>{estado.mensaje}</Aviso>}</div>
       <Panel titulo="Qué vendes"><EditorLineas l={l} errores={e} impuesto={d.impuesto} avisoStock="Corrige la cantidad o registra la entrada que falta." /></Panel>
       <Panel titulo="Cliente">
         <div className="p-5">
@@ -119,9 +176,10 @@ export function FormularioVenta({ inicial, pais, monedaEmpresa, fiscal, conInven
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Boton disabled={enviando}>{enviando ? "Registrando…" : `Registrar venta de ${dinero(total, d.moneda)}`}</Boton>
-        <p className="text-sm text-gris">{conInventario ? "Descuenta el stock de los productos de tu inventario." : "Una venta registrada no se edita: se anula y se hace otra."}</p>
+      {/* Siempre a la vista: en el celular no hay que bajar para cobrar. */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borde-fuerte bg-white px-4 py-3 sm:mx-0 sm:rounded-panel sm:border sm:border-borde sm:px-5">
+        <Boton disabled={enviando} className="w-full sm:w-auto">{enviando ? "Registrando…" : `Registrar venta de ${dinero(total, d.moneda)}`}</Boton>
+        <p className="hidden text-sm text-gris sm:block">{conInventario ? "Descuenta el stock de los productos de tu inventario." : "Una venta registrada no se edita: se anula y se hace otra."}</p>
       </div>
     </form>
   );

@@ -18,7 +18,7 @@ export default async function Productos({ searchParams }: { searchParams: Promis
   const { supabase, empresa, puedeEscribir } = await exigirApp("inventario");
   const f = await searchParams;
   const pagina = Math.max(1, Math.min(10_000, Number.parseInt(f.pagina ?? "1", 10) || 1));
-  const [{ productos, total }, categorias] = await Promise.all([listarProductos(supabase, empresa.id, f, pagina), listarCategorias(supabase, empresa.id)]);
+  const [{ productos, total, parecidos }, categorias] = await Promise.all([listarProductos(supabase, empresa.id, f, pagina), listarCategorias(supabase, empresa.id)]);
   const enlace = (cambios: Partial<Q>) => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries({ q: f.q, categoria: f.categoria, ver: f.ver, ...cambios })) if (v) p.set(k, v);
@@ -46,6 +46,7 @@ export default async function Productos({ searchParams }: { searchParams: Promis
             {VISTAS.map(([v, t]) => <Link key={v} href={enlace({ ver: v })} aria-current={(f.ver ?? "") === v ? "page" : undefined} className={clases("flex min-h-11 items-center rounded-control px-3 text-[0.9375rem]", (f.ver ?? "") === v ? "bg-navy text-white" : "text-gris hover:text-navy")}>{t}</Link>)}
           </nav>
         </div>
+        {parecidos && productos.length > 0 && <p className="border-b border-borde px-5 py-3 text-sm text-gris">Nada está escrito como «{f.q}». Esto es lo más parecido.</p>}
         {productos.length === 0 ? (
           filtrando
             ? <Vacio titulo="Sin resultados" texto={f.ver === "reponer" && !f.q ? "Ningún producto llegó a su mínimo." : "Prueba con otra palabra o quita los filtros."}><BotonEnlace href="/dashboard/inventario" variante="secundario">Ver todos los productos</BotonEnlace></Vacio>

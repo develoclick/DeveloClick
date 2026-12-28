@@ -55,7 +55,7 @@ export default async function PaginaCotizacion({ params }: { params: Promise<{ i
                   {conDescuento && <th scope="col" className={`${th} hidden text-right sm:table-cell`}>Desc.</th>}<th scope="col" className={`${th} text-right`}>Importe</th>
                 </tr></thead>
                 <tbody>{lineas.map((l, i) => {
-                  const hay = l.product_id ? stock.get(l.product_id) : undefined;
+                  const hay = l.product_id ? stock.get(l.product_id)?.stock : undefined;
                   return (
                     <tr key={i} className="border-b border-borde last:border-0">
                       <td className={td}>{l.description}

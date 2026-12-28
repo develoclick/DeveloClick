@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { esId } from "@/modulos/cotizaciones/datos";
-import { limpiarBusqueda } from "@/modulos/inventario/datos";
+import { filtrosDeBusqueda } from "@/lib/busqueda";
 import type { Metodo } from "@/modulos/ventas/metodos";
 import type { EstadoDeuda } from "./estados";
 
@@ -27,8 +27,7 @@ function consulta(db: SupabaseClient, org: string, f: FiltrosDeuda) {
   else if (f.ver === "canceladas") c = c.eq("state", "canceled");
   else if (f.ver !== "todas") c = c.eq("pending", true);
   if (f.cliente && esId(f.cliente)) c = c.eq("customer_id", f.cliente);
-  const q = limpiarBusqueda(f.q ?? "");
-  if (q) c = c.or(`customer_name.ilike."%${q}%",concept.ilike."%${q}%"`);
+  for (const x of filtrosDeBusqueda(f.q ?? "", ["customer_name", "concept"])) c = c.or(x);
   // Primero lo que más tiempo lleva vencido.
   return c.order("due_on").order("id");
 }

@@ -115,7 +115,7 @@ async function auth(req: IncomingMessage, url: URL, d: Record<string, string>) {
 }
 
 type Consulta = { condiciones: string[]; params: unknown[] };
-const OPERADORES: Record<string, string> = { eq: "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=", ilike: "ilike", like: "like" };
+const OPERADORES: Record<string, string> = { eq: "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=", ilike: "ilike", like: "like", imatch: "~*" };
 
 function condicion(col: string, expr: string, c: Consulta): string {
   const m = /^([a-z]+)\.([\s\S]*)$/.exec(expr);
@@ -134,7 +134,7 @@ function condicion(col: string, expr: string, c: Consulta): string {
   if (!OPERADORES[op]) throw new Fallo(400, { code: "PGRST100", message: `operador no emulado: ${expr}` });
   if (/like/.test(op)) valor = valor.replaceAll("*", "%");
   c.params.push(valor);
-  return /like/.test(op) ? `${ident(col)}::text ${OPERADORES[op]} $${c.params.length}` : `${ident(col)} ${OPERADORES[op]} $${c.params.length}`;
+  return /like|match/.test(op) ? `${ident(col)}::text ${OPERADORES[op]} $${c.params.length}` : `${ident(col)} ${OPERADORES[op]} $${c.params.length}`;
 }
 function filtros(url: URL, c: Consulta) {
   for (const [k, v] of url.searchParams) {

@@ -19,9 +19,9 @@ export const metadata: Metadata = { title: "Venta" };
 // Emitir puede esperar a Nubefact más que el límite normal de una petición.
 export const maxDuration = 60;
 
-export default async function PaginaVenta({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaVenta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ registrada?: string; vuelto?: string }> }) {
   const { supabase, empresa, apps, puedeEscribir, puedeGestionar } = await exigirApp("ventas");
-  const { id } = await params;
+  const [{ id }, { registrada, vuelto }] = await Promise.all([params, searchParams]);
   const x = await leerVenta(supabase, empresa.id, id);
   if (!x) notFound();
   const { venta: v, lineas, pagos } = x;
@@ -31,11 +31,24 @@ export default async function PaginaVenta({ params }: { params: Promise<{ id: st
   ]);
   const vigente = v.status === "completed";
   const conDescuento = lineas.some((l) => l.discount > 0);
+  const recien = vigente && puedeEscribir && (registrada === "si" || registrada === "antes");
   return (
     <>
+      {recien && (
+        <div className="mb-6"><Aviso tipo="ok">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div>
+              <p className="text-base font-semibold">Venta registrada: {dinero(v.total, v.currency)}</p>
+              {vuelto && /^\d{1,9}(\.\d{1,2})?$/.test(vuelto) && <p className="mt-0.5 text-base">Entrega de vuelto {dinero(Number(vuelto), v.currency)}</p>}
+              {registrada === "antes" && <p className="mt-1">Ya había llegado en el intento anterior. Revisa que esté como la querías: lo que cambiaste después no se guardó.</p>}
+            </div>
+            <BotonEnlace href="/dashboard/ventas/nueva">Siguiente venta</BotonEnlace>
+          </div>
+        </Aviso></div>
+      )}
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
         <a href={`/dashboard/ventas/${id}/nota`} className={estiloBoton("secundario")}>Nota de venta PDF</a>
-        {puedeEscribir && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
+        {puedeEscribir && !recien && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
       </Encabezado>
       {!vigente && <div className="mb-5"><Aviso>Anulada el {fechaLarga(v.voided_at!)} por {v.voided_by_email ?? "una cuenta eliminada"}. Motivo: {v.void_reason}</Aviso></div>}
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">

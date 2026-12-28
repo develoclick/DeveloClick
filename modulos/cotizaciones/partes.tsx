@@ -13,7 +13,7 @@ import { buscarClientes, buscarProductos, type ClienteHallado, type ProductoHall
 import type { ClienteNuevo, LineaEntrada } from "./esquema";
 
 /** Piezas que comparten cotizar y vender. */
-export type LineaInicial = LineaEntrada & { stock?: number };
+export type LineaInicial = LineaEntrada & { stock?: number; costo?: number };
 type Fila = LineaInicial & { clave: number };
 type Errores = Record<string, string>;
 
@@ -62,10 +62,16 @@ export function useLineas(inicial: LineaInicial[], o: { pais: string; moneda: st
     if (ya) return editar(ya.clave, { cantidad: String(num(ya.cantidad) + 1) });
     // Sin tipo de cambio no se convierte: en otra moneda el precio se escribe a mano.
     // Un producto sin precio queda en blanco: así nadie vende en cero por descuido.
-    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: o.moneda === o.monedaEmpresa && p.precio > 0 ? String(p.precio) : "", descuento: "", stock: p.stock });
+    agregar({ producto: p.id, sku: p.sku ?? undefined, descripcion: p.nombre, unidad: p.unidad, cantidad: "1", precio: o.moneda === o.monedaEmpresa && p.precio > 0 ? String(p.precio) : "", descuento: "", stock: p.stock, costo: p.costo });
   }
+  /** Lo cobrado por unidad, con impuesto, no llega al costo: es pérdida segura, haya anotado el costo con o sin impuesto. */
+  const bajoCosto = (f: Fila) => {
+    if (!f.costo || !f.precio || o.moneda !== o.monedaEmpresa) return false;
+    const c = calculo(f);
+    return c.precio * (1 - c.descuento / 100) * (o.incluido ? 1 : 1 + num(o.tasa) / 100) < f.costo;
+  };
   return {
-    ...o, filas, num, calculo, editar, agregar, elegirProducto,
+    ...o, bajoCosto, filas, num, calculo, editar, agregar, elegirProducto,
     quitar: (n: number) => setFilas((fs) => fs.filter((x) => x.clave !== n)),
     totales: totales(filas.map(calculo), Math.min(100, num(o.tasa)), o.incluido, o.moneda),
     /** Lo que se envía al servidor, sin datos de pantalla. */
@@ -77,6 +83,8 @@ export function EditorLineas({ l, errores: e, impuesto, avisoStock }: {
   l: ReturnType<typeof useLineas>; errores: Errores; impuesto: string; avisoStock: string;
 }) {
   const { filas, editar, moneda, totales: t } = l;
+  /** En el celular, unidad y descuento se muestran a pedido: así cada producto ocupa menos. */
+  const [abiertas, setAbiertas] = useState<number[]>([]);
   const celda = (f: Fila, i: number, k: "descripcion" | "unidad" | "cantidad" | "precio" | "descuento", etiqueta: string) => {
     const id = `l${f.clave}-${k}`, error = e[`lineas.${i}.${k}`];
     return (
@@ -107,23 +115,27 @@ export function EditorLineas({ l, errores: e, impuesto, avisoStock }: {
         <ul>
           {filas.map((f, i) => {
             const c = l.calculo(f);
+            const abierta = abiertas.includes(f.clave) || Boolean(f.descuento || e[`lineas.${i}.unidad`] || e[`lineas.${i}.descuento`]);
+            const extra = clases("lg:order-none lg:block", abierta ? "order-1" : "hidden");
             return (
-              <li key={f.clave} className="grid grid-cols-2 items-start gap-3 border-b border-borde py-4 lg:grid-cols-[1fr_6rem_6.5rem_7.5rem_5rem_7.5rem_2.75rem] lg:py-3">
-                <div className="col-span-2 lg:col-span-1">
+              <li key={f.clave} className="grid grid-cols-[4.5rem_1fr_1fr_2.75rem] items-end gap-x-3 gap-y-2 border-b border-borde py-3 lg:items-start lg:gap-3 lg:grid-cols-[1fr_6rem_6.5rem_7.5rem_5rem_7.5rem_2.75rem]">
+                <div className="col-span-4 lg:col-span-1">
                   {celda(f, i, "descripcion", "Descripción")}
                   {f.stock !== undefined && <p className={clases("mt-1 text-sm", c.cantidad > f.stock ? "text-rojo" : "text-gris")}>{c.cantidad > f.stock ? `Solo hay ${cantidad(f.stock)} en stock. ${avisoStock}` : `Stock: ${cantidad(f.stock)}`}</p>}
+                  {l.bajoCosto(f) && <p role="status" className="mt-1 text-sm font-medium text-ambar">Este precio está por debajo de tu costo.</p>}
                 </div>
                 {celda(f, i, "cantidad", "Cantidad")}
-                {celda(f, i, "unidad", "Unidad")}
+                <div className={clases(extra, "col-span-2 lg:col-span-1")}>{celda(f, i, "unidad", "Unidad")}</div>
                 {celda(f, i, "precio", "Precio unitario")}
-                {celda(f, i, "descuento", "Descuento %")}
-                <p className="self-center font-medium tabular-nums lg:pt-2.5 lg:self-start lg:text-right"><span className="mr-2 text-sm font-normal text-gris lg:hidden">Importe</span>{dinero(totalLinea(c, moneda), moneda)}</p>
+                <div className={clases(extra, "col-span-2 lg:col-span-1")}>{celda(f, i, "descuento", "Descuento %")}</div>
+                <p className="self-end pb-2.5 text-right font-medium tabular-nums lg:self-start lg:pt-2.5 lg:pb-0"><span className="mb-1 block text-sm font-normal text-gris lg:hidden">Importe</span>{dinero(totalLinea(c, moneda), moneda)}</p>
                 <button type="button" onClick={() => l.quitar(f.clave)} aria-label={`Quitar la línea ${i + 1}`} className="ml-auto grid size-11 cursor-pointer place-items-center rounded-control text-gris hover:bg-fondo hover:text-rojo"><Trash2 aria-hidden className="size-4" /></button>
+                {!abierta && <button type="button" onClick={() => setAbiertas((x) => [...x, f.clave])} className="col-span-4 min-h-8 cursor-pointer justify-self-start text-sm text-gris underline underline-offset-4 lg:hidden">Unidad y descuento<span className="sr-only"> de la línea {i + 1}</span></button>}
               </li>
             );
           })}
         </ul>
-        <Boton type="button" variante="secundario" className="mt-4" onClick={() => l.agregar()}>{l.conInventario ? "Agregar línea libre" : "Agregar línea"}</Boton>
+        <Boton type="button" variante="secundario" className="mt-4 w-full sm:w-auto" onClick={() => l.agregar()}>{l.conInventario ? "Agregar línea libre" : "Agregar línea"}</Boton>
       </div>
       <dl aria-label="Totales" className="ml-auto max-w-sm space-y-1.5 border-t border-borde px-5 py-4 tabular-nums sm:border-t-0">
         <div className="flex justify-between text-gris"><dt>Subtotal</dt><dd>{dinero(t.subtotal, moneda)}</dd></div>

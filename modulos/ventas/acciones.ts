@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fechaEn, totales } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
@@ -13,8 +12,15 @@ import { esquemaVenta, type EntradaVenta } from "./esquema";
 
 const refrescar = () => revalidatePath("/dashboard", "layout");
 
-export async function registrarVenta(_: Estado, entrada: EntradaVenta): Promise<Estado> {
+/** `yaEstaba`: un intento anterior sí había llegado, y esa es la venta que vale. */
+export type EstadoVenta = Estado & { venta?: string; yaEstaba?: boolean };
+
+export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Promise<EstadoVenta> {
   const { supabase, empresa, apps } = await exigirApp("ventas");
+  if (entrada.reintento === true && z.uuid().safeParse(entrada.clave).success) {
+    const { data: previa } = await supabase.from("sales").select("id").eq("org_id", empresa.id).eq("client_key", entrada.clave).maybeSingle();
+    if (previa) { refrescar(); return { ok: true, venta: previa.id as string, yaEstaba: true }; }
+  }
   const r = esquemaVenta(empresa.country, fechaEn(empresa.country)).safeParse(entrada.modo === "completo" ? { ...entrada, pagos: [], vence: "" } : entrada);
   const errores: Record<string, string> = {};
   if (!r.success) {
@@ -43,7 +49,7 @@ export async function registrarVenta(_: Estado, entrada: EntradaVenta): Promise<
   });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
   refrescar();
-  redirect(`/dashboard/ventas/${data}`);
+  return { ok: true, venta: data as string };
 }
 
 export async function anularVenta(_: Estado, datos: FormData): Promise<Estado> {
