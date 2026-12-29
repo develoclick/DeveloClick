@@ -17,7 +17,7 @@ export async function abrirCaja(_: Estado, datos: FormData): Promise<Estado> {
   const { error } = await supabase.rpc("open_cash", { p_org: empresa.id, p_amount: r.data.inicial });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   revalidatePath("/dashboard", "layout");
-  return { ok: true };
+  return { ok: true, mensaje: "Caja abierta." };
 }
 
 export async function moverCaja(_: Estado, datos: FormData): Promise<Estado> {
@@ -38,5 +38,5 @@ export async function cerrarCaja(_: Estado, datos: FormData): Promise<Estado> {
   const { error } = await supabase.rpc("close_cash", { p_org: empresa.id, p_session: r.data.id, p_counted: r.data.contado, p_note: r.data.nota ?? null });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   revalidatePath("/dashboard", "layout");
-  return { ok: true };
+  return { ok: true, mensaje: "Caja cerrada." };
 }

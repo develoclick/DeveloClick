@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { conAviso, notificar } from "@/lib/avisos";
 import { Buscador } from "@/componentes/panel/buscador";
 import { Panel } from "@/componentes/panel/panel";
 import { Boton } from "@/componentes/ui/boton";
@@ -33,9 +34,12 @@ const conAlgo = (d: Datos) => d.lineas.some((l) => l.precio || l.nombre) || Bool
 
 async function enviarCompra(previo: Resultado, entrada: EntradaCompra): Promise<Resultado> {
   try {
-    return await registrarCompra(previo, entrada);
+    const r = await conAviso<Resultado, typeof entrada>(registrarCompra)(previo, entrada);
+    if (r.compra) notificar("ok", "Listo, la compra se registró.");
+    return r;
   } catch (e) {
     unstable_rethrow(e); // sesión vencida: redirige a la entrada
+    notificar("error", "Sin conexión. Tu compra sigue aquí: vuelve a intentarlo.");
     return { ok: false, sinConexion: true };
   }
 }
@@ -214,7 +218,7 @@ function Compra({ clave, pais, moneda, fiscal, impuesto, modo, tasa, hoy, vence,
           <Area name="nota" etiqueta="Nota" opcional rows={2} maxLength={500} value={d.nota} onChange={(ev) => poner({ nota: ev.target.value })} />
         </div>
       </Panel>
-      <Boton disabled={enviando} className="w-full sm:w-auto">{enviando ? "Registrando…" : "Registrar compra"}</Boton>
+      <Boton ocupado={enviando} className="w-full sm:w-auto">{enviando ? "Registrando…" : "Registrar compra"}</Boton>
     </form>
   );
 }

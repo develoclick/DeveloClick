@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { conAviso } from "@/lib/avisos";
 import { Panel } from "@/componentes/panel/panel";
 import { Boton } from "@/componentes/ui/boton";
 import { Area, Aviso, Campo, Selector } from "@/componentes/ui/campo";
@@ -8,12 +9,14 @@ import { guardarCotizacion, type ClienteHallado } from "./acciones";
 import type { ClienteNuevo, EntradaCotizacion } from "./esquema";
 import { EditorLineas, ElegirCliente, useLineas, type LineaInicial } from "./partes";
 
+const guardarConAviso = conAviso(guardarCotizacion, "Cotización guardada.");
+
 export type Inicial = Omit<EntradaCotizacion, "lineas" | "cliente" | "nuevo"> & { cliente: ClienteHallado | null; lineas: LineaInicial[] };
 
 export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, conInventario, hoy, tope }: {
   inicial: Inicial; pais: string; monedaEmpresa: string; fiscal: string; conInventario: boolean; hoy: string; tope: number | null;
 }) {
-  const [estado, enviar, enviando] = useActionState(guardarCotizacion, {});
+  const [estado, enviar, enviando] = useActionState(guardarConAviso, {});
   const [d, setD] = useState(inicial);
   const [cliente, setCliente] = useState(inicial.cliente);
   const [nuevo, setNuevo] = useState<ClienteNuevo | null>(null);
@@ -49,7 +52,7 @@ export function FormularioCotizacion({ inicial, pais, monedaEmpresa, fiscal, con
         </div>
       </Panel>
 
-      <div className="flex flex-wrap items-center gap-4"><Boton disabled={enviando}>{enviando ? "Guardando…" : "Guardar borrador"}</Boton><p className="text-sm text-gris">Podrás revisarlo antes de emitirlo.</p></div>
+      <div className="flex flex-wrap items-center gap-4"><Boton ocupado={enviando}>{enviando ? "Guardando…" : "Guardar borrador"}</Boton><p className="text-sm text-gris">Podrás revisarlo antes de emitirlo.</p></div>
     </form>
   );
 }

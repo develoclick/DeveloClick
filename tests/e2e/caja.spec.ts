@@ -27,7 +27,7 @@ async function venderFiado(page: Page, cliente: string, nuevo: boolean) {
   else { await page.getByLabel("Buscar cliente (opcional)").fill(cliente); await page.getByRole("button", { name: new RegExp(cliente) }).click(); }
   await page.getByText("Varios métodos o al crédito").click();
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
-  await expect(page.getByText(/Venta registrada/)).toBeVisible();
+  await expect(page.getByText(/Venta registrada/).first()).toBeVisible();
 }
 
 test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar con diferencia", async ({ page }) => {
@@ -36,7 +36,7 @@ test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar c
   await empresa(page, "caja");
   await page.goto("/dashboard/caja");
   await page.getByRole("button", { name: "Abrir caja" }).click();
-  await expect(page.getByText("Escribe el importe")).toBeVisible();
+  await expect(page.getByText("Escribe el importe").first()).toBeVisible();
   await page.getByLabel(/^Efectivo con el que empiezas/).fill("100");
   await page.getByRole("button", { name: "Abrir caja" }).click();
   await expect(page.getByRole("heading", { name: "Efectivo ahora" })).toBeVisible();
@@ -45,7 +45,7 @@ test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar c
   await page.goto("/dashboard/ventas/nueva");
   await agregarCemento(page);
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
-  await expect(page.getByText(/Venta registrada/)).toBeVisible();
+  await expect(page.getByText(/Venta registrada/).first()).toBeVisible();
   const url = page.url().split("?")[0];
   const ticket = await page.request.get(`${url}/ticket`);
   expect(ticket.headers()["content-type"]).toBe("application/pdf");
@@ -66,7 +66,7 @@ test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar c
   expect(new URL((await page.getByRole("link", { name: "Recordar por WhatsApp" }).getAttribute("href"))!).searchParams.get("text")).toMatch(/\*Total: S\/\s?60\.00\*/);
   await page.getByLabel(/^Importe en PEN/).fill("61");
   await page.getByRole("button", { name: "Registrar pago" }).click();
-  await expect(page.getByText(/supera todo lo que debe/)).toBeVisible();
+  await expect(page.getByText(/supera todo lo que debe/).first()).toBeVisible();
   await page.getByLabel(/^Importe en PEN/).fill("45");
   await page.getByRole("button", { name: "Registrar pago" }).click();
   await expect(page.getByText(/repartido en 2 deudas/)).toBeVisible();
@@ -82,7 +82,7 @@ test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar c
   await page.getByLabel(/^Importe/).fill("12.50");
   await page.getByLabel("Para qué").fill("Pasajes");
   await page.getByRole("button", { name: "Anotar" }).click();
-  await expect(page.getByText("Salida anotada.")).toBeVisible();
+  await expect(page.getByText("Salida anotada.").first()).toBeVisible();
   const ahora = page.locator("section", { hasText: "Efectivo ahora" }).first();
   await expect(ahora).toContainText(soles("177.50")); // 100 + 30 + 60 − 12.50
   expect(await accesibilidad(page)).toEqual([]);
@@ -103,7 +103,7 @@ test("un día de caja: abrir, vender, abonar a toda la cuenta, gastar y cerrar c
   await expect(page.getByText(/En el último cierre se contaron S\/\s?170\.00/)).toBeVisible();
   await foto(page, "cierre");
   await page.goto("/dashboard/ventas/nueva");
-  await expect(page.getByText(/La caja está cerrada/)).toBeVisible();
+  await expect(page.getByText(/La caja está cerrada/).first()).toBeVisible();
   expect(errores).toEqual([]);
 });
 
@@ -113,7 +113,7 @@ test("el empleado no ve costos, no pasa el tope de rebaja y cierra la caja a cie
   await page.goto("/dashboard/usuarios");
   await page.getByLabel(/^Rebaja máxima/).fill("5");
   await page.getByRole("button", { name: "Guardar permisos" }).click();
-  await expect(page.getByText(/Permisos guardados/)).toBeVisible();
+  await expect(page.getByText(/Permisos guardados/).first()).toBeVisible();
   expect(await accesibilidad(page)).toEqual([]);
   await foto(page, "permisos");
 
@@ -139,7 +139,7 @@ test("el empleado no ve costos, no pasa el tope de rebaja y cierra la caja a cie
   await expect(e.getByLabel(/^Precio de venta/)).toHaveCount(0);
   await e.getByLabel("Nombre").fill("Cemento Sol gris");
   await e.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(e.getByText("Producto actualizado.")).toBeVisible();
+  await expect(e.getByText("Producto actualizado.").first()).toBeVisible();
   expect(await sql("select cost::float, price::float from public.products where org_id = $1", [org])).toEqual([{ cost: 27, price: 30 }]);
 
   await e.goto("/dashboard/ventas/nueva");
@@ -148,11 +148,11 @@ test("el empleado no ve costos, no pasa el tope de rebaja y cierra la caja a cie
   await expect(e.getByText(/Tu rol puede rebajar hasta 5 %/)).toBeVisible();
   await expect(e.getByText("por debajo de tu costo")).toHaveCount(0);
   await e.getByRole("button", { name: /^Registrar venta/ }).click();
-  await expect(e.getByText(/ese precio baja más de lo que tu rol permite/)).toBeVisible();
+  await expect(e.getByText(/ese precio baja más de lo que tu rol permite/).first()).toBeVisible();
   await e.getByLabel("Precio unitario de la línea 1").fill("28.50");
   await expect(e.getByText(/Tu rol puede rebajar/)).toHaveCount(0);
   await e.getByRole("button", { name: /^Registrar venta/ }).click();
-  await expect(e.getByText(/Venta registrada/)).toBeVisible();
+  await expect(e.getByText(/Venta registrada/).first()).toBeVisible();
   await e.goto("/dashboard/ventas/reportes");
   await expect(e.getByText("Vendido", { exact: true })).toBeVisible();
   await expect(e.getByText(/ganancia bruta/i)).toHaveCount(0);

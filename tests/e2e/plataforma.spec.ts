@@ -29,10 +29,10 @@ test("de la cuenta nueva al kardex", async ({ page }) => {
   await elegirMovimiento(page, "Salida");
   await page.getByLabel(/¿Cuánto salió/).fill("30");
   await page.getByRole("button", { name: "Registrar salida" }).click();
-  await expect(page.getByText("No hay stock suficiente")).toBeVisible();
+  await expect(page.getByText("No hay stock suficiente").first()).toBeVisible();
   await page.getByLabel(/¿Cuánto salió/).fill("4");
   await page.getByRole("button", { name: "Registrar salida" }).click();
-  await expect(page.getByText("Movimiento registrado.")).toBeVisible();
+  await expect(page.getByText("Movimiento registrado.").first()).toBeVisible();
   await expect(page.locator("dl")).toContainText("20 unidad");
 
   await elegirMovimiento(page, "Conteo");
@@ -58,7 +58,7 @@ test("de la cuenta nueva al kardex", async ({ page }) => {
   await page.getByLabel("Pega aquí tus celdas").fill("Nombre\tSKU\nNuevo\tNUE-1\nRepetido\tCEM-1");
   for (const intento of [1, 2]) {
     await page.getByRole("button", { name: "Guardar 2 productos" }).click();
-    await expect(page.getByText(/La fila 3 \(«Repetido»\)/), `intento ${intento}`).toBeVisible();
+    await expect(page.getByText(/La fila 3 \(«Repetido»\)/).first(), `intento ${intento}`).toBeVisible();
     await page.waitForLoadState("networkidle");
     await expect(page.getByLabel("Pega aquí tus celdas")).toHaveValue(/NUE-1/);
   }
@@ -202,7 +202,7 @@ test("recuperar contraseña y rechazar enlaces usados", async ({ page }) => {
   await page.goto("/recuperar-password");
   await page.getByLabel("Correo").fill(correo);
   await page.getByRole("button", { name: /Enviar/ }).click();
-  await expect(page.getByText("recibirás un enlace")).toBeVisible();
+  await expect(page.getByText("recibirás un enlace").first()).toBeVisible();
   const enlace = await enlaceDelCorreo(correo, "recovery");
   await page.goto(enlace);
   await expect(page).toHaveURL(/nueva-clave/);
@@ -213,7 +213,7 @@ test("recuperar contraseña y rechazar enlaces usados", async ({ page }) => {
   await page.goto(enlace);
   await expect(page.getByText("El enlace venció o ya se usó")).toBeVisible();
   await entrar(page, correo);
-  await expect(page.getByText("no coinciden")).toBeVisible();
+  await expect(page.getByText("no coinciden").first()).toBeVisible();
   await entrar(page, correo, "otra-clave-larga-2");
   await expect(page).toHaveURL(/\/dashboard$/);
 });
@@ -228,7 +228,7 @@ test("plan vencido: los datos se conservan; el equipo interno lo reactiva y gest
   await sql("update public.subscriptions set current_period_end = now() - interval '1 day' where org_id = (select org_id from public.memberships where email = $1)", [correo]);
   await page.goto("/dashboard/inventario");
   await expect(page).toHaveURL(/suscripcion/);
-  await expect(page.getByText("Tus datos siguen guardados")).toBeVisible();
+  await expect(page.getByText("Tus datos siguen guardados").first()).toBeVisible();
 
   const visita = await (await browser.newContext({ extraHTTPHeaders: ipNueva() })).newPage();
   await visita.goto("/contacto?app=inventario");

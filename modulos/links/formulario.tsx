@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { conAviso } from "@/lib/avisos";
 import { Panel } from "@/componentes/panel/panel";
 import { Boton } from "@/componentes/ui/boton";
 import { Aviso, Campo, Selector } from "@/componentes/ui/campo";
@@ -9,10 +10,12 @@ import type { ClienteNuevo } from "@/modulos/cotizaciones/esquema";
 import { ElegirCliente } from "@/modulos/cotizaciones/partes";
 import { crearLink } from "./acciones";
 
+const crear = conAviso(crearLink, "Link creado. Ya puedes enviarlo.");
+
 export type DeudaDelLink = { id: string; cliente: string; concepto: string; moneda: string; saldo: string; saldoTexto: string };
 
 export function FormularioLink({ clave, deuda, monedas, fiscal, hoy, vence }: { clave: string; deuda: DeudaDelLink | null; /** Solo las que tienen una cuenta donde recibir. */ monedas: string[]; fiscal: string; hoy: string; vence: string }) {
-  const [estado, enviar, enviando] = useActionState(crearLink, {});
+  const [estado, enviar, enviando] = useActionState(crear, {});
   const [cliente, setCliente] = useState<ClienteHallado | null>(null);
   const [nuevo, setNuevo] = useState<ClienteNuevo | null>(null);
   const [d, setD] = useState({ concepto: deuda?.concepto ?? "", importe: deuda?.saldo ?? "", moneda: deuda?.moneda ?? monedas[0], vence });
@@ -37,7 +40,7 @@ export function FormularioLink({ clave, deuda, monedas, fiscal, hoy, vence }: { 
             : <ElegirCliente cliente={cliente} alElegir={setCliente} nuevo={nuevo} alCrear={setNuevo} errores={e} fiscal={fiscal} etiqueta="Buscar cliente (opcional)" />}
         </div>
       </Panel>
-      <Boton disabled={enviando}>{enviando ? "Creando…" : "Crear link"}</Boton>
+      <Boton ocupado={enviando}>{enviando ? "Creando…" : "Crear link"}</Boton>
     </form>
   );
 }

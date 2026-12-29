@@ -41,7 +41,7 @@ export default async function Suscripcion({ searchParams }: { searchParams: Prom
         <Panel titulo="Tu suscripción">
           {data.length === 0 ? <p className="p-5 text-gris">Esta empresa todavía no tiene un plan.</p> : (
             <ul>{(data as Sub[]).map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-3 border-b border-borde px-5 py-4 last:border-0"><span className="font-medium">{nombreDePlan(s.plan_id)}</span><span className="text-gris">{describir(s, activo)}</span>
-              {puedeGestionar && s.provider === "mercadopago" && (s.status === "active" || s.status === "past_due") && <Formulario accion={darDeBaja} className="w-full"><input type="hidden" name="id" value={s.id} /><Enviar variante="secundario" enviando="Cancelando…" confirmar="¿Cancelar la suscripción? No habrá más cobros y conservas el acceso hasta el fin del periodo pagado.">Cancelar suscripción</Enviar></Formulario>}</li>)}</ul>
+              {puedeGestionar && s.provider === "mercadopago" && (s.status === "active" || s.status === "past_due") && <Formulario accion={darDeBaja} dejarAviso className="w-full"><input type="hidden" name="id" value={s.id} /><Enviar variante="secundario" enviando="Cancelando…" confirmar="¿Cancelar la suscripción? No habrá más cobros y conservas el acceso hasta el fin del periodo pagado.">Cancelar suscripción</Enviar></Formulario>}</li>)}</ul>
           )}
         </Panel>
         <Panel titulo="Aplicaciones">
@@ -62,7 +62,7 @@ export default async function Suscripcion({ searchParams }: { searchParams: Prom
           <h3 id="t-manual" className="font-semibold">Yape o transferencia</h3>
           {pendiente ? <p className="mt-2 text-gris">Estamos revisando tu pago de {dinero(pendiente.amount, "PEN")}, operación {pendiente.reference}. Te avisamos por correo al confirmarlo.</p> : <>
             <ol className="mt-3 list-decimal space-y-1 pl-5 text-[0.9375rem]"><li>Paga el importe del plan y los meses que elijas a:<ul className="my-1.5 space-y-1 font-medium">{DATOS_DE_PAGO.map((d) => <li key={d}>{d}</li>)}</ul></li><li>Escribe aquí el número de operación.</li><li>Confirmamos el pago y activamos tu plan.</li></ol>
-            <Formulario accion={informarPago} className="mt-5">
+            <Formulario accion={informarPago} dejarAviso className="mt-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <SelectorF name="compra" etiqueta="Qué pagaste" defaultValue="business:1">{PLANES.map((p) => <optgroup key={p.id} label={p.nombre}>{MESES.map((m) => <option key={m} value={`${p.id}:${m}`}>{`${p.nombre}, ${m === "1" ? "1 mes" : m === "12" ? "1 año" : `${m} meses`}: ${dinero(totalDe(p, Number(m)), "PEN")}`}</option>)}</optgroup>)}</SelectorF>
                 <SelectorF name="metodo" etiqueta="Cómo pagaste" defaultValue="yape">{Object.entries(METODOS_MANUALES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</SelectorF>

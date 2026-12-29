@@ -123,9 +123,9 @@ export default async function PaginaCotizacion({ params }: { params: Promise<{ i
           {otras.length > 0 && <Panel titulo="Otras versiones"><ul>{otras.map((o) => <li key={o.id} className="border-b border-borde last:border-0"><Link href={`/dashboard/cotizaciones/${o.id}`} className="flex justify-between gap-4 px-5 py-3 hover:bg-fondo"><span>Versión {o.version}</span><EtiquetaCotizacion estado={o.state} /></Link></li>)}</ul></Panel>}
           {puedeEscribir && (
             <div className="flex flex-wrap items-start gap-3">
-              {(enviada || c.state === "rejected") && <Formulario accion={copiarCotizacion}>{oculto}<Enviar name="version" value="si" variante="secundario" enviando="Creando…">Crear nueva versión</Enviar></Formulario>}
-              <Formulario accion={copiarCotizacion}>{oculto}<Enviar variante="secundario" enviando="Duplicando…">Duplicar</Enviar></Formulario>
-              {borrador && <Formulario accion={eliminarBorrador}>{oculto}<Enviar variante="peligro" enviando="Eliminando…" confirmar="¿Eliminar este borrador? No se puede recuperar.">Eliminar borrador</Enviar></Formulario>}
+              {(enviada || c.state === "rejected") && <Formulario accion={copiarCotizacion} alIrse="Copia creada. Ya puedes editarla.">{oculto}<Enviar name="version" value="si" variante="secundario" enviando="Creando…">Crear nueva versión</Enviar></Formulario>}
+              <Formulario accion={copiarCotizacion} alIrse="Copia creada. Ya puedes editarla.">{oculto}<Enviar variante="secundario" enviando="Duplicando…">Duplicar</Enviar></Formulario>
+              {borrador && <Formulario accion={eliminarBorrador} alIrse="Borrador eliminado.">{oculto}<Enviar variante="peligro" enviando="Eliminando…" confirmar="¿Eliminar este borrador? No se puede recuperar.">Eliminar borrador</Enviar></Formulario>}
             </div>
           )}
           {c.created_by_email && <p className="text-sm text-gris">Creada por {c.created_by_email}</p>}

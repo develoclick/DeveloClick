@@ -49,7 +49,7 @@ export async function cambiarEstado(_: Estado, datos: FormData): Promise<Estado>
   const { error } = await supabase.rpc("set_quote_status", { p_org: empresa.id, p_quote: r.data.id, p_status: r.data.estado });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Estado actualizado." };
 }
 
 /** `version`: corrige la misma cotización. Sin ella, crea otra a partir de esta. */

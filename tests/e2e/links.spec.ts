@@ -14,7 +14,7 @@ async function agregarCuenta(page: Page, nombre: string, numero: string, tipo = 
   await page.getByLabel("Número de celular o de cuenta").fill(numero);
   if (cci) await page.getByLabel(/^CCI/).fill(cci);
   await page.getByRole("button", { name: "Agregar cuenta" }).click();
-  await expect(page.getByText("Cuenta agregada.")).toBeVisible();
+  await expect(page.getByText("Cuenta agregada.").first()).toBeVisible();
 }
 async function avisar(p: Page, operacion: string, cuenta?: string) {
   if (cuenta) await p.getByLabel("A dónde pagaste").selectOption(cuenta);
@@ -37,14 +37,14 @@ test("del link al pago confirmado, con un cliente sin cuenta y en celular", asyn
   await expect(page.getByText("Falta decir en qué cuenta recibes.")).toBeVisible();
   await page.getByRole("link", { name: "Agregar una cuenta" }).click();
   await page.getByRole("button", { name: "Agregar cuenta" }).click();
-  await expect(page.getByText("Escribe el número completo")).toBeVisible();
+  await expect(page.getByText("Escribe el número completo").first()).toBeVisible();
   expect(await accesibilidad(page)).toEqual([]);
   await agregarCuenta(page, "Yape", "900 000 001");
   await agregarCuenta(page, "Banco soles", "000-1111111-0-00", "transfer", "00000011111110000099");
 
   await page.goto("/dashboard/links/nuevo");
   await page.getByRole("button", { name: "Crear link" }).click();
-  await expect(page.getByText("Escribe qué te están pagando")).toBeVisible();
+  await expect(page.getByText("Escribe qué te están pagando").first()).toBeVisible();
   await page.getByLabel("Concepto").fill("Pedido de cable");
   await page.getByLabel("Importe").fill("120.50");
   await clienteNuevo(page, "Obra Secreta SAC");
@@ -74,7 +74,7 @@ test("del link al pago confirmado, con un cliente sin cuenta y en celular", asyn
   await expect(p.getByText("Copiado")).toBeVisible();
   expect(await p.evaluate(() => navigator.clipboard.readText())).toBe("900000001");
   await p.getByRole("button", { name: "Ya pagué, avisar" }).click();
-  await expect(p.getByText("Elige a dónde pagaste")).toBeVisible();
+  await expect(p.getByText("Elige a dónde pagaste").first()).toBeVisible();
   await avisar(p, "555 001", "Yape");
   await expect(p.getByText("Aviso enviado")).toBeVisible();
   await expect(p.getByText("900 000 001")).toHaveCount(0);
@@ -102,7 +102,7 @@ test("del link al pago confirmado, con un cliente sin cuenta y en celular", asyn
   await page.getByRole("button", { name: "Confirmar pago" }).click();
   await expect(page.getByText("Lo confirmó")).toBeVisible();
   await p.reload();
-  await expect(p.getByText("Pago confirmado")).toBeVisible();
+  await expect(p.getByText("Pago confirmado").first()).toBeVisible();
   await foto(p, "pagar-confirmado");
   await page.goto("/dashboard/links");
   await expect(page.getByLabel("Links en PEN")).toContainText("120.50");
@@ -139,7 +139,7 @@ test("el link de una deuda registra el abono, avisa operaciones repetidas y se a
     await page.getByRole("button", { name: "Crear link" }).click();
   };
   await crear("301");
-  await expect(page.getByText("ahora falta menos que ese importe")).toBeVisible();
+  await expect(page.getByText("ahora falta menos que ese importe").first()).toBeVisible();
   await crear();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Saldo del cuaderno");
   const total = page.url();
@@ -171,7 +171,7 @@ test("el link de una deuda registra el abono, avisa operaciones repetidas y se a
   await avisar(p, "op-77");
   await expect(p.getByText("Aviso enviado")).toBeVisible();
   await page.goto(otro);
-  await expect(page.getByText(/ya figura en otro cobro/)).toBeVisible();
+  await expect(page.getByText(/ya figura en otro cobro/).first()).toBeVisible();
 
   // Anular el abono anula el link que lo registró.
   await page.goto(deuda);

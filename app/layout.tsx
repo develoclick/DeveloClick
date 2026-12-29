@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import "./globals.css";
+import { Cargador } from "@/componentes/ui/cargador";
+import { Notificaciones } from "@/componentes/ui/notificaciones";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -20,7 +22,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={geist.variable} data-scroll-behavior="smooth">
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">{children}<Suspense><Cargador /></Suspense><Notificaciones /></body>
     </html>
   );
 }

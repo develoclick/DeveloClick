@@ -18,7 +18,7 @@ export function FormularioInvitar({ puedeCrearAdmin }: { puedeCrearAdmin: boolea
     return r;
   };
   return (
-    <Formulario accion={accion} className="p-5">
+    <Formulario accion={accion} dejarAviso className="p-5">
       {enlace && (
         <div className="flex gap-2">
           <input readOnly value={enlace} aria-label="Enlace de invitación" onFocus={(e) => e.target.select()} className={`${estiloControl} text-sm`} />

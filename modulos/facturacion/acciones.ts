@@ -58,7 +58,7 @@ export async function actualizarDocumento(_: Estado, datos: FormData): Promise<E
   const d = await documento(c, z.uuid().parse(datos.get("id")));
   if (!d) return { ok: false, mensaje: mensajeDe({ message: "no_encontrado" }) };
   if (d.status === "pending" || d.status === "error") return procesar(c, d);
-  if (d.status !== "sent" && d.status !== "voiding") return { ok: true };
+  if (d.status !== "sent" && d.status !== "voiding") return { ok: true, mensaje: "El estado ya está al día." };
   try {
     const problema = await consultarEstado(c.empresa.id, d);
     refrescar();
@@ -88,5 +88,5 @@ export async function descartarDocumento(_: Estado, datos: FormData): Promise<Es
   const { error } = await supabase.rpc("discard_document", { p_org: empresa.id, p_document: z.uuid().parse(datos.get("id")) });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Intento descartado. Ya puedes emitir de nuevo." };
 }

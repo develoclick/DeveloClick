@@ -91,7 +91,7 @@ export async function anotarComprobante(_: Estado, datos: FormData): Promise<Est
   const { error } = await supabase.rpc("set_external_document", { p_org: empresa.id, p_sale: r.data.id, p_number: r.data.numero ?? null });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Número guardado." };
 }
 
 export async function anularVenta(_: Estado, datos: FormData): Promise<Estado> {
@@ -99,7 +99,7 @@ export async function anularVenta(_: Estado, datos: FormData): Promise<Estado> {
   const { error } = await supabase.rpc("void_sale", { p_org: empresa.id, p_sale: z.uuid().parse(datos.get("id")), p_reason: String(datos.get("motivo") ?? "").slice(0, 300) });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Venta anulada." };
 }
 
 export type EntradaDevolucion = { venta: string; clave: string; motivo: string; metodo: string; referencia: string; lineas: { id: number; cantidad: string; stock: boolean }[] };
@@ -123,7 +123,7 @@ export async function registrarDevolucion(_: Estado, entrada: EntradaDevolucion)
   const { error } = await supabase.rpc("register_return", { p_org: empresa.id, p_sale: d.venta, p_key: d.clave, p_items: items, p_method: d.metodo, p_reference: d.referencia ?? null, p_reason: d.motivo });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Devolución registrada." };
 }
 
 /** Lo que ya debe este cliente, para verlo antes de volver a venderle. Nulo si no usa Cuentas por cobrar. */

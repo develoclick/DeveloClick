@@ -57,7 +57,7 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   await page.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
   await page.getByLabel("TOKEN").fill("token-de-prueba");
   await page.getByRole("button", { name: "Guardar configuración" }).click();
-  await expect(page.getByText("Configuración guardada.")).toBeVisible();
+  await expect(page.getByText("Configuración guardada.").first()).toBeVisible();
 
   // Con un número anotado no se emite otro; sin él, la venta anterior ya se puede emitir.
   await page.goto("/dashboard/ventas?q=eb01-16");

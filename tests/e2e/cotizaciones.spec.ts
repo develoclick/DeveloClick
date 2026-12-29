@@ -28,13 +28,13 @@ test("de la cuenta nueva a la cotización aceptada", async ({ page }) => {
   await page.getByLabel("Tus precios").selectOption("no");
   await page.getByLabel(/Condiciones habituales/).fill("Pago al contado.\nEntrega en 48 horas.");
   await page.getByRole("button", { name: "Guardar ajustes" }).click();
-  await expect(page.getByText("Ajustes guardados")).toBeVisible();
+  await expect(page.getByText("Ajustes guardados").first()).toBeVisible();
   await expect(page.getByLabel("Tus precios")).toHaveValue("no");
   const foto = await page.screenshot({ fullPage: true });
   await page.getByLabel("Elegir imagen").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: foto });
   await expect(page.getByAltText("Logo de la empresa")).toBeVisible();
   await page.getByRole("button", { name: "Guardar logo" }).click();
-  await expect(page.getByText("Logo guardado.")).toBeVisible();
+  await expect(page.getByText("Logo guardado.").first()).toBeVisible();
   await page.getByLabel("Elegir imagen").setInputFiles({ name: "falso.png", mimeType: "image/png", buffer: Buffer.from("no soy una imagen") });
   await expect(page.getByText("No pudimos abrir ese archivo")).toBeVisible();
 
@@ -54,9 +54,9 @@ test("de la cuenta nueva a la cotización aceptada", async ({ page }) => {
   await page.getByLabel("Descripción de la línea 2").fill("Flete a obra");
   await page.getByLabel("Descuento % de la línea 2").fill("10");
   await page.getByRole("button", { name: "Guardar borrador" }).click();
-  await expect(page.getByText("Revisa los campos marcados")).toBeVisible();
-  await expect(page.getByText("Revisa el correo")).toBeVisible();
-  await expect(page.getByText("Escribe el precio")).toBeVisible();
+  await expect(page.getByText("Revisa los campos marcados").first()).toBeVisible();
+  await expect(page.getByText("Revisa el correo").first()).toBeVisible();
+  await expect(page.getByText("Escribe el precio").first()).toBeVisible();
   await expect(page.getByLabel("Cantidad de la línea 1")).toHaveValue("20");
   await expect(page.getByLabel("Tus precios")).toHaveValue("no");
   await page.getByLabel(/^Correo/).fill("obras@prueba.test");
@@ -91,10 +91,10 @@ test("de la cuenta nueva a la cotización aceptada", async ({ page }) => {
   const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
   await page.getByLabel("Próxima acción").fill("Llamar a obra");
   await page.getByRole("button", { name: "Guardar seguimiento" }).click();
-  await expect(page.getByText("Elige cuándo hacerlo")).toBeVisible();
+  await expect(page.getByText("Elige cuándo hacerlo").first()).toBeVisible();
   await page.getByLabel("Cuándo").fill(hoy);
   await page.getByRole("button", { name: "Guardar seguimiento" }).click();
-  await expect(page.getByText("Seguimiento guardado.")).toBeVisible();
+  await expect(page.getByText("Seguimiento guardado.").first()).toBeVisible();
   await page.goto("/dashboard/cotizaciones?ver=seguimiento");
   await expect(page.getByRole("row", { name: /Constructora Peña/ })).toContainText("COT-001350");
 
@@ -134,7 +134,7 @@ test("de la cuenta nueva a la cotización aceptada", async ({ page }) => {
   await page.getByLabel("Nombre o razón social").fill("Otra con el mismo RUC");
   await page.getByLabel(/^RUC/).fill("20123456789");
   await page.getByRole("button", { name: "Guardar cliente" }).click();
-  await expect(page.getByText("Ya tienes un cliente con esa identificación")).toBeVisible();
+  await expect(page.getByText("Ya tienes un cliente con esa identificación").first()).toBeVisible();
 
   for (const r of ["", "/cotizaciones", "/cotizaciones/ajustes", "/clientes", "/clientes/nuevo", url.split("/dashboard")[1]]) {
     expect((await page.goto(`/dashboard${r}`))!.status()).toBe(200);
@@ -222,7 +222,7 @@ test("un producto sin precio no se cotiza en cero por descuido", async ({ page }
   const precio = page.getByLabel("Precio unitario de la línea 1");
   await expect(precio).toHaveValue("");
   await page.getByRole("button", { name: "Guardar borrador" }).click();
-  await expect(page.getByText("Escribe el precio")).toBeVisible();
+  await expect(page.getByText("Escribe el precio").first()).toBeVisible();
 
   // El cero escrito a propósito se permite, con aviso antes de emitir.
   await precio.fill("0");

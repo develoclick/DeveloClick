@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { conAviso } from "@/lib/avisos";
 import { Boton } from "@/componentes/ui/boton";
 import { Aviso, Campo, estiloControl, Selector } from "@/componentes/ui/campo";
 import { cantidad, dinero } from "@/lib/formato";
@@ -9,6 +10,8 @@ import { registrarDevolucion } from "./acciones";
 import { valorDevuelto } from "./devuelto";
 import { listaMetodos } from "./metodos";
 
+const registrar = conAviso(registrarDevolucion);
+
 export type LineaDevolver = { id: number; descripcion: string; unidad: string; vendida: number; devuelta: number; total: number; devueltoTotal: number; vuelveAlStock: boolean };
 
 /** Devolver una parte o todo. La cuenta que vale la hace la base; aquí se adelanta para saber cuánto entregar. */
@@ -16,7 +19,7 @@ export function FormularioDevolucion({ venta, clave, pais, moneda, lineas, tasa,
   venta: string; clave: string; pais: string; moneda: string; lineas: LineaDevolver[]; tasa: number; incluido: boolean; totalVenta: number; devuelto: number;
   /** Lo que todavía debe de esta venta. Nulo si no se puede ver. */ deuda: number | null; /** Lo que ya pagó y no se le devolvió: nunca se entrega más. Nulo si no se puede ver. */ recibido: number | null; cajaCerrada: boolean;
 }) {
-  const [estado, enviar, enviando] = useActionState(registrarDevolucion, {});
+  const [estado, enviar, enviando] = useActionState(registrar, {});
   const [d, setD] = useState<Record<number, { cantidad: string; stock: boolean }>>({});
   const [metodo, setMetodo] = useState("cash");
   const [referencia, setReferencia] = useState("");
@@ -31,7 +34,7 @@ export function FormularioDevolucion({ venta, clave, pais, moneda, lineas, tasa,
   const guardar = () => startTransition(() => enviar({ venta, clave, motivo, metodo, referencia, lineas: lineas.filter((l) => de(l).cantidad.trim()).map((l) => ({ id: l.id, cantidad: de(l).cantidad, stock: l.vuelveAlStock && de(l).stock })) }));
   return (
     <form noValidate onSubmit={(ev) => { ev.preventDefault(); if (!enviando) guardar(); }} className="space-y-5 px-5 pb-5">
-      {estado.mensaje && <Aviso>{estado.mensaje}</Aviso>}
+      {estado.mensaje && !estado.ok && <Aviso>{estado.mensaje}</Aviso>}
       <ul>{lineas.filter((l) => l.vendida > l.devuelta).map((l) => {
         const queda = Math.round((l.vendida - l.devuelta) * 1000) / 1000, id = `dev-${l.id}`, malo = e[String(l.id)] ?? (num(l) > queda ? `Quedan ${cantidad(queda)}` : undefined);
         return (
@@ -62,7 +65,7 @@ export function FormularioDevolucion({ venta, clave, pais, moneda, lineas, tasa,
       )}
       <Campo name="motivo-devolucion" etiqueta="Por qué lo devuelve" maxLength={300} autoComplete="off" value={motivo} error={e.motivo} onChange={(ev) => setMotivo(ev.target.value)} />
       <p className="text-sm text-gris">La venta original se conserva y la devolución queda registrada aparte. No se puede deshacer.</p>
-      <Boton disabled={enviando}>{enviando ? "Registrando…" : "Registrar devolución"}</Boton>
+      <Boton ocupado={enviando}>{enviando ? "Registrando…" : "Registrar devolución"}</Boton>
     </form>
   );
 }

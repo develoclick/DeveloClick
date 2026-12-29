@@ -48,7 +48,7 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   await expect(page.getByText(/Queda debiendo/)).toContainText("200.00");
   await page.getByLabel("Debe pagar hasta").fill("");
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
-  await expect(page.getByText("Elige cuándo debe pagar")).toBeVisible();
+  await expect(page.getByText("Elige cuándo debe pagar").first()).toBeVisible();
   expect(await accesibilidad(page)).toEqual([]);
   await page.getByLabel("Debe pagar hasta").fill(dia(15));
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
@@ -69,7 +69,7 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   await agregar(page, "Cemento", "11");
   await expect(page.getByText("Solo hay 10 en stock")).toBeVisible();
   await page.getByRole("button", { name: /^Registrar venta/ }).click();
-  await expect(page.getByText("No hay stock suficiente de «Cemento 42.5 kg»")).toBeVisible();
+  await expect(page.getByText("No hay stock suficiente de «Cemento 42.5 kg»").first()).toBeVisible();
   await page.getByLabel("Cantidad de la línea 1").fill("2");
   await page.getByLabel(/^Con cuánto paga/).fill("100");
   await expect(page.getByText(/Vuelto: S\/\s?35\.00/)).toBeVisible();
@@ -89,15 +89,15 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   const deuda = page.url();
   await page.getByLabel(/^Importe en/).fill("250");
   await page.getByRole("button", { name: "Registrar abono" }).click();
-  await expect(page.getByText("El abono supera lo que falta pagar.")).toBeVisible();
+  await expect(page.getByText("El abono supera lo que falta pagar.").first()).toBeVisible();
   await page.getByLabel(/^Importe en/).fill("50");
   await page.getByRole("button", { name: "Registrar abono" }).click();
-  await expect(page.getByText("Abono registrado.")).toBeVisible();
+  await expect(page.getByText("Abono registrado.").first()).toBeVisible();
   await expect(page.getByText(/Falta S\/\s?150\.00/)).toBeVisible();
   await page.getByLabel("Qué te respondió").fill("Paga el resto mañana");
   await page.getByLabel(/^Volver a llamar/).fill(dia());
   await page.getByRole("button", { name: "Guardar gestión" }).click();
-  await expect(page.getByText("Gestión anotada.")).toBeVisible();
+  await expect(page.getByText("Gestión anotada.").first()).toBeVisible();
   await page.goto("/dashboard/cobranzas?ver=llamar");
   await expect(page.getByRole("row", { name: /Constructora Peña/ })).toContainText("150.00");
 
@@ -106,7 +106,7 @@ test("de la cotización a la venta al crédito, y del crédito al último abono"
   await page.getByText("Anular la venta", { exact: true }).click();
   await page.getByLabel("Motivo").fill("Se equivocó de producto");
   await page.getByRole("button", { name: "Anular venta" }).click();
-  await expect(page.getByText(/El cliente ya abonó a esta venta/)).toBeVisible();
+  await expect(page.getByText(/El cliente ya abonó a esta venta/).first()).toBeVisible();
   await page.goto(deuda);
   await page.getByText("Anular abono", { exact: true }).click();
   await page.getByLabel("Motivo").fill("Depósito rechazado");
@@ -199,13 +199,13 @@ test("comprobantes: boleta, factura, red caída sin duplicar, nota de crédito y
   await page.getByLabel("RUTA").fill("https://malo.test/api/v1/12345678");
   await page.getByLabel("TOKEN").fill("token-de-prueba");
   await page.getByRole("button", { name: "Guardar configuración" }).click();
-  await expect(page.getByText(/Copia la RUTA completa/)).toBeVisible();
+  await expect(page.getByText(/Copia la RUTA completa/).first()).toBeVisible();
   await expect(page.getByLabel("TOKEN")).toHaveValue("");
   await page.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
   await page.getByLabel("TOKEN").fill("token-de-prueba");
   await page.getByLabel("Boletas: siguiente número", { exact: true }).fill("41");
   await page.getByRole("button", { name: "Guardar configuración" }).click();
-  await expect(page.getByText("Configuración guardada.")).toBeVisible();
+  await expect(page.getByText("Configuración guardada.").first()).toBeVisible();
   expect(await accesibilidad(page)).toEqual([]);
   await page.reload();
   expect(await page.content()).not.toContain(cuenta);
@@ -215,10 +215,10 @@ test("comprobantes: boleta, factura, red caída sin duplicar, nota de crédito y
   // Boleta sin cliente.
   await vender(page, "Martillo", "3");
   await page.getByRole("button", { name: "Factura" }).click();
-  await expect(page.getByText(/necesita un cliente con RUC válido/)).toBeVisible();
+  await expect(page.getByText(/necesita un cliente con RUC válido/).first()).toBeVisible();
   await page.getByRole("button", { name: "Boleta" }).click();
   await expect(page.getByText("Boleta B001-41")).toBeVisible();
-  await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
+  await expect(page.getByText("Aceptado por SUNAT").first()).toBeVisible();
   await expect(page.getByText(/De prueba: no tiene valor/)).toBeVisible();
   expect(await emitidos()).toMatchObject([{ tipo_de_comprobante: 2, numero: 41, total: "89.70", total_gravada: "76.02", total_igv: "13.68", cliente_denominacion: "CLIENTE VARIOS" }]);
   expect(await accesibilidad(page)).toEqual([]);
@@ -233,10 +233,10 @@ test("comprobantes: boleta, factura, red caída sin duplicar, nota de crédito y
   await expect(h1(page)).toHaveText("V-000002");
   await modo("caido");
   await page.getByRole("button", { name: "Factura" }).click();
-  await expect(page.getByText("Sin confirmar")).toBeVisible();
+  await expect(page.getByText("Sin confirmar").first()).toBeVisible();
   await modo("normal");
   await page.getByRole("button", { name: "Reintentar" }).click();
-  await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
+  await expect(page.getByText("Aceptado por SUNAT").first()).toBeVisible();
   expect((await emitidos()).filter((d) => d.tipo_de_comprobante === 1)).toMatchObject([{ serie: "F001", numero: 1, cliente_tipo_de_documento: "6", cliente_direccion: "Av. Uno 123" }]);
 
   await page.getByText("Anular el comprobante").click();
@@ -249,25 +249,25 @@ test("comprobantes: boleta, factura, red caída sin duplicar, nota de crédito y
   await modo("sunat");
   await vender(page, "Martillo", "1");
   await page.getByRole("button", { name: "Boleta" }).click();
-  await expect(page.getByText("Enviado, falta SUNAT")).toBeVisible();
+  await expect(page.getByText("Enviado, falta SUNAT").first()).toBeVisible();
   await page.getByText("Anular el comprobante").click();
   await expect(page.getByLabel("Motivo de la nota")).toBeVisible();
   await expect(page.getByLabel("Motivo de la baja")).toHaveCount(0);
   await modo("normal");
   await page.getByRole("button", { name: "Consultar estado" }).click();
-  await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
+  await expect(page.getByText("Aceptado por SUNAT").first()).toBeVisible();
   const darDeBaja = async () => {
     if (!(await page.getByLabel("Motivo de la baja").isVisible())) await page.getByText("Anular el comprobante").click();
     await page.getByLabel("Motivo de la baja").fill("Error de precio");
     await page.getByRole("button", { name: "Comunicar baja" }).click();
-    await expect(page.getByText("Baja en trámite")).toBeVisible();
+    await expect(page.getByText("Baja en trámite").first()).toBeVisible();
   };
   // Si SUNAT rechaza la baja, el comprobante vuelve a estar vigente y se puede repetir.
   await modo("sinbaja");
   await darDeBaja();
   await page.getByRole("button", { name: "Consultar estado" }).click();
-  await expect(page.getByText(/SUNAT no aceptó la baja, así que el comprobante sigue vigente/)).toBeVisible();
-  await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
+  await expect(page.getByText(/SUNAT no aceptó la baja, así que el comprobante sigue vigente/).first()).toBeVisible();
+  await expect(page.getByText("Aceptado por SUNAT").first()).toBeVisible();
   await modo("normal");
   await darDeBaja();
   await page.getByRole("button", { name: "Consultar estado" }).click();
@@ -309,7 +309,7 @@ test("suscripción: solo un cobro confirmado y firmado activa el plan", async ({
   const suscripcion = async (id: string) => (await fetch(`${URL_PROVEEDORES}/_suscripcion/${id}`)).json();
   // Mercado Pago rechaza el correo: se dice qué revisar.
   await pagar("rechazado@prueba.test");
-  await expect(page.getByText("Revisa que sea el correo de tu cuenta de Mercado Pago")).toBeVisible();
+  await expect(page.getByText("Revisa que sea el correo de tu cuenta de Mercado Pago").first()).toBeVisible();
   // Corregir el correo da un enlace nuevo y anula el anterior.
   await pagar(`otro-${correo}`);
   const viejo = await enMercadoPago();
@@ -324,7 +324,7 @@ test("suscripción: solo un cobro confirmado y firmado activa el plan", async ({
   const poner = (status: string) => fetch(`${URL_PROVEEDORES}/preapproval/${ref}`, { method: "PUT", headers: cabeceras, body: JSON.stringify({ status }) });
   await poner("authorized");
   await pagar(correo);
-  await expect(page.getByText(/Ya autorizaste este pago/)).toBeVisible();
+  await expect(page.getByText(/Ya autorizaste este pago/).first()).toBeVisible();
   await poner("pending");
 
   // Volver a la página no activa nada, tampoco un aviso sin firma ni un cobro por menos.

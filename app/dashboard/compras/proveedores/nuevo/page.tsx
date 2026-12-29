@@ -16,7 +16,7 @@ export default async function NuevoProveedor() {
   return (
     <div className="max-w-3xl">
       <Encabezado titulo="Nuevo proveedor" volver={{ href: "/dashboard/compras/proveedores", texto: "Proveedores" }} />
-      <Panel><Formulario accion={guardarProveedor} className="p-5 sm:p-7"><CamposProveedor fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} /><Enviar>Guardar proveedor</Enviar></Formulario></Panel>
+      <Panel><Formulario accion={guardarProveedor} alIrse="Proveedor guardado." className="p-5 sm:p-7"><CamposProveedor fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} /><Enviar>Guardar proveedor</Enviar></Formulario></Panel>
     </div>
   );
 }

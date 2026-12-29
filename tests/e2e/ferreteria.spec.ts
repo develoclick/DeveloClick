@@ -42,7 +42,7 @@ test("vender por caja, precio por mayor y devolver una parte", async ({ page }) 
   await page.getByLabel("Precio por kilo (PEN)").fill("9");
   await page.getByLabel("Desde qué cantidad (kilo)").fill("20");
   await boton(page, "Guardar presentaciones y precio").click();
-  await expect(page.getByText(/Tiene que ser menor que el precio normal/)).toBeVisible();
+  await expect(page.getByText(/Tiene que ser menor que el precio normal/).first()).toBeVisible();
   await page.getByLabel("Precio por kilo (PEN)").fill("7");
   await foto(page, "f1-presentaciones");
   await boton(page, "Guardar presentaciones y precio").click();
@@ -86,9 +86,9 @@ test("vender por caja, precio por mayor y devolver una parte", async ({ page }) 
   await expect(page.getByText("Quedan 4", { exact: true })).toBeVisible();
   await queda.fill("2");
   await expect(page.getByText("Le entregas").locator("..")).toContainText("15.80");
-  await expect(page.getByText(/La caja está cerrada/)).toBeVisible();
+  await expect(page.getByText(/La caja está cerrada/).first()).toBeVisible();
   await boton(page, "Registrar devolución").click();
-  await expect(page.getByText("Escribe el motivo")).toBeVisible();
+  await expect(page.getByText("Escribe el motivo").first()).toBeVisible();
   await page.getByLabel("Por qué lo devuelve").fill("Le sobró");
   await foto(page, "f3-devolver");
   await boton(page, "Registrar devolución").click();
@@ -164,7 +164,7 @@ test("comprar: stock, costo, producto nuevo, deuda, caja y anular", async ({ pag
   await expect(taladro.getByLabel("SKU")).toHaveValue("TAL-1");
   await page.getByText("Queda un saldo por pagar").click();
   await boton(page, "Registrar compra").click();
-  await expect(page.getByText("Para dejar un saldo elige a quién le debes")).toBeVisible();
+  await expect(page.getByText("Para dejar un saldo elige a quién le debes").first()).toBeVisible();
   await boton(page, "Crear proveedor nuevo").click();
   await page.getByLabel("Nombre o razón social").fill("Distribuidora de prueba");
   await page.getByLabel(/Número de factura o guía/).fill("F001-000123");
@@ -184,7 +184,7 @@ test("comprar: stock, costo, producto nuevo, deuda, caja y anular", async ({ pag
 
   await page.getByLabel(/^Importe en PEN/).fill("800");
   await boton(page, "Registrar pago").click();
-  await expect(page.getByText("El pago supera lo que falta pagar de la compra.")).toBeVisible();
+  await expect(page.getByText("El pago supera lo que falta pagar de la compra.").first()).toBeVisible();
   await page.getByLabel(/^Importe en PEN/).fill("44");
   await boton(page, "Registrar pago").click();
   await expect(page.getByText(/Le debes S\/\s?700\.00/)).toBeVisible();

@@ -35,7 +35,7 @@ export async function registrar(page: Page, correo: string, desde = "/registro")
   await page.getByLabel("Correo de trabajo").fill(correo);
   await page.getByLabel("Contraseña").fill(CLAVE);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByText("Te enviamos un enlace")).toBeVisible();
+  await expect(page.getByText("Te enviamos un enlace").first()).toBeVisible();
   await page.goto(await enlaceDelCorreo(correo, "signup"));
 }
 

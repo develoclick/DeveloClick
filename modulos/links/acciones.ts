@@ -49,15 +49,15 @@ export async function confirmarPago(_: Estado, datos: FormData): Promise<Estado>
   return { ok: true, mensaje: "Pago confirmado." };
 }
 
-const conMotivo = async (datos: FormData, rpc: "reject_link_report" | "cancel_payment_link", campo: "p_report" | "p_link"): Promise<Estado> => {
+const conMotivo = async (datos: FormData, rpc: "reject_link_report" | "cancel_payment_link", campo: "p_report" | "p_link", mensaje: string): Promise<Estado> => {
   const { supabase, empresa } = await exigirApp("links-de-pago");
   const { error } = await supabase.rpc(rpc, { p_org: empresa.id, [campo]: z.uuid().parse(datos.get("id")), p_reason: String(datos.get("motivo") ?? "").slice(0, 300) });
   if (error) return { ok: false, mensaje: explicar(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje };
 };
-export async function rechazarAviso(_: Estado, datos: FormData) { return conMotivo(datos, "reject_link_report", "p_report"); }
-export async function anularLink(_: Estado, datos: FormData) { return conMotivo(datos, "cancel_payment_link", "p_link"); }
+export async function rechazarAviso(_: Estado, datos: FormData) { return conMotivo(datos, "reject_link_report", "p_report", "Aviso rechazado. Tu cliente verá el motivo."); }
+export async function anularLink(_: Estado, datos: FormData) { return conMotivo(datos, "cancel_payment_link", "p_link", "Link anulado."); }
 
 /** El mismo patrón que exige la base: cifras y letras, con espacios o guiones en medio. */
 const NUMERO = /^[0-9A-Za-z][0-9A-Za-z -]{4,38}[0-9A-Za-z]$/;
@@ -84,5 +84,5 @@ export async function quitarCuenta(_: Estado, datos: FormData): Promise<Estado> 
   const { error } = await supabase.rpc("archive_collection_account", { p_org: empresa.id, p_account: z.uuid().parse(datos.get("id")) });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Cuenta retirada." };
 }

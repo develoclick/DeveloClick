@@ -2,9 +2,12 @@
 
 import { Trash2 } from "lucide-react";
 import { startTransition, useActionState, useRef, useState } from "react";
+import { conAviso } from "@/lib/avisos";
 import { Boton } from "@/componentes/ui/boton";
 import { Aviso, Campo } from "@/componentes/ui/campo";
 import { guardarPresentaciones } from "./acciones";
+
+const guardarConAviso = conAviso(guardarPresentaciones);
 
 type Fila = { clave: number; nombre: string; factor: string; precio: string };
 
@@ -12,7 +15,7 @@ type Fila = { clave: number; nombre: string; factor: string; precio: string };
 export function FormularioPresentaciones({ producto, unidad, moneda, mayor, desde, presentaciones }: {
   producto: string; unidad: string; moneda: string; mayor: number | null; desde: number | null; presentaciones: { name: string; factor: number; price: number }[];
 }) {
-  const [estado, enviar, enviando] = useActionState(guardarPresentaciones, {});
+  const [estado, enviar, enviando] = useActionState(guardarConAviso, {});
   const [d, setD] = useState({ mayor: mayor === null ? "" : String(mayor), desde: desde === null ? "" : String(desde) });
   const [filas, setFilas] = useState<Fila[]>(() => presentaciones.map((p, i) => ({ clave: i, nombre: p.name, factor: String(p.factor), precio: String(p.price) })));
   const clave = useRef(filas.length);
@@ -21,7 +24,7 @@ export function FormularioPresentaciones({ producto, unidad, moneda, mayor, desd
   const guardar = () => startTransition(() => enviar({ producto, ...d, presentaciones: filas.map(({ nombre, factor, precio }) => ({ nombre, factor, precio })) }));
   return (
     <form noValidate onSubmit={(ev) => { ev.preventDefault(); if (!enviando) guardar(); }} className="space-y-6 px-5 pb-6">
-      {estado.mensaje && <Aviso tipo={estado.ok ? "ok" : "error"}>{estado.mensaje}</Aviso>}
+      {estado.mensaje && !estado.ok && <Aviso>{estado.mensaje}</Aviso>}
       <fieldset>
         <legend className="font-medium">También lo vendes por caja, bolsa o rollo</legend>
         <p className="mt-1 mb-4 max-w-[65ch] text-sm text-gris">El stock se lleva siempre en {unidad}. Si vendes una caja, se descuenta lo que contiene. La unidad del producto debe ser la más chica que vendes.</p>
@@ -45,7 +48,7 @@ export function FormularioPresentaciones({ producto, unidad, moneda, mayor, desd
           <Campo name="desde" etiqueta={`Desde qué cantidad (${unidad})`} opcional inputMode="decimal" autoComplete="off" value={d.desde} error={e.desde} onChange={(ev) => setD({ ...d, desde: ev.target.value })} ayuda="Vacío: solo para los clientes a los que les cobras por mayor." />
         </div>
       </fieldset>
-      <Boton disabled={enviando}>{enviando ? "Guardando…" : "Guardar presentaciones y precio"}</Boton>
+      <Boton ocupado={enviando}>{enviando ? "Guardando…" : "Guardar presentaciones y precio"}</Boton>
     </form>
   );
 }

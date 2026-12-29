@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { conAviso, notificar } from "@/lib/avisos";
 import { Panel } from "@/componentes/panel/panel";
 import { Boton } from "@/componentes/ui/boton";
 import { Aviso, Campo, Selector } from "@/componentes/ui/campo";
@@ -46,9 +47,12 @@ type Resultado = EstadoVenta & { sinConexion?: boolean };
 /** Si el servidor no responde, la venta queda en pantalla en vez de perderse en la página de error. */
 async function enviarVenta(previo: Resultado, entrada: EntradaVenta): Promise<Resultado> {
   try {
-    return await registrarVenta(previo, entrada);
+    const r = await conAviso<Resultado, typeof entrada>(registrarVenta)(previo, entrada);
+    if (r.venta) notificar("ok", "Listo, la venta se registró.");
+    return r;
   } catch (e) {
     unstable_rethrow(e); // sesión vencida: redirige a la entrada
+    notificar("error", "Sin conexión. Tu venta sigue aquí: vuelve a intentarlo.");
     return { ok: false, sinConexion: true };
   }
 }
@@ -223,8 +227,8 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
       </details>
 
       {/* Siempre a la vista: en el celular no hay que bajar para cobrar. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borde-fuerte bg-white px-4 py-3 sm:mx-0 sm:rounded-panel sm:border sm:border-borde sm:px-5">
-        <Boton disabled={enviando} className="w-full sm:w-auto">{enviando ? (tipo ? "Registrando y emitiendo…" : "Registrando…") : `Registrar venta${tipo ? ` y emitir ${elegido[1].toLowerCase()}` : ""} de ${dinero(total, d.moneda)}`}</Boton>
+      <div className="barra-fija sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borde-fuerte bg-white px-4 py-3 sm:mx-0 sm:rounded-panel sm:border sm:border-borde sm:px-5">
+        <Boton ocupado={enviando} className="w-full sm:w-auto">{enviando ? (tipo ? "Registrando y emitiendo…" : "Registrando…") : `Registrar venta${tipo ? ` y emitir ${elegido[1].toLowerCase()}` : ""} de ${dinero(total, d.moneda)}`}</Boton>
         <p className="hidden text-sm text-gris sm:block">{conInventario ? "Descuenta el stock de los productos de tu inventario." : "Una venta registrada no se edita: se anula y se hace otra."}</p>
       </div>
     </form>

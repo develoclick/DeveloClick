@@ -43,7 +43,7 @@ export async function procesar(c: Contexto, d: Documento): Promise<Estado> {
   try {
     const problema = await enviar(c.empresa.id, c.empresa.country, d, v, modifica ?? undefined);
     refrescar();
-    return problema ? { ok: false, mensaje: problema } : { ok: true };
+    return problema ? { ok: false, mensaje: problema } : { ok: true, mensaje: "Comprobante emitido." };
   } catch (e) {
     console.error("Emisión sin completar", e instanceof Error ? e.message : e);
     refrescar();
@@ -64,5 +64,5 @@ export async function emitirVenta(c: Contexto, venta: string, tipo: 1 | 2 | 3, m
   const d = await documento(c, data as string);
   if (!d) return CAIDA;
   // Ya estaba emitido: otra pestaña o un doble envío llegó antes.
-  return d.status === "pending" || d.status === "error" ? procesar(c, d) : (refrescar(), { ok: true });
+  return d.status === "pending" || d.status === "error" ? procesar(c, d) : (refrescar(), { ok: true, mensaje: "El comprobante ya estaba emitido." });
 }

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { estiloBoton, type Variante } from "./boton";
+import { Girando } from "./cargador";
 
 /** Botón de envío: se desactiva mientras la acción del servidor está en curso. */
 export function Enviar({
@@ -17,7 +18,7 @@ export function Enviar({
       className={estiloBoton(variante, className)}
       onClick={confirmar ? (e) => { if (!window.confirm(confirmar)) e.preventDefault(); } : undefined}
     >
-      {pending ? enviando : children}
+      {pending ? <><Girando />{enviando}</> : children}
     </button>
   );
 }

@@ -16,7 +16,7 @@ export default async function NuevoCliente() {
   return (
     <div className="max-w-3xl">
       <Encabezado titulo="Nuevo cliente" volver={{ href: "/dashboard/clientes", texto: "Clientes" }} />
-      <Panel><Formulario accion={guardarCliente} className="p-5 sm:p-7"><CamposCliente fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} conMayor={apps.includes("inventario") && tope === null} /><Enviar>Guardar cliente</Enviar></Formulario></Panel>
+      <Panel><Formulario accion={guardarCliente} alIrse="Cliente guardado." className="p-5 sm:p-7"><CamposCliente fiscal={PAISES.find((p) => p.codigo === empresa.country)?.fiscal ?? "Identificación fiscal"} conMayor={apps.includes("inventario") && tope === null} /><Enviar>Guardar cliente</Enviar></Formulario></Panel>
     </div>
   );
 }

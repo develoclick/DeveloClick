@@ -73,7 +73,7 @@ export async function anularPago(_: Estado, datos: FormData): Promise<Estado> {
   const { error } = await supabase.rpc("void_purchase_payment", { p_org: empresa.id, p_payment: z.uuid().parse(datos.get("id")), p_reason: motivo(datos) });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Pago anulado." };
 }
 
 export async function anularCompra(_: Estado, datos: FormData): Promise<Estado> {
@@ -81,7 +81,7 @@ export async function anularCompra(_: Estado, datos: FormData): Promise<Estado> 
   const { error } = await supabase.rpc("void_purchase", { p_org: empresa.id, p_purchase: z.uuid().parse(datos.get("id")), p_reason: motivo(datos) });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Compra anulada." };
 }
 
 export async function guardarProveedor(_: Estado, datos: FormData): Promise<Estado> {
@@ -103,5 +103,5 @@ export async function archivarProveedor(_: Estado, datos: FormData): Promise<Est
   const { data, error } = await supabase.from("suppliers").update({ archived_at: datos.get("archivar") === "si" ? new Date().toISOString() : null }).eq("org_id", empresa.id).eq("id", z.uuid().parse(datos.get("id"))).select("id");
   if (error || !data.length) return { ok: false, mensaje: mensajeDe(error ?? { message: "sin_permiso" }) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: datos.get("archivar") === "si" ? "Proveedor archivado." : "Proveedor reactivado." };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { conAviso } from "@/lib/avisos";
 import { Panel } from "@/componentes/panel/panel";
 import { Boton } from "@/componentes/ui/boton";
 import { Aviso, Campo, Selector } from "@/componentes/ui/campo";
@@ -9,8 +10,10 @@ import type { ClienteNuevo } from "@/modulos/cotizaciones/esquema";
 import { ElegirCliente } from "@/modulos/cotizaciones/partes";
 import { crearDeuda } from "./acciones";
 
+const crear = conAviso(crearDeuda, "Deuda guardada.");
+
 export function FormularioDeuda({ clave, inicial, monedaEmpresa, fiscal, hoy, vence }: { clave: string; inicial: ClienteHallado | null; monedaEmpresa: string; fiscal: string; hoy: string; vence: string }) {
-  const [estado, enviar, enviando] = useActionState(crearDeuda, {});
+  const [estado, enviar, enviando] = useActionState(crear, {});
   const [cliente, setCliente] = useState(inicial);
   const [nuevo, setNuevo] = useState<ClienteNuevo | null>(null);
   const [d, setD] = useState({ concepto: "", importe: "", moneda: monedaEmpresa, emitida: hoy, vence });
@@ -31,7 +34,7 @@ export function FormularioDeuda({ clave, inicial, monedaEmpresa, fiscal, hoy, ve
           <Campo {...campo("vence")} etiqueta="Debe pagar hasta" type="date" ayuda="Puede ser una fecha pasada si ya venció." />
         </div>
       </Panel>
-      <Boton disabled={enviando}>{enviando ? "Guardando…" : "Guardar deuda"}</Boton>
+      <Boton ocupado={enviando}>{enviando ? "Guardando…" : "Guardar deuda"}</Boton>
     </form>
   );
 }

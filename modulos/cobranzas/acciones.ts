@@ -85,7 +85,7 @@ export async function anularAbono(_: Estado, datos: FormData): Promise<Estado> {
   const { error } = await supabase.rpc("void_receivable_payment", { p_org: empresa.id, p_payment: z.uuid().parse(datos.get("id")), p_reason: String(datos.get("motivo") ?? "").slice(0, 300) });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Abono anulado." };
 }
 
 export async function cancelarDeuda(_: Estado, datos: FormData): Promise<Estado> {
@@ -93,5 +93,5 @@ export async function cancelarDeuda(_: Estado, datos: FormData): Promise<Estado>
   const { error } = await supabase.rpc("cancel_receivable", { p_org: empresa.id, p_receivable: z.uuid().parse(datos.get("id")), p_reason: String(datos.get("motivo") ?? "").slice(0, 300) });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true };
+  return { ok: true, mensaje: "Deuda cancelada." };
 }
