@@ -1,7 +1,81 @@
 {
   "archivo": "/manual/Manual-DeveloClick.pdf",
-  "version": "1.0",
+  "version": "1.1",
   "fecha": "28 de diciembre de 2026",
   "paginas": 96,
-  "megas": 9
+  "megas": 9,
+  "capitulos": [
+    {
+      "titulo": "Qué es DeveloClick",
+      "pagina": 6
+    },
+    {
+      "titulo": "Crear la cuenta y entrar",
+      "pagina": 8
+    },
+    {
+      "titulo": "El panel de inicio",
+      "pagina": 13
+    },
+    {
+      "titulo": "Empresa, equipo y permisos",
+      "pagina": 16
+    },
+    {
+      "titulo": "Inventario",
+      "pagina": 22
+    },
+    {
+      "titulo": "Compras y proveedores",
+      "pagina": 31
+    },
+    {
+      "titulo": "Clientes",
+      "pagina": 37
+    },
+    {
+      "titulo": "Cotizaciones",
+      "pagina": 40
+    },
+    {
+      "titulo": "Ventas",
+      "pagina": 49
+    },
+    {
+      "titulo": "Boletas y facturas electrónicas",
+      "pagina": 59
+    },
+    {
+      "titulo": "Caja",
+      "pagina": 65
+    },
+    {
+      "titulo": "Cuentas por cobrar",
+      "pagina": 69
+    },
+    {
+      "titulo": "Links de pago",
+      "pagina": 73
+    },
+    {
+      "titulo": "Planes, precios y pago",
+      "pagina": 80
+    },
+    {
+      "titulo": "El sitio web y los recursos gratis",
+      "pagina": 84
+    },
+    {
+      "titulo": "Tus datos y la seguridad",
+      "pagina": 87
+    },
+    {
+      "titulo": "Solución de problemas",
+      "pagina": 89
+    },
+    {
+      "titulo": "Anexos",
+      "pagina": 91
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 /** Contenido del manual oficial. El diseño y el índice están en generar.mjs. */
-export const VERSION = "1.0", FECHA = "28 de diciembre de 2026";
+export const VERSION = "1.1", FECHA = "28 de diciembre de 2026";
 
 const f = (archivo, pie, ancho = 128) => `<figure data-f="${archivo}" style="--w:${ancho}mm"><img src="capturas/${archivo}.png" alt="${pie.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;")}"><figcaption>${pie}</figcaption></figure>`;
 const par = (a, b, pieA, pieB) => `<div class="par">${f(a, pieA, 82)}${f(b, pieB, 82)}</div>`;
@@ -96,9 +96,9 @@ export const MANUAL = {
       s("atender-hoy", "«Para atender hoy»"),
       p("Con datos cargados, el inicio muestra una lista de pendientes. Cada uno tiene un botón que lleva a resolverlo. Aparecen en este orden, primero lo que es dinero."),
       tabla(["Pendiente", "Cuándo aparece", "Botón"], [["Pagos de links por confirmar", "Un cliente avisó que pagó.", "Comprobar"], ["Clientes a los que quedaste en llamar", "Llegó la fecha que anotaste en una gestión.", "Ver a quién"], ["Deudas vencidas", "Pasó la fecha de pago.", "Cobrar"], ["Cotizaciones por retomar", "Llegó la fecha de la próxima acción.", "Dar seguimiento"], ["Cotizaciones por vencer", "Vencen en 3 días o menos y siguen sin respuesta.", "Revisar"], ["Productos por reponer", "El stock llegó al mínimo.", "Ver lista"]]),
-      p("Más abajo hay un resumen de ventas, deudas, cotizaciones e inventario. Las cifras con enlace abren su detalle."),
+      p("Más abajo hay un resumen de cada aplicación. Las cifras con enlace abren su detalle."),
       s("menu", "El menú"),
-      tabla(["Opción", "Para qué"], [["Productos", "Lista, búsqueda y ficha de cada producto."], ["Movimientos", "Todo lo que entró, salió o se ajustó."], ["Compras", "Facturas de proveedores y lo que les debes. Solo lo ve quien puede ver costos."], ["Cotizaciones", "Presupuestos y su seguimiento."], ["Ventas", "Registro de ventas y reportes."], ["Caja", "Apertura, gastos y cierre del efectivo."], ["Comprobantes", "Boletas, facturas y notas emitidas."], ["Por cobrar", "Deudas, abonos y llamadas."], ["Links de pago", "Cobros por WhatsApp."], ["Clientes", "Ficha e historial de cada cliente."], ["Equipo", "Personas con acceso y sus permisos."], ["Empresa", "Datos del negocio y actividad reciente."], ["Plan", "Suscripción y pago del servicio."]]),
+      tabla(["Opción", "Para qué"], [["Productos", "Lista, búsqueda y ficha de cada producto."], ["Movimientos", "Todo lo que entró, salió o se ajustó."], ["Compras", "Facturas de proveedores y lo que les debes. Solo para quien ve costos."], ["Cotizaciones", "Presupuestos y su seguimiento."], ["Ventas", "Registro de ventas y reportes."], ["Caja", "Apertura, gastos y cierre del efectivo."], ["Comprobantes", "Boletas, facturas y notas emitidas."], ["Por cobrar", "Deudas, abonos y llamadas."], ["Links de pago", "Cobros por WhatsApp."], ["Clientes", "Ficha e historial de cada cliente."], ["Equipo", "Personas con acceso y sus permisos."], ["Empresa", "Datos del negocio y actividad reciente."], ["Plan", "Suscripción y pago del servicio."], ["Manual", "Este documento, por capítulos."]]),
       s("celular", "En el celular"),
       p("El menú pasa arriba. Quedan a mano Inicio, Ventas, Productos y Por cobrar; el resto está en <b>Más</b>."),
       `<div class="tres">${f("movil-inicio", "Inicio.", 52)}${f("movil-venta", "Nueva venta.", 52)}${f("movil-cobranzas", "Cuentas por cobrar.", 52)}</div>`,

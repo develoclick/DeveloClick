@@ -9,7 +9,7 @@ El texto está en `contenido.mjs` y el diseño en `generar.mjs`. Al cambiar algo
 node docs/manual/generar.mjs
 ```
 
-También copia el PDF a `public/manual/`, desde donde se descarga en develoclick.com/recursos, y anota páginas y peso en `lib/manual.json`. Si cambia la portada, rehaz a mano `public/imagenes/manual-portada.webp` (440 × 622).
+También copia el PDF a `public/manual/`, desde donde se descarga en develoclick.com/recursos, y anota páginas, peso y dónde empieza cada capítulo en `lib/manual.json`, que también usa `/dashboard/manual`. Si cambia la portada, rehaz a mano `public/imagenes/manual-portada.webp` (440 × 622).
 
 El generador comprueba que cada entrada del índice tenga su página correcta; si no, falla.
 

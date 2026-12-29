@@ -14,6 +14,7 @@ const b64 = (f) => readFileSync(f).toString("base64");
 const logo = `data:image/png;base64,${b64(join(raiz, "public/imagenes/develoclick_logo_PNG.png"))}`;
 const logoClaro = `data:image/png;base64,${b64(join(raiz, "public/imagenes/develoclick_logo_light.png"))}`;
 const fuente = `data:font/woff2;base64,${b64(join(aqui, "fuente/geist-latin.woff2"))}`;
+const VERSIONES = [["1.0", "28 de diciembre de 2026", "Primera edición"], [VERSION, FECHA, "El manual se abre desde el panel"]];
 /** El anexo interno no se sube al repositorio: sin él se genera solo el manual. */
 const anexo = join(aqui, "anexo-interno.mjs"), INTERNO = existsSync(anexo) ? (await import(pathToFileURL(anexo).href)).INTERNO : null;
 const sinHtml = (t) => t.replace(/<[^>]+>/g, "");
@@ -106,7 +107,7 @@ function armar(doc, paginas = {}) {
 <table class="tabla"><thead><tr><th>Dato</th><th>Detalle</th></tr></thead><tbody>${doc.control.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
 <h2>Cómo leerlo</h2><table class="tabla"><thead><tr><th>Señal</th><th>Qué indica</th></tr></thead><tbody>${usa.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
 <div class="caja nota"><h4>Sobre las imágenes</h4><p>Son pantallas reales del sistema con datos inventados. Los negocios, personas, documentos, cuentas y números de operación que aparecen no existen. Según el tamaño de tu pantalla, algunos elementos pueden verse en otra posición.</p></div>
-<h2>Control de versiones</h2><table class="tabla"><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody><tr><th scope="row">${VERSION}</th><td>${FECHA}</td><td>Primera edición</td></tr></tbody></table></section>
+<h2>Control de versiones</h2><table class="tabla"><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody>${VERSIONES.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></section>
 <section class="previa indice"><h1 id="indice">Índice</h1>${indice}${conLista ? fila("n1", "lista-figuras", "<i></i>", "Lista de figuras") : ""}</section>
 ${cuerpo}
 ${conLista ? `<section class="previa indice figuras"><h1 id="lista-figuras">Lista de figuras</h1>${figuras.map(([id, k, t]) => fila("", id, "", `<span>${k}. ${sinHtml(t).split(/(?<=[a-záéíóú0-9»])\. /)[0].replace(/\.$/, "")}</span>`)).join("")}</section>` : ""}
@@ -166,10 +167,10 @@ await Promise.all([MANUAL, INTERNO].filter(Boolean).map(async (doc) => {
     const final = await (await PDFDocument.load(dos.bytes, { updateMetadata: false })).save({ useObjectStreams: true });
     writeFileSync(join(aqui, doc.archivo), final);
     if (doc === MANUAL) {
-      // La web muestra estos datos junto al botón de descarga.
+      // La web y el panel muestran estos datos.
       writeFileSync(join(raiz, "public/manual", doc.archivo), final);
       const paginas = (await PDFDocument.load(final, { updateMetadata: false })).getPageCount();
-      writeFileSync(join(raiz, "lib/manual.json"), `${JSON.stringify({ archivo: `/manual/${doc.archivo}`, version: VERSION, fecha: FECHA, paginas, megas: Math.ceil(final.length / 1e6) }, null, 2)}\n`);
+      writeFileSync(join(raiz, "lib/manual.json"), `${JSON.stringify({ archivo: `/manual/${doc.archivo}`, version: VERSION, fecha: FECHA, paginas, megas: Math.ceil(final.length / 1e6), capitulos: doc.capitulos.map((x) => ({ titulo: x.t, pagina: dos.sale[x.id] })) }, null, 2)}\n`);
     }
     console.log(`${doc.archivo}: ${dos.total} páginas, ${dos.ids.length} entradas de índice comprobadas, ${(final.length / 1e6).toFixed(1)} MB`);
   } finally { rmSync(temporal, { force: true }); }

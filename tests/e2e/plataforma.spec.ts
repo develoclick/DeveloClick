@@ -258,3 +258,27 @@ test("plan vencido: los datos se conservan; el equipo interno lo reactiva y gest
   await page.goto("/dashboard/inventario");
   await expect(page.getByRole("link", { name: "Martillo 16 oz" })).toBeVisible();
 });
+
+test("manual en el panel: se llega desde el menú, los capítulos abren su página y se descarga", async ({ page }) => {
+  const correo = correoNuevo("manual");
+  await registrar(page, correo);
+  await crearEmpresa(page, "Manual de prueba");
+  // También con el plan vencido: es cuando más se busca ayuda.
+  await sql("update public.subscriptions set current_period_end = now() - interval '1 day' where org_id = (select org_id from public.memberships where email = $1)", [correo]);
+  await page.goto("/dashboard");
+  await page.getByRole("navigation", { name: "Aplicación" }).getByRole("link", { name: "Manual" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Manual");
+  await expect(page.getByRole("listitem").getByRole("link", { name: /Cotizaciones/ })).toHaveAttribute("href", /^\/manual\/Manual-DeveloClick\.pdf#page=\d+$/);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(18);
+  expect(await accesibilidad(page)).toEqual([]);
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/manual-pc.png` });
+  const espera = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Descargar PDF" }).click();
+  expect((await espera).suggestedFilename()).toBe("Manual-DeveloClick.pdf");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole("button", { name: "Más" }).click();
+  await expect(page.getByRole("navigation", { name: "Aplicación" }).getByRole("link", { name: "Manual" })).toBeVisible();
+  await page.getByRole("button", { name: "Más" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/manual-cel.png` });
+});

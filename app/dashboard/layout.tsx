@@ -30,6 +30,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     { href: "/dashboard/usuarios", texto: "Equipo", icono: "equipo" },
     { href: "/dashboard/organizacion", texto: "Empresa", icono: "empresa" },
     { href: "/dashboard/suscripcion", texto: "Plan", icono: "plan" },
+    { href: "/dashboard/manual", texto: "Manual", icono: "manual" },
   ];
   return (
     <div className="min-h-dvh bg-fondo lg:grid lg:grid-cols-[15rem_1fr]">
