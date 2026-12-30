@@ -107,10 +107,14 @@ test("cabeceras de seguridad y privacidad del panel", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/dashboard/);
 });
 
-test.describe("Google Analytics", () => {
+test.describe("Medición de Google y Meta", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   test("solo se carga con permiso, se puede retirar y no llega al panel", async ({ page, request }) => {
     const pedidos: string[] = [];
+    // Al píxel de Meta se le responde vacío: sus llamadas quedan en la cola, donde se pueden leer.
+    const aMeta: string[] = [];
+    await page.route(/facebook\.(net|com)/, (r) => { aMeta.push(r.request().url()); return r.fulfill({ contentType: "text/javascript", body: "" }); });
+    const cola = () => page.evaluate(() => ((window as unknown as { fbq?: { queue: unknown[][] } }).fbq?.queue ?? []).map((a) => a.slice(0, 2).join(" ")));
     await page.route(/googletagmanager|google-analytics/, (r) => { pedidos.push(r.request().url()); return r.fulfill({ contentType: "text/javascript", body: "" }); });
     const errores = vigilarConsola(page);
     const aviso = page.getByRole("region", { name: "Aviso de cookies" });
@@ -131,6 +135,13 @@ test.describe("Google Analytics", () => {
     await aviso.getByRole("button", { name: "Aceptar" }).click();
     await expect.poll(() => pedidos.length).toBe(1);
     expect(pedidos[0]).toContain("id=G-PRUEBA0000");
+    await expect.poll(() => aMeta).toEqual(["https://connect.facebook.net/es_LA/fbevents.js"]);
+    expect(await cola()).toEqual(["set autoConfig", "init 1234567890123456", "consent grant", "track PageView"]);
+    // WhatsApp se cuenta sin salir de la página, y el mensaje habla de lo que se estaba viendo.
+    const wa = page.getByRole("link", { name: /^WhatsApp \(/ });
+    expect(new URL((await wa.getAttribute("href"))!).searchParams.get("text")).toContain("precios");
+    await wa.evaluate((a) => { a.addEventListener("click", (e) => e.preventDefault()); (a as HTMLElement).click(); });
+    expect((await cola()).at(-1)).toBe("track Contact");
     expect(await apagado()).toBe(false);
 
     // Al pasar al registro sin recargar, se cuenta el clic y se deja de medir.
@@ -138,10 +149,18 @@ test.describe("Google Analytics", () => {
     await expect(page).toHaveURL(/\/registro/);
     await expect.poll(apagado).toBe(true);
     expect(await eventos()).toContain("ir_a_registro");
+    expect((await cola()).slice(-2)).toEqual(["trackCustom IrARegistro", "consent revoke"]);
+
+    // Quien solo aceptó medir visitas vuelve a responder antes de que entre Meta.
+    await page.evaluate(() => localStorage.setItem("dc_analitica", "si"));
+    aMeta.length = 0;
+    await page.goto("/");
+    await expect(aviso).toBeVisible();
+    expect(aMeta).toEqual([]);
     expect(errores).toEqual([]);
 
     expect((await request.get("/")).headers()["content-security-policy"]).toContain("googletagmanager");
-    expect((await request.get("/dashboard", { maxRedirects: 0 })).headers()["content-security-policy"] ?? "").not.toContain("google");
+    expect((await request.get("/dashboard", { maxRedirects: 0 })).headers()["content-security-policy"] ?? "").not.toMatch(/google|facebook/);
   });
 });
 
@@ -205,6 +224,21 @@ test("contacto: valida, guarda con origen y no se puede leer desde fuera", async
   const [l] = await sql("select app_interest, sector, source, status, phone from public.leads where email = $1", [correo]);
   expect(l).toMatchObject({ app_interest: "cotizaciones", sector: "ferreterias", status: "nuevo", phone: "+51 987654321" });
   expect(l.source).toContain("prueba");
+});
+
+test("anuncios: el botón de WhatsApp cabe, cambia con la página y Facebook queda como origen", async ({ page }) => {
+  await page.goto("/soluciones/ferreterias?fbclid=abc");
+  const wa = page.getByRole("link", { name: /^WhatsApp \(/ });
+  await expect(wa).toBeInViewport();
+  const href = new URL((await wa.getAttribute("href"))!);
+  expect(href.pathname).toBe("/51900000000");
+  expect(href.searchParams.get("text")).toContain("ferreterías");
+  expect(await accesibilidad(page)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("dc_origen")!).fuente)).toBe("Facebook o Instagram");
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/wa-${page.viewportSize()!.width}.png` });
+  await page.goto("/privacidad");
+  await expect(page.getByText("Sin tu permiso, no usamos cookies publicitarias.")).toBeVisible();
 });
 
 test("antes de pagar se ve el precio final y el Libro de Reclamaciones", async ({ page }) => {

@@ -1,10 +1,12 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { ReactNode } from "react";
 import { Analitica } from "@/componentes/sitio/analitica";
+import { BotonWhatsapp } from "@/componentes/sitio/boton-whatsapp";
 import { Cabecera } from "@/componentes/sitio/cabecera";
 import { Origen } from "@/componentes/sitio/origen";
 import { Pie } from "@/componentes/sitio/pie";
 import { JsonLd } from "@/componentes/sitio/seo";
+import { MENSAJE_GENERAL, MENSAJES_WEB } from "@/lib/mensaje-web";
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export default function SitioLayout({ children }: { children: ReactNode }) {
@@ -22,6 +24,7 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       <main id="contenido">{children}</main>
       <Pie />
       <Origen />
+      <BotonWhatsapp mensajes={MENSAJES_WEB} general={MENSAJE_GENERAL} />
       <Analitica />
       {process.env.VERCEL && <Analytics />}
     </div>

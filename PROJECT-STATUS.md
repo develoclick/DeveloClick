@@ -20,6 +20,12 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
+## 30 de diciembre: web lista para anuncios
+
+- Botón de WhatsApp en la web pública, con un mensaje distinto según la página, y píxel de Meta con permiso del visitante. Ambos se encienden con variables en Vercel: `NEXT_PUBLIC_WHATSAPP` y `NEXT_PUBLIC_META_PIXEL_ID`.
+- Los formularios que llegan con `fbclid` y sin UTM se registran como «Facebook o Instagram».
+- **Sin verificar:** la recepción de eventos en una cuenta real de Meta. Las pruebas usan un script vacío.
+
 ## 30 de diciembre: eliminar la cuenta
 
 - La persona dueña cierra su cuenta desde Empresa, con descarga de datos, cancelación del cobro y 30 días para reabrirla. Quien fue invitado puede salir. El borrado definitivo lo confirma el equipo en `/admin/clientes/[id]`.

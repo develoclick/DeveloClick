@@ -25,6 +25,8 @@ export const ENTORNO = {
   DATOS_DE_PAGO: process.env.SIN_DATOS_DE_PAGO ? "" : "Yape: 900 000 000, cuenta de prueba | Banco de prueba: 000-000",
   CRON_SECRET: "tarea-local",
   NEXT_PUBLIC_GA_ID: "G-PRUEBA0000",
+  NEXT_PUBLIC_META_PIXEL_ID: "1234567890123456",
+  NEXT_PUBLIC_WHATSAPP: "51900000000",
   NEXT_PUBLIC_LIBRO_RECLAMACIONES: "https://libro.prueba.test/",
   NUBEFACT_BASE: URL_PROVEEDORES,
   CLAVE_CIFRADO: process.env.SIN_FACTURACION ? "" : Buffer.from("clave-local-sin-valor-de-32-byte").toString("base64"),

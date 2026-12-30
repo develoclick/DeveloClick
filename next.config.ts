@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { GA_ID } from "./lib/analitica";
+import { GA_ID, META_ID } from "./lib/analitica";
 
 /**
  * Content Security Policy — variante compatible con generación estática.
@@ -20,8 +20,10 @@ import { GA_ID } from "./lib/analitica";
  */
 const esDesarrollo = process.env.NODE_ENV === "development";
 
-/** Google Analytics solo se permite si está configurado, y nunca en el panel. */
-const csp = (ga: boolean) => [
+/** Google Analytics y Meta solo se permiten si están configurados, y nunca en el panel. */
+const csp = (publica: boolean) => {
+  const ga = publica && GA_ID, meta = publica && META_ID;
+  return [
   "default-src 'self'",
   // 'unsafe-inline' es necesario aquí: Next inyecta scripts inline propios
   // (payload RSC) cuyo contenido cambia en cada build, así que no se pueden
@@ -31,25 +33,26 @@ const csp = (ga: boolean) => [
   // del overlay de errores, y va.vercel-scripts.com es la build de depuración
   // de la analítica. En producción la analítica se sirve desde /_vercel/, es
   // decir mismo origen, así que no hace falta ningún dominio externo.
-  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}${ga ? " https://www.googletagmanager.com" : ""}`,
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}${ga ? " https://www.googletagmanager.com" : ""}${meta ? " https://connect.facebook.net" : ""}`,
   // next/image y React escriben atributos style en línea.
   "style-src 'self' 'unsafe-inline'",
   // data: y blob: los necesita next/image para los placeholders.
-  `img-src 'self' data: blob:${ga ? " https://www.googletagmanager.com https://*.google-analytics.com" : ""}`,
+  `img-src 'self' data: blob:${ga ? " https://www.googletagmanager.com https://*.google-analytics.com" : ""}${meta ? " https://www.facebook.com" : ""}`,
   // next/font autoaloja las tipografías en build: sin dominio externo.
   "font-src 'self'",
   // Salvo la medición, el navegador solo habla con este dominio: Supabase, el correo y el
   // receptor de leads se llaman siempre desde el servidor.
-  `connect-src 'self'${ga ? " https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com" : ""}`,
+  `connect-src 'self'${ga ? " https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com" : ""}${meta ? " https://connect.facebook.net https://www.facebook.com" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
-].join("; ");
+  ].join("; ");
+};
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp(Boolean(GA_ID)) },
+  { key: "Content-Security-Policy", value: csp(true) },
   // Evita que el navegador adivine el tipo MIME (vector clásico de XSS).
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Impide que el sitio se incruste en iframes de terceros (clickjacking).
