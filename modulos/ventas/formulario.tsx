@@ -105,7 +105,7 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
   const tipo: TipoElegido = conComprobante ? d.comprobante ?? "" : "";
   const externo = conComprobante ? "" : (d.externo ?? "").trim();
   const conLink = d.modo === "link" && monedasLink !== null;
-  const espera = Boolean(tipo) && conLink && !d.emitirYa;
+  const espera = Boolean(tipo) && conLink;
   const elegido = COMPROBANTES.find(([v]) => v === tipo)!;
   const pagado = pagos.reduce((t, p) => t + l.num(p.importe), 0);
   const falta = Math.round((total - pagado) * 100) / 100;
@@ -210,21 +210,10 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
                   {COMPROBANTES.map(([v, t]) => <Pastilla key={v} nombre="comprobante" valor={v} elegida={tipo === v} alElegir={() => poner({ comprobante: v })}>{t}</Pastilla>)}
                 </div>
               </fieldset>
-              {tipo && conLink && (
-                <fieldset className="mt-4">
-                  <legend className="mb-2 text-sm font-medium">Cuándo se emite</legend>
-                  <div className="flex flex-wrap gap-2">
-                    <Pastilla nombre="cuando" valor="pago" elegida={espera} alElegir={() => poner({ emitirYa: false })}>Cuando confirme el pago</Pastilla>
-                    <Pastilla nombre="cuando" valor="ya" elegida={!espera} alElegir={() => poner({ emitirYa: true })}>Ahora, ya entregué el producto</Pastilla>
-                  </div>
-                  {espera
-                    ? <p className="mt-2 text-sm text-gris">Es lo normal: tu cliente paga, lo confirmas y sale al contado.</p>
-                    : <p className="mt-2 text-sm text-ambar">Se emite sin que te hayan pagado. Úsalo solo si entregas antes de cobrar, y confírmalo con tu contador.</p>}
-                </fieldset>
-              )}
               <div id="comprobante-nota" className="mt-3 text-sm">
                 {e.comprobante ? <p className="text-rojo">{e.comprobante} {cliente && !nuevo && <a href={`/dashboard/clientes/${cliente.id}`} target="_blank" className="underline underline-offset-4">Abrir la ficha del cliente</a>}</p> : <p className="text-gris">{elegido[2]}</p>}
-                {tipo && <p className="mt-1 text-gris">{facturacion.prueba ? "Tu cuenta de Nubefact está marcada como de prueba: no tiene valor ante SUNAT." : espera ? "Se envía a SUNAT cuando confirmes el pago. No se puede editar después." : "Se envía a SUNAT al registrar la venta. No se puede editar después."}</p>}
+                {espera && <p className="mt-1"><strong className="font-semibold">Se emite sola cuando confirmes el pago.</strong> <span className="text-gris">Si entregas antes de cobrar, el dueño o un administrador puede emitirla desde la venta.</span></p>}
+                {tipo && <p className="mt-1 text-gris">{facturacion.prueba ? "Tu cuenta de Nubefact está marcada como de prueba: no tiene valor ante SUNAT." : espera ? "No se puede editar después." : "Se envía a SUNAT al registrar la venta. No se puede editar después."}</p>}
               </div>
             </>
           ) : (

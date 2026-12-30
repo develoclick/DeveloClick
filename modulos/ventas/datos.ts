@@ -12,7 +12,7 @@ export type FilaVenta = {
   /** Devuelto después de vender. `returned_credit` es la parte que rebajó la deuda en vez de salir en dinero. */
   returned_total: number; returned_credit: number;
   /** Cómo va el cobro, y qué comprobante se emite al confirmarlo. */
-  collection: Cobro; pending_document: 1 | 2 | null;
+  collection: Cobro; pending_document: 1 | 2 | null; /** Vendida para cobrar con link: el comprobante espera al pago. */ pay_first: boolean;
 };
 export type Venta = FilaVenta & {
   customer_data: DatosCliente | null; tax_name: string; tax_rate: number; tax_included: boolean; note: string | null;
@@ -32,7 +32,7 @@ export type Reporte = {
 };
 
 export const POR_PAGINA = 50;
-const FILA = "id, code, status, customer_id, customer_name, quote_id, sold_on, currency, subtotal, tax, total, paid, credit, external_document, created_by_email, created_at, returned_total, returned_credit, collection, pending_document";
+const FILA = "id, code, status, customer_id, customer_name, quote_id, sold_on, currency, subtotal, tax, total, paid, credit, external_document, created_by_email, created_at, returned_total, returned_credit, collection, pending_document, pay_first";
 export const esFecha = (f?: string) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(Date.parse(f)) ? f : undefined);
 
 function consulta(db: SupabaseClient, org: string, f: FiltrosVenta) {

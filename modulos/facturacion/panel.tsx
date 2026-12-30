@@ -16,7 +16,7 @@ export const numeroDe = (d: Pick<Documento, "series" | "number">) => `${d.series
 
 /** Comprobantes electrónicos de una venta, con lo que se puede hacer en cada estado. */
 export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo, devuelto, espera, escribe, gestiona }: {
-  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; devuelto: "nada" | "parte" | "todo"; /** Su link todavía no se pagó. */ espera: boolean; escribe: boolean; gestiona: boolean;
+  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; devuelto: "nada" | "parte" | "todo"; /** Se vendió para cobrar con link y no está pagada. */ espera: boolean; escribe: boolean; gestiona: boolean;
 }) {
   if (!documentos.length && (!ajustes || externo)) return null;
   const activo = documentos.find((d) => d.type !== 3 && d.is_demo === ajustes?.is_demo && !["rejected", "voided"].includes(d.status));
@@ -24,6 +24,8 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
   const emitido = activo && (activo.status === "accepted" || activo.status === "sent");
   const botones = (
     <Formulario accion={emitir} className="p-5"><input type="hidden" name="venta" value={venta} />
+      {espera && <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]"><input type="checkbox" name="entregado" value="si" required className="size-5 shrink-0 accent-navy" />Confirmo que ya entregué el producto</label>}
+      {espera && <p className="text-sm text-gris">Queda registrado que lo confirmaste tú.</p>}
       <p className="text-sm text-gris">{ajustes?.is_demo ? "Tu cuenta de Nubefact está marcada como de prueba: lo que emitas no tiene valor ante SUNAT." : "Se envía a SUNAT con la fecha de hoy. No se puede editar después."}</p>
       <div className="grid grid-cols-2 gap-3"><Enviar name="tipo" value="2" enviando="Emitiendo…">Boleta</Enviar><Enviar name="tipo" value="1" variante="secundario" enviando="Emitiendo…">Factura</Enviar></div>
     </Formulario>
@@ -37,6 +39,7 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
               <p className="font-semibold">{TIPOS[d.type]} {numeroDe(d)}</p>
               <p><EstadoDocumentoEtiqueta d={d} /> <span className="text-sm text-gris">{fechaCorta(d.issued_on)}</span></p>
               {d.is_demo && <p className="text-sm text-ambar">De prueba: no tiene valor ante SUNAT.</p>}
+              {d.before_payment && <p className="text-sm text-gris">Emitido antes del pago{d.created_by_email && ` por ${d.created_by_email}`}: confirmó la entrega.</p>}
               {d.message && <p className="mt-1 text-sm break-words text-gris">{d.message}</p>}
             </div>
             {enlaces.some(([k]) => d[k]) && <p className="flex flex-wrap gap-x-4 text-sm">{enlaces.map(([k, t]) => d[k] && <a key={k} href={d[k]} target="_blank" rel="noreferrer" className="text-rojo underline underline-offset-4">{t}</a>)}</p>}
@@ -51,8 +54,8 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
       {devuelto === "todo" && emitido && !conNota && <p className="border-b border-borde p-5 text-sm text-ambar">Se devolvió toda la venta: falta anular el comprobante con una nota de crédito.</p>}
       {ajustes && escribe && vigente && !activo && !externo && devuelto === "nada" && (
         espera ? <>
-          <p className="p-5 text-sm text-gris">Lo normal es emitirlo cuando te paguen: primero confirma el pago.</p>
-          <details className="border-t border-borde"><summary className="cursor-pointer px-5 py-4 font-medium">Ya entregué: emitir antes del pago</summary>{botones}</details>
+          <p className="p-5 text-sm text-gris">Se habilita al confirmar el pago.{!gestiona && " Si ya entregaste, pide al dueño o a un administrador que lo emita."}</p>
+          {gestiona && <details className="border-t border-borde"><summary className="cursor-pointer px-5 py-4 font-medium">Ya entregué: emitir antes del pago</summary>{botones}</details>}
         </> : botones
       )}
       {gestiona && emitido && !conNota && (

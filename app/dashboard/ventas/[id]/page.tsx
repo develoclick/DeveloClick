@@ -152,7 +152,7 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
               link={link && { id: link.id, url: urlDePago(link.token), state: link.state, parte: link.amount === deuda.balance ? null : dinero(link.amount, v.currency) }} />}
             {pagadaDespues && !ajustes && empresa.country === "PE" && <p className="border-t border-borde px-5 py-4 text-sm text-gris">Si haces su boleta o factura en otro sistema, anota abajo el número.</p>}
           </Panel>
-          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} espera={esperaLink(v.collection)} ajustes={ajustes} documentos={documentos} externo={Boolean(externo)} devuelto={devuelto} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
+          {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} espera={v.pay_first && !["paid", "closed", "voided"].includes(v.collection)} ajustes={ajustes} documentos={documentos} externo={Boolean(externo)} devuelto={devuelto} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
           {(externo || (vigente && puedeEscribir && !conDocumento)) && <PanelExterno venta={id} numero={externo} pais={empresa.country} edita={vigente && puedeEscribir} configurar={factura && !ajustes && vigente && puedeGestionar && !externo} />}
           {puedeGestionar && vigente && devuelto === "nada" && (
             <details className="rounded-panel border border-borde bg-white">

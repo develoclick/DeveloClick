@@ -82,11 +82,11 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
   }
   if (conLink) {
     // Si falla, la venta queda al crédito y el link se crea desde su ficha.
-    const x = await supabase.rpc("charge_sale_with_link", { p_org: empresa.id, p_sale: data as string, p_expires: d.vence, p_document: d.emitirYa ? null : tipo });
+    const x = await supabase.rpc("charge_sale_with_link", { p_org: empresa.id, p_sale: data as string, p_expires: d.vence, p_document: tipo, p_pay_first: true });
     if (x.error) console.error("La venta se registró sin su link:", x.error.message);
   }
-  // La venta ya vale. Si la emisión falla, la ficha lo dice y desde ahí se reintenta.
-  if (tipo && (!conLink || d.emitirYa)) {
+  // Con link espera al pago. La venta ya vale: si la emisión falla, la ficha lo dice y desde ahí se reintenta.
+  if (tipo && !conLink) {
     try {
       const x = await emitirVenta(contexto, data as string, tipo);
       if (!x.ok) console.error("La venta se registró sin comprobante:", x.mensaje);

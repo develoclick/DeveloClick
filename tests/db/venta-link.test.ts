@@ -91,3 +91,34 @@ it("solo cobra quien puede escribir y dentro de su empresa", async () => {
   expect(await como(db, beto, "select 1 from public.sale_list")).toEqual([]);
   await expect(como(db, ana, "update public.sales set pending_document = 1 where id = $1", [v])).rejects.toThrow(/permission denied/);
 });
+
+it("vendida con link, no emite hasta el pago; antes, solo quien administra y diciendo que entregó", async () => {
+  const serie = (type: number, base: number, series: string) => ({ type, base, series, next_number: 50 });
+  await como(db, ana, "select public.save_invoice_settings($1, $2::jsonb, 'r', 't')", [org, JSON.stringify({ is_demo: false, zero_tax_code: 8, series: [serie(1, 1, "F001"), serie(2, 2, "B001"), serie(3, 1, "FC01"), serie(3, 2, "BC01")] })]);
+  const conLink = async () => { const v = await vender(); const [{ id }] = await como(db, eva, "select public.charge_sale_with_link($1, $2, $3, 2::smallint, true) id", [org, v, hoy]); return [v, id as string]; };
+  const reservar = (u: string, v: string, entregado = false, tipo = 2) => como(db, u, "select public.reserve_document($1, $2, $3::smallint, null, $4) id", [org, v, tipo, entregado]).then((x) => x[0].id as string);
+  const doc = async (id: string) => (await db.query("select number, before_payment, created_by_email from public.electronic_documents where id = $1", [id])).rows[0];
+
+  const [v, l] = await conLink();
+  for (const t of [1, 2]) await expect(reservar(eva, v, true, t)).rejects.toThrow("comprobante_sin_pago");
+  await expect(reservar(ana, v)).rejects.toThrow("comprobante_sin_entrega");
+  // Renovar o anular el link no abre la puerta.
+  await cobrar(eva, v, 2);
+  await expect(reservar(eva, v)).rejects.toThrow("comprobante_sin_pago");
+  await como(db, ana, "select public.cancel_payment_link($1, $2, 'prueba')", [org, l]);
+  await expect(reservar(eva, v)).rejects.toThrow("comprobante_sin_pago");
+  // El aviso del cliente tampoco; el pago confirmado sí, también para un empleado. Nada gastó un número.
+  const otro = await cobrar(eva, v, 2);
+  await avisar(otro);
+  await expect(reservar(eva, v)).rejects.toThrow("comprobante_sin_pago");
+  await confirmar(otro);
+  expect(await doc(await reservar(eva, v))).toEqual({ number: 50, before_payment: false, created_by_email: "eva@a.test" });
+
+  const [w] = await conLink(), d = await reservar(ana, w, true);
+  expect(await doc(d)).toEqual({ number: 51, before_payment: true, created_by_email: "ana@a.test" });
+  expect(await reservar(eva, w)).toBe(d); // ya existe: reintentar no se bloquea
+  // Una venta al crédito emite como siempre, aunque después tenga un link.
+  const c = await vender();
+  await cobrar(eva, c);
+  expect(await doc(await reservar(eva, c))).toMatchObject({ before_payment: false });
+});

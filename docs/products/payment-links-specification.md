@@ -2,7 +2,7 @@
 
 **Problema:** el negocio dicta su cuenta en cada chat, recibe capturas sueltas y a veces entrega sin que el dinero haya llegado.
 
-Estado: publicada el 28/12/2026 y probada con emulador; falta un pago real. Código en `modulos/links`, `app/dashboard/links` y `app/pagar/[token]`. Migraciones `20261231000001_links_de_pago` y `20270102000001_qr_de_cobro` (código QR) y `20270103000001_venta_con_link`.
+Estado: publicada el 28/12/2026 y probada con emulador; falta un pago real. Código en `modulos/links`, `app/dashboard/links` y `app/pagar/[token]`. Migraciones `20261231000001_links_de_pago` y `20270102000001_qr_de_cobro` (código QR) `20270103000001_venta_con_link` y `20270104000001_comprobante_tras_el_pago`.
 
 **Hipótesis sin validar:** que mandar un link ordena los cobros mejor que dictar la cuenta por WhatsApp. Se comprueba con cinco negocios que cobren por Yape o transferencia: si en dos semanas no crean al menos diez links cada uno, no les cambia la rutina.
 
@@ -20,7 +20,9 @@ Estado: publicada el 28/12/2026 y probada con emulador; falta un pago real. Cód
 
 - «Cobrar con link» registra la venta por el total al crédito y crea su link. El stock sale en ese momento. En una venta al crédito ya hecha, el link se crea desde su ficha.
 - El dinero vive en un solo sitio: la deuda de la venta. El estado de cobro (`sale_list.collection`) se calcula de ella y de sus links; no se guarda.
-- Se elige boleta o factura y cuándo: al confirmar el pago o al registrar. **El aviso del cliente nunca la emite.** Si la emisión falla, el pago queda confirmado y se reintenta desde la venta.
+- Se elige boleta o factura y sale al confirmar el pago. **Antes no se puede emitir**, y lo impide la base (`reserve_document`), no solo la pantalla. **El aviso del cliente nunca la emite.**
+- Única excepción: ya se entregó. Lo confirma el dueño o un administrador y queda en el comprobante (`before_payment`). Una venta al crédito emite como siempre, aunque después tenga un link.
+- Si la emisión falla, el pago queda confirmado y se reintenta desde la venta.
 - Emitida después de pagar, sale al contado; antes, al crédito.
 - El cliente ve productos, cantidades e importes. Ya pagada, también su comprobante, solo si es real y SUNAT lo aceptó. Ese PDF puede llevar su nombre y documento: lo abre quien tenga el link.
 - Anular la venta anula sus links. Con un aviso sin revisar no se puede: antes se confirma o se rechaza.

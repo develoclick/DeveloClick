@@ -59,7 +59,7 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await expect(page.getByText("Recuperamos la venta que no terminaste.")).toBeVisible();
   await expect(page.getByLabel("Cobrar con link", { exact: true })).toBeChecked();
   await elegir(page, "Boleta");
-  await expect(page.getByLabel("Cuando confirme el pago", { exact: true })).toBeChecked();
+  await expect(page.getByText("Se emite sola cuando confirmes el pago.")).toBeVisible();
   await boton(page).click();
   await expect(page.getByText("Elige a quién le mandas el link").first()).toBeVisible();
   await clienteNuevo(page, "Clienta Reservada");
@@ -77,9 +77,6 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await expect(page.getByRole("link", { name: "Registrar abono" })).toHaveCount(0);
   // Emitir antes del pago pide un paso más.
   await expect(page.getByRole("button", { name: "Boleta", exact: true })).toBeHidden();
-  await page.getByText("Ya entregué: emitir antes del pago").click();
-  await expect(page.getByRole("button", { name: "Boleta", exact: true })).toBeVisible();
-  await page.getByText("Ya entregué: emitir antes del pago").click();
   expect(await emitidos()).toEqual([]);
   expect((await sql<{ s: number }>("select stock::float s from public.products where org_id = $1", [org]))[0].s).toBe(88);
   const url = (await page.getByRole("link", { name: "Ver lo que ve tu cliente" }).getAttribute("href"))!;
@@ -137,14 +134,36 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
   expect(await emitidos()).toHaveLength(2);
 
-  // Entrega antes de cobrar: se emite al registrar y no se repite al confirmar.
+  // Entrega antes de cobrar: el dueño la emite y no se repite al confirmar.
   await empezar(page, "1");
   await elegir(page, "Cobrar con link");
   await elegir(page, "Boleta");
-  await elegir(page, "Ahora, ya entregué el producto");
+  await expect(page.getByText("Se emite sola cuando confirmes el pago.")).toBeVisible();
+  await expect(page.getByText("Cuándo se emite")).toHaveCount(0);
   await clienteNuevo(page, "Cliente Tres");
   await boton(page).click();
-  await expect(page.getByText(/Boleta B001-3 aceptada por SUNAT/)).toBeVisible();
+  await expect(h1(page)).toHaveText("V-000003");
+  const tercera = page.url().split("?")[0], corta = await (await browser.newContext({ extraHTTPHeaders: ipNueva() })).newPage(), deEmpleado = correoNuevo("empleado");
+  // Un empleado no puede: ni ve la opción.
+  await registrar(corta, deEmpleado);
+  await expect(corta).toHaveURL(/\/empezar/);
+  await sql("insert into public.memberships (org_id, user_id, role, email) select $1, id, 'employee', email from auth.users where email = $2", [org, deEmpleado]);
+  await corta.goto(tercera);
+  await expect(corta.getByText(/pide al dueño o a un administrador que lo emita/)).toBeVisible();
+  await expect(corta.getByText("Ya entregué: emitir antes del pago")).toHaveCount(0);
+  await expect(corta.getByRole("button", { name: "Boleta", exact: true })).toHaveCount(0);
+  await foto(corta, "vl-empleado");
+  // El dueño sí, pero tiene que marcar la entrega.
+  await page.getByText("Ya entregué: emitir antes del pago").click();
+  await page.getByRole("button", { name: "Boleta", exact: true }).click();
+  await expect(page.getByText(/marca que ya entregaste el producto/).first()).toBeVisible();
+  expect(await emitidos()).toHaveLength(2);
+  await page.getByLabel("Confirmo que ya entregué el producto").check();
+  expect(await accesibilidad(page)).toEqual([]);
+  await foto(page, "vl-entregado");
+  await page.getByRole("button", { name: "Boleta", exact: true }).click();
+  await expect(page.getByText(/Emitido antes del pago por .*: confirmó la entrega/)).toBeVisible();
+  await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
   await page.getByRole("link", { name: "Ya me pagó, confirmar" }).click();
   await page.getByRole("button", { name: "Confirmar pago" }).click();
   await expect(page.getByText("Pago confirmado.").first()).toBeVisible();

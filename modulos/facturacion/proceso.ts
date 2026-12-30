@@ -67,14 +67,14 @@ export async function emitirAlPagar(c: Contexto, venta: string): Promise<Estado 
 }
 
 /** Reserva el número y envía. Quien llama ya comprobó que la facturación está activa. */
-export async function emitirVenta(c: Contexto, venta: string, tipo: 1 | 2 | 3, motivo?: string): Promise<Estado> {
+export async function emitirVenta(c: Contexto, venta: string, tipo: 1 | 2 | 3, motivo?: string, entregado = false): Promise<Estado> {
   if (tipo !== 3) {
     // Antes de gastar un número, se comprueba lo que SUNAT va a exigir.
     const v = await facturable(c, venta, true);
     const no = typeof v === "string" ? v : impedimento(tipo, v);
     if (no) return { ok: false, mensaje: no };
   }
-  const { data, error } = await c.supabase.rpc("reserve_document", { p_org: c.empresa.id, p_sale: venta, p_type: tipo, p_reason: motivo ?? null });
+  const { data, error } = await c.supabase.rpc("reserve_document", { p_org: c.empresa.id, p_sale: venta, p_type: tipo, p_reason: motivo ?? null, p_delivered: entregado });
   if (error) return { ok: false, mensaje: mensajeDe(error) };
   const d = await documento(c, data as string);
   if (!d) return CAIDA;

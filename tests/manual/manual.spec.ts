@@ -470,7 +470,7 @@ test("venta con link", async ({ browser }) => {
   await clienteNuevo(p, "Panadería Ejemplo");
   for (const t of ["Cobrar con link", "Boleta"]) await p.locator("label").filter({ hasText: new RegExp(`^${t}$`) }).click();
   const pastilla = (t: string) => p.locator("label").filter({ hasText: new RegExp(`^${t}$`) });
-  await foto(p, "venta-link", { zona: [panel(p, "Pago"), panel(p, "Comprobante"), boton(p, /^Registrar venta/)], marcas: [pastilla("Cobrar con link"), p.getByLabel("El link vale hasta"), pastilla("Boleta"), pastilla("Cuando confirme el pago"), boton(p, /^Registrar venta/)] });
+  await foto(p, "venta-link", { zona: [panel(p, "Pago"), panel(p, "Comprobante"), boton(p, /^Registrar venta/)], marcas: [pastilla("Cobrar con link"), p.getByLabel("El link vale hasta"), pastilla("Boleta"), boton(p, /^Registrar venta/)] });
 });
 
 test("caja, cobranzas, links e inicio", async ({ browser }) => {

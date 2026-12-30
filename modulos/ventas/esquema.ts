@@ -15,7 +15,7 @@ export type EntradaVenta = {
   /** Número de la boleta o factura hecha en otro sistema. */
   externo?: string;
   /** `completo`: un solo método por el total. `partes`: varios métodos o saldo al crédito. `link`: todo por cobrar, con un link de pago. */
-  modo: "completo" | "partes" | "link"; /** Con link: hasta cuándo vale. */ vale?: string; /** Con link: emite ya, sin esperar el pago. */ emitirYa?: boolean; metodo: string; pagos: PagoEntrada[]; vence: string; lineas: LineaEntrada[];
+  modo: "completo" | "partes" | "link"; /** Con link: hasta cuándo vale. */ vale?: string; metodo: string; pagos: PagoEntrada[]; vence: string; lineas: LineaEntrada[];
 };
 
 const metodo = z.string().refine(esMetodo, "Elige cómo pagó");
@@ -24,7 +24,7 @@ export function esquemaVenta(pais: string, hoy: string) {
   const c = esquemaCotizacion(pais, hoy).shape;
   return z.object({
     clave: z.uuid(), cotizacion: z.uuid().optional(), cliente: c.cliente, nuevo: c.nuevo, moneda: c.moneda, impuesto: c.impuesto, tasa: c.tasa, incluido: c.incluido, lineas: c.lineas,
-    nota: opcional(500), comprobante: z.enum(["", "1", "2"]).default(""), externo: opcional(40), emitirYa: z.boolean().default(false), modo: z.enum(["completo", "partes", "link"]), metodo,
+    nota: opcional(500), comprobante: z.enum(["", "1", "2"]).default(""), externo: opcional(40), modo: z.enum(["completo", "partes", "link"]), metodo,
     pagos: z.array(z.object({
       metodo, referencia: opcional(80),
       importe: z.string().transform((v) => leerNumero(v, pais) ?? NaN).pipe(z.number({ error: "Escribe el importe" }).min(0.01, "Mayor que cero").max(999_999_999_999, "Número demasiado grande")),

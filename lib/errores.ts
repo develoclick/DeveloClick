@@ -83,6 +83,8 @@ const MENSAJES: Record<string, string> = {
   metodo_invalido: "Elige cómo te pagó. El efectivo se registra como venta o abono.",
   anula_abono_primero: "Este pago está registrado como abono. Anúlalo en Cuentas por cobrar y el link se anula con él.",
   venta_sin_saldo: "Esta venta no tiene saldo por cobrar.",
+  comprobante_sin_pago: "Todavía no hay un pago confirmado. Si ya entregaste, pide al dueño o a un administrador que emita el comprobante.",
+  comprobante_sin_entrega: "Todavía no hay un pago confirmado. Para emitir antes, marca que ya entregaste el producto.",
   aviso_sin_revisar: "Tu cliente avisó que pagó. Confirma o rechaza ese aviso antes de anular.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };

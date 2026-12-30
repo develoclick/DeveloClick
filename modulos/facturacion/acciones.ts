@@ -44,9 +44,9 @@ export async function guardarFacturacion(_: Estado, datos: FormData): Promise<Es
 export async function emitir(_: Estado, datos: FormData): Promise<Estado> {
   const c = await exigirApp("ventas");
   if (!FACTURACION_ACTIVA) return APAGADA;
-  const r = z.object({ venta: z.uuid(), tipo: z.enum(["1", "2", "3"]), motivo: opcional(100) }).refine((d) => d.tipo !== "3" || (d.motivo?.length ?? 0) >= 3, { path: ["motivo"], message: "Escribe el motivo" }).safeParse(Object.fromEntries(datos));
+  const r = z.object({ venta: z.uuid(), tipo: z.enum(["1", "2", "3"]), motivo: opcional(100), entregado: z.literal("si").optional() }).refine((d) => d.tipo !== "3" || (d.motivo?.length ?? 0) >= 3, { path: ["motivo"], message: "Escribe el motivo" }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
-  const x = await emitirVenta(c, r.data.venta, Number(r.data.tipo) as 1 | 2 | 3, r.data.motivo);
+  const x = await emitirVenta(c, r.data.venta, Number(r.data.tipo) as 1 | 2 | 3, r.data.motivo, r.data.entregado === "si");
   return x.ok ? x : { ...x, valores: valoresDe(datos) };
 }
 

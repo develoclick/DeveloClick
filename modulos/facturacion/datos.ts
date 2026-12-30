@@ -8,9 +8,9 @@ export const FACTURACION_ACTIVA = CIFRADO_ACTIVO && Boolean(process.env.SUPABASE
 
 export type Documento = {
   id: string; sale_id: string; ref_id: string | null; type: TipoComprobante; series: string; number: number; is_demo: boolean; status: EstadoDocumento;
-  issued_on: string; currency: string; total: number; reason: string | null; message: string | null; link: string | null; pdf_url: string | null; xml_url: string | null; cdr_url: string | null; created_at: string;
+  issued_on: string; currency: string; total: number; reason: string | null; message: string | null; link: string | null; pdf_url: string | null; xml_url: string | null; cdr_url: string | null; created_at: string; created_by_email: string | null; /** Se emitió sin cobrar porque ya se había entregado. */ before_payment: boolean;
 };
-export const DOCUMENTO = "id, sale_id, ref_id, type, series, number, is_demo, status, issued_on, currency, total, reason, message, link, pdf_url, xml_url, cdr_url, created_at";
+export const DOCUMENTO = "id, sale_id, ref_id, type, series, number, is_demo, status, issued_on, currency, total, reason, message, link, pdf_url, xml_url, cdr_url, created_at, created_by_email, before_payment";
 export type AjustesFactura = { is_demo: boolean; zero_tax_code: 8 | 9; series: { type: number; base: number; series: string; next_number: number }[] };
 
 export const ESTADOS: Record<EstadoDocumento, { texto: string; clase: string }> = {

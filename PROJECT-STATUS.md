@@ -20,6 +20,11 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
+## 29 de diciembre: el comprobante espera al pago
+
+- Una venta hecha con «Cobrar con link» no emite boleta ni factura hasta que el pago esté confirmado. Excepción: el dueño o un administrador confirma que ya entregó, y queda registrado. Migración `20270104000001_comprobante_tras_el_pago`.
+- Las ventas al crédito y al contado no cambian. Las ventas con link anteriores a esta migración tampoco quedan bloqueadas.
+
 ## 29 de diciembre: ventas cobradas con link
 
 - «Cobrar con link» al vender, o «Generar link de pago» en una venta al crédito. El cliente ve el detalle, paga y avisa; al confirmar, la venta pasa a pagada y se emite la boleta o factura elegida.
