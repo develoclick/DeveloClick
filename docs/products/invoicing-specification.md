@@ -13,6 +13,14 @@ Cada empresa usa **su propia cuenta de Nubefact**, que contrata y paga aparte. D
 
 Fuera: detracción, percepción, ISC, exportación, dólares, anticipos, operaciones gratuitas, notas parciales, notas de débito y guías. La pantalla lo dice.
 
+## Guía para el cliente
+
+`/dashboard/ventas/facturacion/guia`: DEMO, pagos, alta en SUNAT, contrato y paso a la cuenta real. El texto está en `lib/guia-nubefact.json` y lo comparten el sistema y el manual; ahí están también los precios de Nubefact que muestra la web. **Revisarlo cada 3 meses** contra nubefact.com/precios y ayuda.nubefact.com.
+
+- Confirmado en su ayuda: RUTA y TOKEN no cambian al pasar a producción, la numeración vuelve a 1, el contrato es de 12 meses como mínimo y no hace falta certificado propio.
+- Sin confirmar: la ruta de menús de SUNAT (sale de guías de otros proveedores), cuánto dura la DEMO y el precio por exceso de comprobantes.
+- El formulario propone FFF1 y BBB1, las series que Nubefact trae de fábrica.
+
 ## Cómo evita duplicar o perder un comprobante
 
 1. La base reserva serie y número antes de llamar a Nubefact.

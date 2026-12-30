@@ -1,3 +1,4 @@
+import guia from "./guia-nubefact.json";
 /**
  * Catálogo comercial: fuente única de la web pública.
  * Los planes se repiten en la tabla `plans`, que es la que aplica los límites;
@@ -356,7 +357,7 @@ export const PLANES: Plan[] = [
 ];
 
 /** Lo que cuesta emitir con Nubefact, que se contrata aparte. Publicado en su web el día indicado. */
-export const NUBEFACT = { mes: 70, anio: 700, documentos: 500, fecha: "28 de diciembre de 2026", url: "https://www.nubefact.com/precios" };
+export const NUBEFACT = guia.nubefact;
 
 /** Meta interna de ingreso mensual por suscripciones, en dólares. No es un pronóstico. */
 export const META_MRR = 5000;

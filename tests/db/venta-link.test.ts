@@ -122,3 +122,28 @@ it("vendida con link, no emite hasta el pago; antes, solo quien administra y dic
   await cobrar(eva, c);
   expect(await doc(await reservar(eva, c))).toMatchObject({ before_payment: false });
 });
+
+it("«sin comprobante» solo reúne las ventas vigentes a las que les falta", async () => {
+  const falta = async (v: string, u = eva) => (await como(db, u, "select undocumented u from public.sale_list where id = $1", [v]))[0]?.u;
+  const demo = (si: boolean) => db.query("update public.invoice_settings set is_demo = $2 where org_id = $1", [org, si]);
+  const poner = (v: string, estado: string, n: number, prueba = false) => db.query("insert into public.electronic_documents (org_id, sale_id, type, series, number, is_demo, issued_on, currency, total, status) values ($1, $2, 2, 'B009', $3, $4, $5, 'PEN', 100, $6::public.document_status)", [org, v, n, prueba, hoy, estado]);
+  const v = await vender(100);
+  expect(await falta(v)).toBe(true);
+  expect(await falta(v, beto)).toBeUndefined();
+  await poner(v, "rejected", 1); await poner(v, "voided", 2);
+  expect(await falta(v)).toBe(true);
+  // Una prueba cubre a la cuenta de prueba, no a la real.
+  await poner(v, "sent", 1, true);
+  expect(await falta(v)).toBe(true);
+  await demo(true);
+  expect(await falta(v)).toBe(false);
+  await demo(false);
+  await poner(v, "accepted", 3);
+  expect(await falta(v)).toBe(false);
+  const [e, a, x] = [await vender(100), await vender(100), await vender(100)];
+  await poner(e, "error", 4);
+  expect(await falta(e)).toBe(true);
+  await como(db, eva, "select public.set_external_document($1, $2, 'E001-7')", [org, a]);
+  await anular(x);
+  expect([await falta(a), await falta(x)]).toEqual([false, false]);
+});

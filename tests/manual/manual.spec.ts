@@ -389,6 +389,7 @@ test("ventas, facturación y reportes", async ({ browser }) => {
   await p.getByLabel("TOKEN").fill("token-de-prueba");
   await foto(p, "facturacion-credenciales", { zona: [cabecera(p), p.getByLabel("TOKEN"), p.locator("main form:visible").last().getByText("Confírmalo con tu contador."), p.getByLabel("RUTA")], marcas: [p.getByLabel("RUTA"), p.getByLabel("TOKEN"), p.getByLabel("Esta cuenta de Nubefact es"), p.getByLabel(/^Cuando vendes sin/)] });
   await foto(p, "facturacion-series", { zona: [p.getByText("Series y numeración"), boton(p, "Guardar configuración"), p.locator("main form:visible").last()], marcas: [p.getByLabel("Facturas: serie"), p.getByLabel("Facturas: siguiente número"), p.getByLabel("Boletas: serie"), p.getByLabel("Boletas: siguiente número"), boton(p, "Guardar configuración")] });
+  for (const [c, v] of [["Facturas", "F001"], ["Boletas", "B001"], ["Notas de crédito de facturas", "FC01"], ["Notas de crédito de boletas", "BC01"]]) await p.getByLabel(`${c}: serie`, { exact: true }).fill(v);
   await p.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
   await boton(p, "Guardar configuración").click();
   await p.getByText("Configuración guardada.").waitFor();
@@ -462,6 +463,7 @@ test("venta con link", async ({ browser }) => {
   await p.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
   await p.getByLabel("TOKEN").fill("token-de-prueba");
   await p.getByLabel("Esta cuenta de Nubefact es").selectOption("real");
+  for (const [c, v] of [["Facturas", "F001"], ["Boletas", "B001"], ["Notas de crédito de facturas", "FC01"], ["Notas de crédito de boletas", "BC01"]]) await p.getByLabel(`${c}: serie`, { exact: true }).fill(v);
   await boton(p, "Guardar configuración").click();
   await p.getByText("Configuración guardada.").first().waitFor();
   await p.goto("/dashboard/ventas/nueva");

@@ -50,7 +50,7 @@ h2 { font-size: 15.5pt; line-height: 1.25; letter-spacing: -.02em; font-weight: 
 .apertura + h2 { margin-top: 0; }
 h3 { font-size: 11.5pt; font-weight: 650; margin: 6mm 0 2.5mm; break-after: avoid; } h4 { font-size: 10pt; font-weight: 650; margin: 0 0 1.4mm; }
 .ruta, .quien { font-size: 9.2pt; margin-bottom: 1.4mm; break-after: avoid; } .ruta, .quien { padding-left: 27mm; text-indent: -27mm; } .ruta span, .quien span { display: inline-block; width: 27mm; text-indent: 0; color: var(--gris); } .ruta i { font-style: normal; color: var(--rojo); padding: 0 .6mm; }
-p:has(+ figure), p:has(+ .par) { break-after: avoid; } #fig-link-publico-2 img { clip-path: inset(6mm 0 0 round 1.6mm); margin-top: -6mm; }
+p:has(+ figure), p:has(+ .par), h3 + p:has(+ .pasos) { break-after: avoid; } #fig-link-publico-2 img { clip-path: inset(6mm 0 0 round 1.6mm); margin-top: -6mm; }
 .quien + figure, .ruta + figure { margin-top: 4mm; } .quien + ol, .quien + p:not(.ruta), .ruta + p:not(.quien), .quien + h3 { margin-top: 3.5mm; }
 figure { margin: 3mm auto 5mm; width: var(--w); break-inside: avoid; text-align: center; } figure img { max-width: 100%; max-height: 172mm; border: .3mm solid var(--linea); border-radius: 1.6mm; display: block; margin: 0 auto; }
 figcaption { font-size: 8.4pt; line-height: 1.4; color: var(--gris); margin-top: 2mm; text-align: left; } figcaption b.nf { color: var(--navy); font-weight: 650; }

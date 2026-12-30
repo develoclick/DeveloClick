@@ -2,8 +2,8 @@
   "archivo": "/manual/Manual-DeveloClick.pdf",
   "version": "1.2",
   "fecha": "29 de diciembre de 2026",
-  "paginas": 99,
-  "megas": 9,
+  "paginas": 103,
+  "megas": 10,
   "capitulos": [
     {
       "titulo": "Qué es DeveloClick",
@@ -47,35 +47,35 @@
     },
     {
       "titulo": "Caja",
-      "pagina": 67
-    },
-    {
-      "titulo": "Cuentas por cobrar",
       "pagina": 71
     },
     {
-      "titulo": "Links de pago",
+      "titulo": "Cuentas por cobrar",
       "pagina": 75
     },
     {
-      "titulo": "Planes, precios y pago",
-      "pagina": 83
+      "titulo": "Links de pago",
+      "pagina": 79
     },
     {
-      "titulo": "El sitio web y los recursos gratis",
+      "titulo": "Planes, precios y pago",
       "pagina": 87
     },
     {
+      "titulo": "El sitio web y los recursos gratis",
+      "pagina": 91
+    },
+    {
       "titulo": "Tus datos y la seguridad",
-      "pagina": 90
+      "pagina": 94
     },
     {
       "titulo": "Solución de problemas",
-      "pagina": 92
+      "pagina": 96
     },
     {
       "titulo": "Anexos",
-      "pagina": 94
+      "pagina": 98
     }
   ]
 }

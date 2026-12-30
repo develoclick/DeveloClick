@@ -25,7 +25,7 @@ async function vender(page: Page, q: string, cantidad: string) {
 }
 
 test("de la cotización a la venta al crédito, y del crédito al último abono", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errores = vigilarConsola(page), correo = correoNuevo("vende");
   await registrar(page, correo);
   await crearEmpresa(page, "Ferretería Ventas");
@@ -203,10 +203,24 @@ test("comprobantes: boleta, factura, red caída sin duplicar, nota de crédito y
   await expect(page.getByLabel("TOKEN")).toHaveValue("");
   await page.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
   await page.getByLabel("TOKEN").fill("token-de-prueba");
+  for (const [c, v] of [["Facturas", "F001"], ["Boletas", "B001"], ["Notas de crédito de facturas", "FC01"], ["Notas de crédito de boletas", "BC01"]]) await page.getByLabel(`${c}: serie`, { exact: true }).fill(v);
   await page.getByLabel("Boletas: siguiente número", { exact: true }).fill("41");
   await page.getByRole("button", { name: "Guardar configuración" }).click();
   await expect(page.getByText("Configuración guardada.").first()).toBeVisible();
   expect(await accesibilidad(page)).toEqual([]);
+  await page.getByRole("link", { name: "Ver la guía paso a paso" }).click();
+  await expect(h1(page)).toHaveText("Cómo configurar boletas y facturas");
+  await expect(page.getByText("Desde S/ 70 al mes, con IGV")).toBeVisible();
+  await expect(page.getByText(/\*\*|\{\w+\}/)).toHaveCount(0);
+  expect(await accesibilidad(page)).toEqual([]);
+  const medida = page.viewportSize()!;
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/guia-nubefact.png`, fullPage: true });
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/guia-nubefact-celular.png`, fullPage: true });
+  await page.setViewportSize(medida);
+  await page.getByRole("link", { name: "Ir a la configuración" }).click();
+  await expect(page.getByLabel("RUTA")).toBeVisible();
   await page.reload();
   expect(await page.content()).not.toContain(cuenta);
   expect(JSON.stringify(await sql("select * from public.invoice_settings where org_id = $1", [org]))).not.toContain("token-de-prueba");

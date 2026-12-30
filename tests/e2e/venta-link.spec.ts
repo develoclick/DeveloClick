@@ -38,6 +38,7 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await page.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${nubefact}`);
   await page.getByLabel("TOKEN").fill("token-de-prueba");
   await page.getByLabel("Esta cuenta de Nubefact es").selectOption("real");
+  for (const [c, v] of [["Facturas", "F001"], ["Boletas", "B001"], ["Notas de crédito de facturas", "FC01"], ["Notas de crédito de boletas", "BC01"]]) await page.getByLabel(`${c}: serie`, { exact: true }).fill(v);
   await page.getByRole("button", { name: "Guardar configuración" }).click();
   await expect(page.getByText("Configuración guardada.").first()).toBeVisible();
 
@@ -180,6 +181,14 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   expect(await accesibilidad(page)).toEqual([]);
   await foto(page, "vl-lista");
   expect(await (await page.request.get("/dashboard/ventas/exportar?formato=csv")).text()).toMatch(/V-000001.*Boleta B001-1/);
+
+  await page.getByRole("link", { name: "Sin comprobante", exact: true }).click();
+  await expect(page.getByRole("row").filter({ hasText: "V-000004" })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "V-000001" })).toHaveCount(0);
+  await foto(page, "vl-sin-comprobante");
+  const soloFaltan = await (await page.request.get("/dashboard/ventas/exportar?ver=sin-comprobante&formato=csv")).text();
+  expect(soloFaltan).toContain("V-000004");
+  expect(soloFaltan).not.toContain("V-000001");
 
   // En el celular nada se sale.
   await page.setViewportSize({ width: 360, height: 740 });

@@ -13,7 +13,7 @@ import { TablaVentas } from "@/modulos/ventas/tabla";
 export const metadata: Metadata = { title: "Ventas" };
 
 type Q = { q?: string; ver?: string; desde?: string; hasta?: string; pagina?: string };
-const VISTAS = [["", "Todas"], ["por-confirmar", "Por confirmar"], ["esperando", "Esperando pago"], ["credito", "Al crédito"], ["anuladas", "Anuladas"]] as const;
+const VISTAS = [["", "Todas"], ["por-confirmar", "Por confirmar"], ["esperando", "Esperando pago"], ["credito", "Al crédito"], ["sin-comprobante", "Sin comprobante"], ["anuladas", "Anuladas"]] as const;
 
 export default async function Ventas({ searchParams }: { searchParams: Promise<Q> }) {
   const { supabase, empresa, puedeEscribir } = await exigirApp("ventas");
@@ -50,7 +50,7 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<Q
               <label className="text-sm text-gris">Hasta<input type="date" name="hasta" defaultValue={hasta} className={clases(estiloControl, "mt-1")} /></label>
               <Boton variante="secundario">Buscar</Boton>
             </form>
-            <nav aria-label="Vistas" className="flex gap-1 overflow-x-auto">{VISTAS.map(([v, t]) => <Link key={v} href={enlace({ ver: v })} aria-current={ver === v ? "page" : undefined} className={clases("flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] whitespace-nowrap", ver === v ? "bg-navy text-white" : "text-gris hover:text-navy")}>{t}</Link>)}</nav>
+            <nav aria-label="Vistas" className="flex gap-1 overflow-x-auto">{VISTAS.filter(([v]) => v !== "sin-comprobante" || v === ver || empresa.country === "PE").map(([v, t]) => <Link key={v} href={enlace({ ver: v })} aria-current={ver === v ? "page" : undefined} className={clases("flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] whitespace-nowrap", ver === v ? "bg-navy text-white" : "text-gris hover:text-navy")}>{t}</Link>)}</nav>
           </div>
           {ventas.length ? <TablaVentas ventas={ventas} documentos={documentos} /> : <Vacio titulo="Sin resultados" texto="Ninguna venta coincide con esta búsqueda."><BotonEnlace href="/dashboard/ventas" variante="secundario">Ver todas</BotonEnlace></Vacio>}
           <Paginas pagina={pagina} hayMas={pagina * POR_PAGINA < total} enlace={(p) => enlace({ pagina: String(p) })} />

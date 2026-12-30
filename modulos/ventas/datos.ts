@@ -41,6 +41,7 @@ function consulta(db: SupabaseClient, org: string, f: FiltrosVenta) {
   else if (f.ver === "credito") c = c.eq("status", "completed").gt("credit", 0).not("collection", "in", "(waiting,reported)");
   else if (f.ver === "esperando") c = c.gt("credit", 0).eq("collection", "waiting");
   else if (f.ver === "por-confirmar") c = c.gt("credit", 0).eq("collection", "reported");
+  else if (f.ver === "sin-comprobante") c = c.eq("undocumented", true);
   if (f.cliente && esId(f.cliente)) c = c.eq("customer_id", f.cliente);
   const desde = esFecha(f.desde), hasta = esFecha(f.hasta);
   if (desde) c = c.gte("sold_on", desde);

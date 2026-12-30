@@ -56,12 +56,14 @@ test("elegir boleta o factura al vender", async ({ page }, info) => {
   await page.goto("/dashboard/ventas/facturacion");
   await page.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
   await page.getByLabel("TOKEN").fill("token-de-prueba");
+  for (const [c, v] of [["Facturas", "F001"], ["Boletas", "B001"], ["Notas de crédito de facturas", "FC01"], ["Notas de crédito de boletas", "BC01"]]) await page.getByLabel(`${c}: serie`, { exact: true }).fill(v);
   await page.getByRole("button", { name: "Guardar configuración" }).click();
   await expect(page.getByText("Configuración guardada.").first()).toBeVisible();
 
   // Con un número anotado no se emite otro; sin él, la venta anterior ya se puede emitir.
   await page.goto("/dashboard/ventas?q=eb01-16");
   await page.getByRole("link", { name: "V-000001" }).click();
+  await expect(h1(page)).toHaveText("V-000001");
   await expect(page.getByText("EB01-16", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Boleta", exact: true })).toHaveCount(0);
   await page.goto(sinNumero);

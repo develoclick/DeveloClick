@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
 /** Contenido del manual oficial. El diseño y el índice están en generar.mjs. */
+const guia = JSON.parse(readFileSync(new URL("../../lib/guia-nubefact.json", import.meta.url), "utf8"));
+/** La guía de Nubefact se comparte con el sistema: **negrita** y {cifras}. */
+const g = (x) => x.replace(/\{(\w+)\}/g, (_, k) => guia.nubefact[k]).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 export const VERSION = "1.2", FECHA = "29 de diciembre de 2026";
 
 const f = (archivo, pie, ancho = 128) => `<figure data-f="${archivo}" style="--w:${ancho}mm"><img src="capturas/${archivo}.png" alt="${pie.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;")}"><figcaption>${pie}</figcaption></figure>`;
@@ -313,7 +317,7 @@ export const MANUAL = {
       ojo("<b>Una venta no se edita.</b> Si te equivocaste, anúlala y registra la correcta. Si solo te devuelven una parte, usa la devolución."),
       s("lista-ventas", "Buscar y exportar ventas"),
       f("ventas-lista", "Busca por número de venta, cliente o boleta, y entre dos fechas."),
-      p("La columna <b>Comprobante</b> dice qué boleta o factura tiene cada venta. Si dice «Falta emitir», la venta ya está pagada y no salió la boleta o factura que elegiste. La descarga a Excel también lo incluye."),
+      p("La columna <b>Comprobante</b> dice qué boleta o factura tiene cada venta. Si dice «Falta emitir», la venta ya está pagada y no salió la boleta o factura que elegiste. La descarga a Excel también lo incluye. Con la vista <b>Sin comprobante</b> ves solo las ventas a las que les falta."),
       s("reportes", "Reportes"),
       ruta("Menú", "Ventas", "Reportes"),
       f("reportes", "Resumen, ventas por día y por producto."),
@@ -329,7 +333,15 @@ export const MANUAL = {
       p("Lo que no se emite desde aquí se hace en el panel de Nubefact."),
       s("conectar", "Conectar tu cuenta de Nubefact"),
       ruta("Menú", "Comprobantes", "Configuración"), quien(GESTION),
-      pasos("Crea tu cuenta en nubefact.com. Empieza con una de prueba (DEMO).", "En Nubefact abre <b>API - Integración</b>. Ahí están la RUTA y el TOKEN.", "Copia los dos datos en DeveloClick.", "Revisa las series y el número que sigue en cada una.", "Pulsa <b>Guardar configuración</b>."),
+      p("Esta guía también está en el sistema: <b>Comprobantes</b>, botón <b>Cómo configurar</b>."),
+      h("Ten a la mano"), lista(...guia.antes),
+      h("DEMO y real: qué cambia"), tabla(["", "Cuenta DEMO", "Cuenta real"], guia.comparacion.map((x) => x.map(g))),
+      h("Cuánto se paga a Nubefact"), tabla(["Concepto", "Cuánto"], guia.pagos.map((x) => x.map(g))), lista(...guia.contrato.map(g)),
+      p(`Según la web y la ayuda de Nubefact, revisadas el ${guia.revisado}. Confirma en nubefact.com/precios antes de pagar.`),
+      ...guia.partes.flatMap((x) => [h(x.titulo), p(g(x.intro)), ...(x.id === "real" ? [ojo(guia.nunca)] : []), pasos(...x.pasos.map(g))]),
+      h("Si algo no sale"), tabla(["Qué ves", "Por qué", "Qué hacer"], guia.problemas.map((x) => x.map(g))),
+      p(guia.ayuda),
+      h("La pantalla de configuración"),
       f("facturacion-credenciales", "Datos de conexión. Los de la imagen son ficticios."),
       c(["RUTA", "Dirección completa. Empieza con https://api.nubefact.com/api/v1/"], ["TOKEN", "La clave de esa cuenta. Se guarda cifrada y no se vuelve a mostrar."], ["Esta cuenta de Nubefact es", "«De prueba (DEMO)» o «Real, emite ante SUNAT». Tiene que coincidir con la cuenta que copiaste."], ["Cuando vendes sin IGV", "Exonerado o inafecto. Pregúntalo a tu contador."]),
       f("facturacion-series", "Series y numeración."),

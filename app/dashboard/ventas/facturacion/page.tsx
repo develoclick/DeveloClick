@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CampoF, Formulario, SelectorF } from "@/componentes/panel/formulario";
 import { Encabezado, Panel } from "@/componentes/panel/piezas";
+import { BotonEnlace } from "@/componentes/ui/boton";
 import { Enviar } from "@/componentes/ui/enviar";
 import { exigirApp } from "@/lib/sesion";
 import { guardarFacturacion } from "@/modulos/facturacion/acciones";
@@ -14,10 +15,12 @@ export default async function Facturacion() {
   if (!puedeGestionar || !FACTURACION_ACTIVA || empresa.country !== "PE") redirect("/dashboard/ventas");
   const a = await ajustesFactura(supabase, empresa.id);
   const s = (type: number, base: number) => a?.series.find((x) => x.type === type && x.base === base);
-  const filas = [["f", "Facturas", s(1, 1), "F001"], ["b", "Boletas", s(2, 2), "B001"], ["fc", "Notas de crédito de facturas", s(3, 1), "FC01"], ["bc", "Notas de crédito de boletas", s(3, 2), "BC01"]] as const;
+  const filas = [["f", "Facturas", s(1, 1), "FFF1"], ["b", "Boletas", s(2, 2), "BBB1"], ["fc", "Notas de crédito de facturas", s(3, 1), "FFF1"], ["bc", "Notas de crédito de boletas", s(3, 2), "BBB1"]] as const;
   return (
     <div className="max-w-3xl">
-      <Encabezado titulo="Facturación electrónica" volver={{ href: "/dashboard/ventas/comprobantes", texto: "Comprobantes" }} descripcion="Los comprobantes salen a nombre de tu empresa, desde tu propia cuenta de Nubefact. Ese servicio lo contratas y pagas con ellos." />
+      <Encabezado titulo="Facturación electrónica" volver={{ href: "/dashboard/ventas/comprobantes", texto: "Comprobantes" }} descripcion="Los comprobantes salen a nombre de tu empresa, desde tu propia cuenta de Nubefact. Ese servicio lo contratas y pagas con ellos.">
+        <BotonEnlace href="/dashboard/ventas/facturacion/guia" variante="secundario">Ver la guía paso a paso</BotonEnlace>
+      </Encabezado>
       <Panel>
         <Formulario accion={guardarFacturacion} className="p-5 sm:p-7">
           <p className="text-sm text-gris">En Nubefact abre «API - Integración» y copia los dos datos. Los guardamos cifrados y no se vuelven a mostrar.</p>
@@ -29,7 +32,7 @@ export default async function Facturacion() {
           </div>
           <fieldset className="space-y-4 border-t border-borde pt-5">
             <legend className="font-semibold">Series y numeración</legend>
-            <p className="text-sm text-gris">Deben existir en tu cuenta de Nubefact. Si ya emitiste con una serie, escribe el número que sigue.</p>
+            <p className="text-sm text-gris">Deben existir en tu cuenta de Nubefact. Si ya emitiste con una serie, escribe el número que sigue. Al pasar de la cuenta de prueba a la real, vuelve a 1.</p>
             {filas.map(([k, t, x, serie]) => <div key={k} className="grid gap-4 sm:grid-cols-2"><CampoF name={k} etiqueta={`${t}: serie`} maxLength={4} autoComplete="off" defaultValue={x?.series ?? serie} /><CampoF name={`${k}n`} type="number" min={1} etiqueta={`${t}: siguiente número`} defaultValue={x?.next_number ?? 1} /></div>)}
           </fieldset>
           <Enviar>Guardar configuración</Enviar>

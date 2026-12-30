@@ -11,6 +11,7 @@ Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/da
 - Cotización aceptada → venta, una sola vez.
 - Saldo al crédito, si la empresa tiene Cuentas por cobrar.
 - Comprobante de cada venta en la lista y en la descarga: el que vale, o por qué no tiene (`modulos/facturacion/resumen.ts`).
+- Vista «Sin comprobante»: ventas vigentes sin boleta ni factura (`sale_list.undocumented`). Incluye las que esperan el pago de su link; la columna lo explica.
 - Cobro con link de pago y estado de cobro en la lista y la ficha: ver `payment-links-specification.md`.
 - Nota de venta en PDF para el cliente, con el pago y el saldo al crédito. No es comprobante de pago y lo dice. El logo se toma de los ajustes de Cotizaciones, si la empresa tiene esa aplicación.
 - Reportes por día, producto, cliente, vendedor y método, con ganancia bruta. Exportación a Excel y CSV.

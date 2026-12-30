@@ -1,0 +1,194 @@
+{
+  "revisado": "29 de diciembre de 2026",
+  "nubefact": {
+    "mes": 70,
+    "anio": 700,
+    "documentos": 500,
+    "fecha": "29 de diciembre de 2026",
+    "url": "https://www.nubefact.com/precios"
+  },
+  "antes": [
+    "El RUC de tu empresa.",
+    "Un correo y un celular para la cuenta de Nubefact.",
+    "Para la cuenta real: tu Clave SOL y el DNI de quien representa a la empresa.",
+    "Rol de Propietario o Administrador en DeveloClick."
+  ],
+  "comparacion": [
+    [
+      "Para qué sirve",
+      "Aprender y comprobar que todo funciona",
+      "Emitir a tus clientes"
+    ],
+    [
+      "¿Vale ante SUNAT?",
+      "No",
+      "Sí"
+    ],
+    [
+      "¿Se paga a Nubefact?",
+      "No. El registro es gratis y no pide tarjeta",
+      "Sí, según su plan"
+    ],
+    [
+      "¿Hace falta el alta en SUNAT?",
+      "No",
+      "Sí, antes de activarla"
+    ],
+    [
+      "RUTA y TOKEN",
+      "Los de tu cuenta",
+      "Los mismos: no cambian"
+    ],
+    [
+      "Numeración",
+      "La que quieras probar",
+      "Empieza otra vez en 1"
+    ]
+  ],
+  "partes": [
+    {
+      "id": "demo",
+      "titulo": "Parte 1. Prueba con la cuenta DEMO",
+      "intro": "Gratis. Aquí nada llega a tus clientes ni tiene valor ante SUNAT.",
+      "pasos": [
+        "Crea tu cuenta en **nubefact.com/registro** con tu RUC, correo, nombre y celular.",
+        "En Nubefact abre **Configuración → API (Integración)**. Ahí están tu RUTA y tu TOKEN. Si no ves esa opción, pídela en ayuda.nubefact.com.",
+        "En Nubefact abre **Configuración → Locales y series** y anota tus series. Las que trae de fábrica son **FFF1** para facturas y **BBB1** para boletas.",
+        "En DeveloClick abre **Comprobantes → Configuración** y pega la RUTA y el TOKEN completos, sin espacios.",
+        "En «Esta cuenta de Nubefact es» deja **De prueba (DEMO)**.",
+        "En «Cuando vendes sin IGV es porque estás» elige lo que te indique tu contador.",
+        "Escribe las series igual que en Nubefact. En las notas de crédito, la de facturas empieza con F y la de boletas con B.",
+        "En «siguiente número» escribe 1, o el que sigue si ya emitiste con esa serie.",
+        "Pulsa **Guardar configuración**."
+      ]
+    },
+    {
+      "id": "probar",
+      "titulo": "Parte 2. Comprueba que funciona",
+      "intro": "Hazlo antes de pagar nada.",
+      "pasos": [
+        "Registra una venta pequeña y elige **Boleta**. Debe aparecer con su número y la marca «De prueba».",
+        "Registra otra a un cliente con RUC y dirección, y elige **Factura**.",
+        "Descarga los dos PDF y revisa la razón social, la dirección, el IGV y el total.",
+        "Prueba una **nota de crédito** desde una de esas ventas.",
+        "Anula las ventas de prueba al terminar, para que no cuenten en tus reportes ni en tu stock."
+      ]
+    },
+    {
+      "id": "alta",
+      "titulo": "Parte 3. Autoriza a Nubefact en SUNAT",
+      "intro": "Lo haces tú, con tu Clave SOL. Sin este paso, SUNAT rechaza los comprobantes con el error 0154.",
+      "pasos": [
+        "Entra a **sunat.gob.pe** con tu Clave SOL y abre **Trámites y consultas**.",
+        "Busca **Empresas → Comprobantes de pago → Factura electrónica → Comunicación de tercerización con PSE → Altas/Bajas de PSE**. Los nombres pueden variar un poco.",
+        "Elige dar de alta y busca al proveedor por su RUC: **20600695771, NUBEFACT S.A.**",
+        "Revisa la **fecha de inicio** antes de guardar. No emitas comprobantes reales antes de esa fecha.",
+        "Guarda una captura de pantalla del alta. Nubefact la pide para contratar."
+      ]
+    },
+    {
+      "id": "contratar",
+      "titulo": "Parte 4. Contrata y paga a Nubefact",
+      "intro": "Este pago es a Nubefact, no a DeveloClick. Son dos servicios distintos.",
+      "pasos": [
+        "Escribe a **ventas@nubefact.com** y pide el plan de **integración por API**. Confirma el precio y el costo por pasar el límite de comprobantes.",
+        "Lee el contrato. Fírmalo solo si estás de acuerdo con el plazo.",
+        "Paga desde **Balance de Pagos**, en tu cuenta de Nubefact, con tarjeta o Yape. También aceptan pago por BCP.",
+        "Envíales la constancia de pago, el contrato firmado, la copia del DNI y la captura del alta en SUNAT.",
+        "Espera a que activen tu cuenta. En el menú de Nubefact, arriba a la izquierda, debe decir que está en **Modo Producción**."
+      ]
+    },
+    {
+      "id": "real",
+      "titulo": "Parte 5. Cambia DeveloClick a la cuenta real",
+      "intro": "Solo cuando Nubefact ya diga Modo Producción.",
+      "pasos": [
+        "Abre **Comprobantes → Configuración**. No hace falta volver a pegar la RUTA ni el TOKEN.",
+        "En «Esta cuenta de Nubefact es» elige **Real, emite ante SUNAT**.",
+        "Cambia los cuatro «siguiente número» a **1**. Lo emitido en la prueba no cuenta. Si ya emitiste comprobantes reales con esa serie, escribe el que sigue.",
+        "Pulsa **Guardar configuración**.",
+        "Haz la primera venta real y emite su comprobante. Ya no debe decir «De prueba».",
+        "Abre la venta más tarde y pulsa **Consultar estado** hasta que diga «Aceptado por SUNAT». Las boletas pueden tardar más que las facturas."
+      ]
+    }
+  ],
+  "pagos": [
+    [
+      "Cuenta DEMO",
+      "S/ 0"
+    ],
+    [
+      "Plan mensual de Nubefact",
+      "Desde S/ {mes} al mes, con IGV"
+    ],
+    [
+      "Plan anual de Nubefact",
+      "S/ {anio} al año, con IGV"
+    ],
+    [
+      "Comprobantes incluidos",
+      "Hasta {documentos} al mes"
+    ],
+    [
+      "Pasar de ese límite",
+      "Nubefact no publica el precio: pídelo antes de contratar"
+    ],
+    [
+      "Implementación",
+      "Sin costo, según Nubefact"
+    ],
+    [
+      "Certificado digital",
+      "No necesitas comprarlo: Nubefact firma con el suyo"
+    ],
+    [
+      "DeveloClick",
+      "Se paga aparte, según tu plan"
+    ]
+  ],
+  "contrato": [
+    "El contrato dura **12 meses como mínimo** y se renueva solo.",
+    "Puedes pedir la devolución completa dentro de los 7 días de haber pagado.",
+    "Con una orden de pago vencida por más de 10 días, Nubefact suspende el servicio y no podrás emitir."
+  ],
+  "problemas": [
+    [
+      "La RUTA no es válida",
+      "Se copió incompleta",
+      "Cópiala entera desde Nubefact. Empieza con https://api.nubefact.com/api/v1/"
+    ],
+    [
+      "Nubefact no acepta la serie",
+      "No existe en tu cuenta",
+      "Escríbela igual que en Configuración → Locales y series"
+    ],
+    [
+      "El número ya existe",
+      "Ya se emitió con ese número",
+      "Descarta el intento y escribe el número que sigue"
+    ],
+    [
+      "Error 0154",
+      "Falta el alta en SUNAT o todavía no empieza",
+      "Revisa la Parte 3 y su fecha de inicio"
+    ],
+    [
+      "Sigue diciendo «De prueba»",
+      "DeveloClick está en modo DEMO",
+      "Haz la Parte 5"
+    ],
+    [
+      "«Enviado, falta SUNAT»",
+      "Nubefact lo recibió, pero SUNAT no responde aún",
+      "Pulsa «Consultar estado» más tarde. En la DEMO, una boleta puede quedarse así"
+    ],
+    [
+      "«Sin confirmar»",
+      "Se cortó la conexión con Nubefact",
+      "Pulsa «Reintentar». No se duplica"
+    ]
+  ],
+  "nunca": "Nunca elijas «Real» en DeveloClick si Nubefact sigue en DEMO: los comprobantes parecerían válidos y no lo serían.",
+  "token": "Tu TOKEN es una clave. No lo envíes por correo ni por WhatsApp, tampoco a DeveloClick.",
+  "ayuda": "Nubefact atiende en el (01) 468 3535 y en soporte@nubefact.com, de lunes a viernes de 9:00 a. m. a 1:00 p. m. y de 2:00 a 6:00 p. m."
+}
