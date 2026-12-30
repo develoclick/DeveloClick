@@ -44,7 +44,7 @@ export default async function Empresas({ searchParams }: { searchParams: Promise
                 <tr key={e.id} className="border-b border-borde last:border-0 hover:bg-fondo">
                   <th scope="row" className={`${td} max-w-72 text-left font-normal`}><Link href={`/admin/clientes/${e.id}`} className="font-medium underline-offset-4 hover:text-rojo hover:underline">{e.name}</Link>{e.own && <span className="ml-2 rounded bg-navy/8 px-1.5 py-0.5 text-xs">De tu equipo</span>}<span className="block text-sm [overflow-wrap:anywhere] text-gris">{e.owner ?? "Sin propietario"}</span></th>
                   <td className={td}><InsigniaEtapa etapa={e.stage} /><span className="mt-1 block text-sm text-gris">{e.plan ? nombreDePlan(e.plan) : "—"}{e.ends && `, ${fechaCorta(e.ends)}`}</span></td>
-                  <td className={`${td} tabular-nums`}>{cantidad(e.members)}{e.max_users !== null && <span className="text-gris"> de {cantidad(e.max_users)}</span>}<span className="block text-sm text-gris">{cantidad(e.users)} con uso</span></td>
+                  <td className={`${td} tabular-nums`}>{cantidad(e.members)}{e.max_users !== null && e.stage !== "cerrada" && <span className="text-gris"> de {cantidad(e.max_users)}</span>}<span className="block text-sm text-gris">{cantidad(e.users)} con uso</span></td>
                   <td className={`${td} text-right tabular-nums`}>{cantidad(e.products)}</td>
                   <td className={`${td} text-right font-medium tabular-nums`}>{cantidad(e.ops)}</td>
                   <td className={`${td} max-w-52 text-sm`}>{e.areas.length ? e.areas.map((a) => AREAS[a]).join(", ") : <span className="text-gris">Nada este mes</span>}</td>

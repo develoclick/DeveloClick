@@ -12,6 +12,8 @@ it("segmenta las empresas", () => {
   expect(enSegmento(e({ last_use: null }), "dormidas", AHORA)).toBe(true);
   expect(enSegmento(e({ members: 4 }), "limite", AHORA)).toBe(true);
   expect(enSegmento(e({ members: 400, max_users: null }), "limite", AHORA)).toBe(false);
+  expect(enSegmento(e({ stage: "cerrada" }), "cerradas", AHORA)).toBe(true);
+  for (const otro of ["activo", "vencidas", "dormidas", "limite"] as const) expect(enSegmento(e({ stage: "cerrada", members: 9, last_use: null }), otro, AHORA)).toBe(false);
 });
 it("ordena sin fallar con empresas sin plan", () => {
   expect(ordenar([e({ name: "x", ends: null }), e({ name: "y", ends: null }), e({ name: "z" })], "vence").map((x) => x.name)).toEqual(["z", "x", "y"]);

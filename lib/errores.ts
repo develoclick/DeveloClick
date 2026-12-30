@@ -86,6 +86,12 @@ const MENSAJES: Record<string, string> = {
   comprobante_sin_pago: "Todavía no hay un pago confirmado. Si ya entregaste, pide al dueño o a un administrador que emita el comprobante.",
   comprobante_sin_entrega: "Todavía no hay un pago confirmado. Para emitir antes, marca que ya entregaste el producto.",
   aviso_sin_revisar: "Tu cliente avisó que pagó. Confirma o rechaza ese aviso antes de anular.",
+  nombre_no_coincide: "El nombre no coincide. Escríbelo igual que aparece en la página.",
+  suscripcion_activa: "Todavía hay un cobro automático activo. Cancélalo en Plan y vuelve a intentarlo.",
+  cuenta_cerrada: "Esta cuenta ya está cerrada.",
+  cuenta_no_cerrada: "Esta cuenta no está cerrada.",
+  plazo_no_cumplido: "Todavía no pasan los 30 días desde el cierre.",
+  comprobantes_en_proceso: "Hay comprobantes esperando respuesta de SUNAT. Espera a que terminen antes de borrar.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };
 

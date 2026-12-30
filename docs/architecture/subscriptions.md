@@ -60,6 +60,18 @@ Funciona sin Mercado Pago. Aparece al definir `DATOS_DE_PAGO`.
 
 No se renueva solo ni emite comprobante: eso se hace por fuera.
 
+## Cierre de cuenta
+
+Migración `20270107000001_cierre_de_cuenta`. Tres pasos separados; nada se borra solo.
+
+1. **Cerrar** (`close_organization`, solo la persona dueña y con el nombre escrito). El servidor cancela antes todo cobro o enlace vivo en Mercado Pago (`modulos/pagos/cancelar.ts`); si no lo confirma, no se cierra. La función lo vuelve a comprobar.
+2. **Reabrir** (`reopen_organization`) mientras no se haya borrado. El cobro automático no vuelve: hay que contratar otra vez.
+3. **Borrar** (`admin_delete_organization`), solo el equipo desde `/admin/clientes/[id]`, a los 30 días, con el nombre escrito y sin comprobantes reales esperando a SUNAT.
+
+Con `closed_at` puesto, `live_plans`, `can_manage` y `can_write` dejan de dar acceso, así que la base rechaza lo mismo que oculta la pantalla. El borrado quita la empresa y el acceso de sus dueños, salvo que tengan otra empresa o sean del equipo. Queda una fila en `private.closed_accounts` con nombre, RUC, fechas y pagos a DeveloClick, para que los ingresos sigan cuadrando.
+
+Las copias de seguridad, cuando existan, pueden conservar los datos hasta que venzan. Falta confirmar con un contador qué deben conservar el negocio y DeveloClick.
+
 ## Avisos de vencimiento
 
 `vercel.json` llama cada día a `/api/tareas/avisos` (14:00 UTC, 9:00 en Lima). Escribe a los propietarios hasta 3 días antes y hasta 3 días después del fin de la prueba o del plan manual, una vez cada uno. Exige `CRON_SECRET`, Resend y la clave de servicio; sin ellos no envía nada. El panel también avisa durante la última semana. La otra tarea diaria consulta comprobantes: ver `docs/products/invoicing-specification.md`.

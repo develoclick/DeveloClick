@@ -14,7 +14,7 @@ const b64 = (f) => readFileSync(f).toString("base64");
 const logo = `data:image/png;base64,${b64(join(raiz, "public/imagenes/develoclick_logo_PNG.png"))}`;
 const logoClaro = `data:image/png;base64,${b64(join(raiz, "public/imagenes/develoclick_logo_light.png"))}`;
 const fuente = `data:font/woff2;base64,${b64(join(aqui, "fuente/geist-latin.woff2"))}`;
-const VERSIONES = [["1.0", "28 de diciembre de 2026", "Primera edición"], [VERSION, FECHA, "El manual se abre desde el panel"]];
+const VERSIONES = [["1.0", "28 de diciembre de 2026", "Primera edición"], ["1.2", "29 de diciembre de 2026", "El manual se abre desde el panel"], [VERSION, FECHA, "Cómo eliminar tu cuenta o salir de una empresa"]];
 /** El anexo interno no se sube al repositorio: sin él se genera solo el manual. */
 const anexo = join(aqui, "anexo-interno.mjs"), INTERNO = existsSync(anexo) ? (await import(pathToFileURL(anexo).href)).INTERNO : null;
 const sinHtml = (t) => t.replace(/<[^>]+>/g, "");

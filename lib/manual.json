@@ -1,81 +1,81 @@
 {
   "archivo": "/manual/Manual-DeveloClick.pdf",
-  "version": "1.2",
-  "fecha": "29 de diciembre de 2026",
-  "paginas": 105,
+  "version": "1.3",
+  "fecha": "30 de diciembre de 2026",
+  "paginas": 106,
   "megas": 10,
   "capitulos": [
     {
       "titulo": "Qué es DeveloClick",
-      "pagina": 6
+      "pagina": 7
     },
     {
       "titulo": "Crear la cuenta y entrar",
-      "pagina": 8
+      "pagina": 9
     },
     {
       "titulo": "El panel de inicio",
-      "pagina": 13
+      "pagina": 14
     },
     {
       "titulo": "Empresa, equipo y permisos",
-      "pagina": 16
+      "pagina": 17
     },
     {
       "titulo": "Inventario",
-      "pagina": 22
+      "pagina": 23
     },
     {
       "titulo": "Compras y proveedores",
-      "pagina": 31
+      "pagina": 32
     },
     {
       "titulo": "Clientes",
-      "pagina": 37
+      "pagina": 38
     },
     {
       "titulo": "Cotizaciones",
-      "pagina": 40
+      "pagina": 41
     },
     {
       "titulo": "Ventas",
-      "pagina": 49
+      "pagina": 50
     },
     {
       "titulo": "Boletas y facturas electrónicas",
-      "pagina": 63
+      "pagina": 64
     },
     {
       "titulo": "Caja",
-      "pagina": 73
+      "pagina": 74
     },
     {
       "titulo": "Cuentas por cobrar",
-      "pagina": 77
+      "pagina": 78
     },
     {
       "titulo": "Links de pago",
-      "pagina": 81
+      "pagina": 82
     },
     {
       "titulo": "Planes, precios y pago",
-      "pagina": 89
+      "pagina": 90
     },
     {
       "titulo": "El sitio web y los recursos gratis",
-      "pagina": 93
+      "pagina": 94
     },
     {
       "titulo": "Tus datos y la seguridad",
-      "pagina": 96
+      "pagina": 97
     },
     {
       "titulo": "Solución de problemas",
-      "pagina": 98
+      "pagina": 99
     },
     {
       "titulo": "Anexos",
-      "pagina": 100
+      "pagina": 101
     }
   ]
 }

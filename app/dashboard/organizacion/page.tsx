@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CampoF, Formulario } from "@/componentes/panel/formulario";
 import { Encabezado, Panel } from "@/componentes/panel/piezas";
+import { BotonEnlace } from "@/componentes/ui/boton";
 import { Enviar } from "@/componentes/ui/enviar";
 import { fechaHora } from "@/lib/formato";
 import { exigirEmpresa } from "@/lib/sesion";
-import { editarEmpresa } from "@/modulos/organizacion/acciones";
+import { editarEmpresa, salirDeEmpresa } from "@/modulos/organizacion/acciones";
 import { PAISES } from "@/modulos/organizacion/paises";
 
 export const metadata: Metadata = { title: "Empresa" };
 
 export default async function Organizacion() {
-  const { supabase, empresa, puedeGestionar } = await exigirEmpresa();
+  const { supabase, empresa, puedeGestionar, rol, cerradas } = await exigirEmpresa();
   const pais = PAISES.find((p) => p.codigo === empresa.country);
   const { data } = puedeGestionar
     ? await supabase.from("audit_log").select("id, action, entity, data, created_at").eq("org_id", empresa.id).order("id", { ascending: false }).limit(15)
@@ -42,6 +44,21 @@ export default async function Organizacion() {
           </Panel>
         )}
       </div>
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+        {rol === "owner" ? (
+          <Panel titulo="Eliminar la cuenta">
+            <div className="p-5"><p className="mb-4 text-gris">Cierra {empresa.name} en DeveloClick. Tienes 30 días para arrepentirte antes de que borremos los datos.</p><BotonEnlace variante="secundario" href="/dashboard/organizacion/eliminar">Eliminar mi cuenta</BotonEnlace></div>
+          </Panel>
+        ) : (
+          <Panel titulo="Salir de esta empresa">
+            <Formulario accion={salirDeEmpresa} className="p-5" alIrse={`Saliste de ${empresa.name}.`}>
+              <p className="text-gris">Dejas de tener acceso a {empresa.name}. Lo que registraste se queda en la empresa. Para volver necesitas otra invitación.</p>
+              <Enviar variante="secundario" enviando="Saliendo…" confirmar={`¿Salir de ${empresa.name}? Solo podrás volver con otra invitación.`}>Salir de la empresa</Enviar>
+            </Formulario>
+          </Panel>
+        )}
+      </div>
+      {cerradas > 0 && <p className="mt-6 text-gris">También tienes {cerradas === 1 ? "una cuenta cerrada" : `${cerradas} cuentas cerradas`}. <Link href="/cuenta-cerrada" className="text-rojo underline underline-offset-4">Ver o reabrir</Link></p>}
     </>
   );
 }

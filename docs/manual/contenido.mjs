@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const guia = JSON.parse(readFileSync(new URL("../../lib/guia-nubefact.json", import.meta.url), "utf8"));
 /** La guía de Nubefact se comparte con el sistema: **negrita** y {cifras}. */
 const g = (x) => x.replace(/\{(\w+)\}/g, (_, k) => guia.nubefact[k]).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-export const VERSION = "1.2", FECHA = "29 de diciembre de 2026";
+export const VERSION = "1.3", FECHA = "30 de diciembre de 2026";
 
 const f = (archivo, pie, ancho = 128) => `<figure data-f="${archivo}" style="--w:${ancho}mm"><img src="capturas/${archivo}.png" alt="${pie.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;")}"><figcaption>${pie}</figcaption></figure>`;
 const par = (a, b, pieA, pieB) => `<div class="par">${f(a, pieA, 82)}${f(b, pieB, 82)}</div>`;
@@ -495,6 +495,12 @@ export const MANUAL = {
       lista("Cada empresa ve solo lo suyo. La separación se aplica en la base de datos, no solo en la pantalla.", "El equipo de DeveloClick ve los datos de tu empresa, los correos de tu equipo, tu plan y sus pagos, y qué tipo de operación hizo cada quien y cuándo. No ve el contenido: ni productos, ni clientes, ni importes.", "La RUTA y el TOKEN de Nubefact se guardan cifrados. Nadie de tu equipo puede volver a leerlos.", "Los datos de tu tarjeta los maneja Mercado Pago."),
       s("nada-se-borra", "Nada importante se borra"),
       tabla(["Registro", "Si te equivocas"], [["Movimiento de stock", "Se corrige con otro movimiento."], ["Compra, venta, abono o deuda", "Se anula con un motivo y queda en el historial."], ["Cotización emitida", "Se crea otra versión."], ["Movimiento de caja", "Se anota el contrario."], ["Producto, cliente o proveedor", "Se archiva y se puede reactivar."], ["Borrador de cotización", "Se puede eliminar."]]),
+      s("eliminar-cuenta", "Eliminar tu cuenta"),
+      ruta("Menú", "Empresa", "Eliminar mi cuenta"),
+      p("Solo la persona dueña puede hacerlo."),
+      pasos("Descarga tus listas en Excel desde esa misma página. Si emites boletas o facturas, descarga sus PDF y XML desde Nubefact.", "Escribe el nombre de tu empresa y pulsa <b>Cerrar mi cuenta</b>."),
+      lista("El cobro mensual de Mercado Pago se cancela en ese momento.", "Nadie de tu equipo puede entrar y tus links de pago dejan de abrirse.", "Durante 30 días puedes volver a entrar y pulsar <b>Reabrir la cuenta</b>: todo estará como lo dejaste.", "Después borramos los datos de forma definitiva. Solo conservamos el nombre, el RUC y los pagos que nos hiciste."),
+      p("Si trabajas en la empresa de otra persona, en <b>Empresa</b> verás <b>Salir de la empresa</b>. Lo que registraste se queda en ella."),
       s("buenas-practicas", "Recomendaciones"),
       lista("Da a cada persona su propia cuenta. Así sabes quién hizo qué.", "Usa el rol más bajo que le permita trabajar.", "Retira el acceso el mismo día en que alguien deja el negocio.", "No repitas en DeveloClick la contraseña de tu correo.", "No escribas claves de banco en notas ni en las cuentas de cobro.", "Exporta tus listas de vez en cuando y guárdalas."),
       s("privacidad", "Privacidad"),

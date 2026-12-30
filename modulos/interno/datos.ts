@@ -1,9 +1,9 @@
 /** Lo que muestra el panel interno: tipos y textos. Nunca incluye el contenido de las empresas. */
 
-export const ETAPAS = { activo: "Activo", prueba: "En prueba", pendiente: "Pago pendiente", cancelado: "Cancelado, aún vigente", vencido: "Vencido", sin_plan: "Sin plan" } as const;
+export const ETAPAS = { activo: "Activo", prueba: "En prueba", pendiente: "Pago pendiente", cancelado: "Cancelado, aún vigente", vencido: "Vencido", sin_plan: "Sin plan", cerrada: "Cuenta cerrada" } as const;
 export type Etapa = keyof typeof ETAPAS;
 export const TONO_ETAPA: Record<Etapa, string> = {
-  activo: "bg-verde/10 text-verde", prueba: "bg-navy/8 text-navy", pendiente: "bg-ambar/10 text-ambar", cancelado: "bg-ambar/10 text-ambar", vencido: "bg-rojo-tenue text-rojo", sin_plan: "bg-rojo-tenue text-rojo",
+  activo: "bg-verde/10 text-verde", prueba: "bg-navy/8 text-navy", pendiente: "bg-ambar/10 text-ambar", cancelado: "bg-ambar/10 text-ambar", vencido: "bg-rojo-tenue text-rojo", sin_plan: "bg-rojo-tenue text-rojo", cerrada: "bg-navy/8 text-gris",
 };
 
 export const AREAS = {
@@ -22,7 +22,7 @@ const TEXTOS: Record<string, string> = {
   "crear link_de_pago": "Creó un link de pago", "anular link_de_pago": "Anuló un link de pago", "confirmar_pago link_de_pago": "Confirmó el pago de un link", "rechazar_aviso link_de_pago": "Rechazó un aviso de pago", "crear cuenta_de_cobro": "Agregó una cuenta de cobro", "quitar cuenta_de_cobro": "Quitó una cuenta de cobro", "agregar_qr cuenta_de_cobro": "Puso el QR de una cuenta", "quitar_qr cuenta_de_cobro": "Quitó el QR de una cuenta",
   "reservar comprobante": "Emitió un comprobante", "estado comprobante": "Cambió el estado de un comprobante", "descartar comprobante": "Descartó un comprobante", "configurar facturacion": "Configuró la facturación",
   "invitar usuario": "Invitó a alguien", "aceptar_invitacion usuario": "Se unió al equipo", "cambiar_rol usuario": "Cambió un rol", "retirar usuario": "Retiró a alguien del equipo",
-  "crear organizacion": "Creó la empresa", "editar organizacion": "Editó los datos de la empresa",
+  "crear organizacion": "Creó la empresa", "editar organizacion": "Editó los datos de la empresa", "cerrar organizacion": "Cerró la cuenta", "reabrir organizacion": "Reabrió la cuenta", "salir usuario": "Salió del equipo",
   "suscripcion suscripcion": "Cambió la suscripción", "cobro suscripcion": "Pago del plan recibido", "informar_pago suscripcion": "Informó el pago del plan", "rechazar_pago suscripcion": "Pago del plan rechazado",
 };
 export const describir = (accion: string, entidad: string) => TEXTOS[`${accion} ${entidad}`] ?? `${accion} ${entidad}`.replaceAll("_", " ");
@@ -55,7 +55,8 @@ export type FichaEmpresa = {
   payments: Pago[];
 };
 export type Pago = { key: string; at: string; amount: number; currency: string; method: string; plan: string; months: number };
-export type Ingresos = { total: number; months: { m: string; amount: number; n: number }[]; methods: { method: string; amount: number; n: number }[]; payments: (Pago & { org_id: string; company: string })[] };
+export type Ingresos = { total: number; months: { m: string; amount: number; n: number }[]; methods: { method: string; amount: number; n: number }[]; payments: (Pago & { org_id: string; company: string; deleted: boolean })[] };
+export type Cierre = { closed_at: string; by: string | null; reason: string | null; delete_after: string; ready: boolean; waiting: number };
 
 export const METODOS: Record<string, string> = { mercadopago: "Mercado Pago", yape: "Yape", plin: "Plin", transferencia: "Transferencia" };
 export const ESTADOS_SUSCRIPCION: Record<string, string> = { trialing: "En prueba", active: "Activo", past_due: "Pago pendiente", canceled: "Cancelado", expired: "Vencido" };
@@ -84,11 +85,11 @@ export function leerFiltro(q: Record<string, string | string[] | undefined>): Fi
 export const aRpc = (f: FiltroOperaciones) => ({ p_org: f.empresa || null, p_area: f.area || null, p_email: f.persona || null, p_from: f.desde || null, p_to: f.hasta || null });
 
 export const SEGMENTOS = {
-  todas: "Todas", activo: "Pagan", prueba: "En prueba", porvencer: "Terminan en 7 días", vencidas: "Vencidas o sin plan", dormidas: "Sin uso en 7 días", limite: "Cerca de su límite",
+  todas: "Todas", activo: "Pagan", prueba: "En prueba", porvencer: "Terminan en 7 días", vencidas: "Vencidas o sin plan", dormidas: "Sin uso en 7 días", limite: "Cerca de su límite", cerradas: "Cerradas",
 } as const;
 export type Segmento = keyof typeof SEGMENTOS;
 const DIA = 86_400_000;
-const vigente = (e: EmpresaInterna) => e.stage !== "vencido" && e.stage !== "sin_plan";
+const vigente = (e: EmpresaInterna) => e.stage !== "vencido" && e.stage !== "sin_plan" && e.stage !== "cerrada";
 const cerca = (n: number, max: number | null) => max !== null && max > 0 && n / max >= 0.8;
 export function enSegmento(e: EmpresaInterna, s: Segmento, ahora = Date.now()) {
   switch (s) {
@@ -96,7 +97,8 @@ export function enSegmento(e: EmpresaInterna, s: Segmento, ahora = Date.now()) {
     case "activo": return e.stage === "activo" || e.stage === "pendiente" || e.stage === "cancelado";
     case "prueba": return e.stage === "prueba";
     case "porvencer": return vigente(e) && e.ends !== null && Date.parse(e.ends) - ahora < 7 * DIA;
-    case "vencidas": return !vigente(e);
+    case "vencidas": return e.stage === "vencido" || e.stage === "sin_plan";
+    case "cerradas": return e.stage === "cerrada";
     case "dormidas": return vigente(e) && (e.last_use === null || ahora - Date.parse(e.last_use) > 7 * DIA);
     case "limite": return vigente(e) && (cerca(e.members, e.max_users) || cerca(e.products, e.max_products));
   }

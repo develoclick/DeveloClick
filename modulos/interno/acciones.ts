@@ -1,13 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { enviarCorreo } from "@/lib/correo";
 import { mensajeDe } from "@/lib/errores";
 import { fechaLarga } from "@/lib/formato";
 import { exigirInterno } from "@/lib/sesion";
 import { SITE_URL } from "@/lib/site";
-import { fallo, opcional, valoresDe, type Estado } from "@/lib/validacion/comun";
+import { fallo, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
 
 const fecha = z.preprocess((v) => v || undefined, z.iso.date("Fecha inválida").optional());
 
@@ -51,4 +52,20 @@ export async function revisarPago(_: Estado, datos: FormData): Promise<Estado> {
   });
   revalidatePath("/admin", "layout");
   return { ok: true, mensaje: "Listo." };
+}
+
+/** Borrado definitivo. La base exige que esté cerrada hace 30 días y que el nombre coincida. */
+export async function borrarEmpresa(_: Estado, datos: FormData): Promise<Estado> {
+  const { supabase } = await exigirInterno();
+  const r = z.object({ empresa: z.uuid(), nombre: texto(1, 120, "Escribe el nombre de la empresa") }).safeParse(Object.fromEntries(datos));
+  if (!r.success) return fallo(r.error, datos);
+  const { data, error } = await supabase.rpc("admin_delete_organization", { p_org: r.data.empresa, p_name: r.data.nombre });
+  if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  const d = data as { company: string; emails: string[] };
+  await Promise.all(d.emails.map((para) => enviarCorreo({
+    para, asunto: `Borramos los datos de ${d.company}`,
+    texto: `Hola:\n\nTerminó el plazo de 30 días y borramos de forma definitiva los datos de ${d.company} en DeveloClick. Solo conservamos el nombre, el RUC y los pagos que nos hiciste.\n\nGracias por haberlo usado.\n\nDeveloClick`,
+  })));
+  revalidatePath("/admin", "layout");
+  redirect("/admin/clientes");
 }

@@ -20,6 +20,12 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
+## 30 de diciembre: eliminar la cuenta
+
+- La persona dueña cierra su cuenta desde Empresa, con descarga de datos, cancelación del cobro y 30 días para reabrirla. Quien fue invitado puede salir. El borrado definitivo lo confirma el equipo en `/admin/clientes/[id]`.
+- Migración `20270107000001_cierre_de_cuenta`: agrega tres columnas, una tabla privada y seis funciones, y amplía siete que ya existían; no cambia datos. Se aplica **antes** que la web.
+- **Sin verificar:** una cancelación real en Mercado Pago al cerrar y, con un contador, cuánto tiempo se guardan los comprobantes.
+
 ## 29 de diciembre: consulta diaria a SUNAT y reporte para el contador
 
 - Tarea diaria que consulta los comprobantes sin respuesta, avisa al dueño de los rechazos y los muestra en el inicio. Migración `20270106000001_consulta_diaria_y_contador`: agrega una columna, un índice y tres funciones; no cambia datos.
@@ -107,7 +113,7 @@ La web actual se midió por internet y la nueva en local: el peso es comparable;
 8. Hacer las 15 entrevistas ([niche-selection.md](docs/business/niche-selection.md)).
 
 9. Precio decidido: final, con impuestos incluidos. Confirmar con el contador el régimen y el comprobante de cada mensualidad.
-10. Datos del vendedor (`NEXT_PUBLIC_VENDEDOR_*`) y Libro de Reclamaciones (`NEXT_PUBLIC_LIBRO_RECLAMACIONES`) antes de cobrar.
+10. Libro de Reclamaciones (`NEXT_PUBLIC_LIBRO_RECLAMACIONES`) antes de cobrar.
 
 ## Diseño de la web pública (23 de diciembre)
 

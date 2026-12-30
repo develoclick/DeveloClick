@@ -7,11 +7,11 @@ import { Encabezado, Panel, td, th, Vacio } from "@/componentes/panel/piezas";
 import { BotonEnlace } from "@/componentes/ui/boton";
 import { Enviar } from "@/componentes/ui/enviar";
 import { nombreDePlan, PLANES_ASIGNABLES } from "@/lib/catalogo";
-import { cantidad, dinero, fechaCorta, fechaLarga } from "@/lib/formato";
+import { cantidad, dinero, fechaCorta, fechaHora, fechaLarga } from "@/lib/formato";
 import { exigirInterno, ROLES } from "@/lib/sesion";
-import { activarPlan } from "@/modulos/interno/acciones";
+import { activarPlan, borrarEmpresa } from "@/modulos/interno/acciones";
 import { aColumnas } from "@/modulos/interno/columnas";
-import { AREAS, ESTADOS_SUSCRIPCION, haceCuanto, METODOS, type FichaEmpresa } from "@/modulos/interno/datos";
+import { AREAS, ESTADOS_SUSCRIPCION, haceCuanto, METODOS, type Cierre, type FichaEmpresa } from "@/modulos/interno/datos";
 
 export const metadata: Metadata = { title: "Empresa" };
 
@@ -21,18 +21,33 @@ export default async function Ficha({ params }: { params: Promise<{ id: string }
   const { supabase } = await exigirInterno();
   const { id } = await params;
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) notFound();
-  const { data, error } = await supabase.rpc("admin_company", { p_org: id });
-  if (error) throw new Error("No se pudo leer la empresa");
+  const [{ data, error }, cierre] = await Promise.all([supabase.rpc("admin_company", { p_org: id }), supabase.rpc("admin_closure", { p_org: id })]);
+  if (error || cierre.error) throw new Error("No se pudo leer la empresa");
   if (!data) notFound();
-  const e = data as FichaEmpresa;
+  const e = data as FichaEmpresa, c = cierre.data as Cierre | null;
   return (
     <>
       <Encabezado titulo={e.name} volver={{ href: "/admin/clientes", texto: "Empresas" }} descripcion={<><InsigniaEtapa etapa={e.stage} /> {e.plan ? `${nombreDePlan(e.plan)}, hasta el ${fechaLarga(e.ends!)}` : "Nunca tuvo un plan"}</>}>
         <BotonEnlace variante="secundario" href={`/admin/operaciones?empresa=${e.id}`}>Ver sus operaciones</BotonEnlace>
       </Encabezado>
+      {c && (
+        <div className="mb-6"><Panel titulo="Cuenta cerrada">
+          <div className="grid gap-6 p-5 lg:grid-cols-2">
+            <dl className="grid grid-cols-[8rem_1fr] content-start gap-y-2 text-[0.9375rem]">{[["Cerrada", fechaHora(c.closed_at)], ["Por", c.by ?? "Sin registrar"], ["Motivo", c.reason ?? "No lo dijo"], ["Se puede borrar", c.ready ? "Ya" : `Desde el ${fechaLarga(c.delete_after)}`]].map(([t, v]) => <div key={t} className="contents"><dt className="text-gris">{t}</dt><dd className="[overflow-wrap:anywhere]">{v}</dd></div>)}</dl>
+            {!c.ready ? <p className="text-gris">Mientras tanto la persona dueña puede reabrirla. Es buen momento para escribirle y preguntar qué faltó.</p>
+              : c.waiting > 0 ? <p className="text-gris">{c.waiting === 1 ? "Hay un comprobante esperando" : `Hay ${c.waiting} comprobantes esperando`} respuesta de SUNAT. Podrás borrarla cuando terminen.</p>
+              : <Formulario accion={borrarEmpresa} alIrse="Empresa eliminada.">
+                <input type="hidden" name="empresa" value={e.id} />
+                <p className="text-gris">Borra ventas, clientes, comprobantes y todo lo demás, junto con el acceso de sus dueños. No se puede deshacer. Se conservan el nombre, el RUC y los pagos que te hizo.</p>
+                <CampoF name="nombre" etiqueta={`Escribe «${e.name}» para confirmar`} autoComplete="off" />
+                <Enviar variante="peligro" enviando="Borrando…">Borrar para siempre</Enviar>
+              </Formulario>}
+          </div>
+        </Panel></div>
+      )}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Cifra titulo="Trabajadores" valor={deMaximo(e.members.length, e.max_users)} nota={e.invites ? `${e.invites} ${e.invites === 1 ? "invitación" : "invitaciones"} sin aceptar` : undefined} />
-        <Cifra titulo="Productos" valor={deMaximo(e.products, e.max_products)} />
+        <Cifra titulo="Trabajadores" valor={deMaximo(e.members.length, c ? null : e.max_users)} nota={e.invites ? `${e.invites} ${e.invites === 1 ? "invitación" : "invitaciones"} sin aceptar` : undefined} />
+        <Cifra titulo="Productos" valor={deMaximo(e.products, c ? null : e.max_products)} />
         <Cifra titulo="Operaciones en total" valor={e.ops} nota={`Cliente desde el ${fechaCorta(e.created_at)}`} />
         <Cifra titulo="Último uso" valor={haceCuanto(e.last_use)} />
       </dl>

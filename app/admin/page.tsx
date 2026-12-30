@@ -18,10 +18,12 @@ export const metadata: Metadata = { title: "Resumen" };
 type Resumen = {
   mrr: number; paying: number; trials: number; signups_30d: number; active_7d: number;
   ending: { id: string; name: string; ends: string; last_use: string | null; email: string }[];
+  closures: { id: string; name: string; closed_at: string }[];
   reports: { id: string; company: string; plan: string; months: number; amount: number; method: keyof typeof METODOS_MANUALES; reference: string; email: string; created_at: string }[];
 };
 
 const PERIODOS = [7, 30, 90];
+const PLAZO_BORRADO = 30 * 86_400_000;
 const LEADS = { nuevo: "Nuevo", contactado: "Contactado", demo: "Demo", propuesta: "Propuesta", ganado: "Ganado", perdido: "Perdido" };
 
 export default async function Interno({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
@@ -30,6 +32,8 @@ export default async function Interno({ searchParams }: { searchParams: Promise<
   const [general, uso] = await Promise.all([supabase.rpc("admin_overview"), supabase.rpc("admin_dashboard", { p_days: dias })]);
   if (general.error || uso.error) throw new Error("No se pudo leer el resumen");
   const t = uso.data as Tablero;
+  // eslint-disable-next-line react-hooks/purity -- componente de servidor: se evalúa una vez por petición
+  const ahora = Date.now();
   const r = general.data as Resumen, mrr = Number(r.mrr);
   // Sin clientes todavía se estima con Negocio; después, con lo que pagan de verdad.
   const medio = r.paying ? mrr / r.paying : PLANES[1].usd;
@@ -81,6 +85,15 @@ export default async function Interno({ searchParams }: { searchParams: Promise<
           )}
         </Panel>
       </div>
+
+      {r.closures.length > 0 && (
+        <div className="mt-6"><Panel titulo="Cuentas cerradas">
+          <ul>{r.closures.map((e) => {
+            const desde = Date.parse(e.closed_at) + PLAZO_BORRADO;
+            return <li key={e.id} className="border-b border-borde px-5 py-4 last:border-0"><Link href={`/admin/clientes/${e.id}`} className="font-medium hover:text-rojo">{e.name}</Link><span className="block text-sm text-gris">Se cerró el {fechaLarga(e.closed_at)}. {desde <= ahora ? "Ya pasaron 30 días: borra sus datos." : `Se borra desde el ${fechaLarga(new Date(desde).toISOString())}.`}</span></li>;
+          })}</ul>
+        </Panel></div>
+      )}
 
       <h2 className="titulo-3 mt-10 mb-4">Uso del sistema</h2>
       <Filtros etiqueta="Período" opciones={PERIODOS.map((d) => ({ href: `/admin?dias=${d}`, texto: `Últimos ${d} días`, activo: d === dias }))} />

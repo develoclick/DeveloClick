@@ -32,4 +32,4 @@ export async function proxy(request: NextRequest) {
   return respuesta;
 }
 
-export const config = { matcher: ["/dashboard/:path*", "/admin/:path*", "/empezar"] };
+export const config = { matcher: ["/dashboard/:path*", "/admin/:path*", "/empezar", "/cuenta-cerrada"] };
