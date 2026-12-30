@@ -10,6 +10,7 @@ Estado: construida y probada con emulador. Código en `modulos/ventas` y `app/da
 - Cliente opcional. La ficha (`customers`) se comparte con Cotizaciones y Cuentas por cobrar, con notas e historial.
 - Cotización aceptada → venta, una sola vez.
 - Saldo al crédito, si la empresa tiene Cuentas por cobrar.
+- Cobro con link de pago y estado de cobro en la lista y la ficha: ver `payment-links-specification.md`.
 - Nota de venta en PDF para el cliente, con el pago y el saldo al crédito. No es comprobante de pago y lo dice. El logo se toma de los ajustes de Cotizaciones, si la empresa tiene esa aplicación.
 - Reportes por día, producto, cliente, vendedor y método, con ganancia bruta. Exportación a Excel y CSV.
 

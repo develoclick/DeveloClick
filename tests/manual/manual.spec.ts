@@ -449,6 +449,30 @@ test("ventas, facturación y reportes", async ({ browser }) => {
   await foto(p, "reportes-detalle", { zona: [panel(p, "Por cliente"), panel(p, "Cómo te pagaron")] });
 });
 
+test("venta con link", async ({ browser }) => {
+  const p = await ventana(browser), cuenta = randomUUID();
+  await empezar(p, "ana.ventalink");
+  await p.goto("/dashboard/links/cuentas");
+  await p.getByLabel("Cómo se llama").fill("Yape");
+  await p.getByLabel("A nombre de").fill("Ferretería de ejemplo");
+  await p.getByLabel("Número de celular o de cuenta").fill("900 000 001");
+  await boton(p, "Agregar cuenta").click();
+  await p.getByText("Cuenta agregada.").first().waitFor();
+  await p.goto("/dashboard/ventas/facturacion");
+  await p.getByLabel("RUTA").fill(`${URL_PROVEEDORES}/api/v1/${cuenta}`);
+  await p.getByLabel("TOKEN").fill("token-de-prueba");
+  await p.getByLabel("Esta cuenta de Nubefact es").selectOption("real");
+  await boton(p, "Guardar configuración").click();
+  await p.getByText("Configuración guardada.").first().waitFor();
+  await p.goto("/dashboard/ventas/nueva");
+  await agregar(p, "Agregar de tu inventario", "Pintura");
+  await p.getByLabel("Cantidad de la línea 1").fill("2");
+  await clienteNuevo(p, "Panadería Ejemplo");
+  for (const t of ["Cobrar con link", "Boleta"]) await p.locator("label").filter({ hasText: new RegExp(`^${t}$`) }).click();
+  const pastilla = (t: string) => p.locator("label").filter({ hasText: new RegExp(`^${t}$`) });
+  await foto(p, "venta-link", { zona: [panel(p, "Pago"), panel(p, "Comprobante"), boton(p, /^Registrar venta/)], marcas: [pastilla("Cobrar con link"), p.getByLabel("El link vale hasta"), pastilla("Boleta"), pastilla("Cuando confirme el pago"), boton(p, /^Registrar venta/)] });
+});
+
 test("caja, cobranzas, links e inicio", async ({ browser }) => {
   const p = await ventana(browser);
   await empezar(p, "ana.caja");

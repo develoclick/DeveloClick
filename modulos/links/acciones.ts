@@ -8,6 +8,8 @@ import { mensajeDe } from "@/lib/errores";
 import { exigirApp } from "@/lib/sesion";
 import { fallo, numero, opcional, texto, valoresDe, type Estado } from "@/lib/validacion/comun";
 import { camposCliente, comoCliente, type ClienteNuevo } from "@/modulos/cotizaciones/esquema";
+import { emitirAlPagar } from "@/modulos/facturacion/proceso";
+import { esQr } from "./qr";
 import { esMetodo } from "@/modulos/ventas/metodos";
 
 const refrescar = () => revalidatePath("/dashboard", "layout");
@@ -40,13 +42,39 @@ export async function crearLink(_: Estado, entrada: EntradaLink): Promise<Estado
 }
 
 export async function confirmarPago(_: Estado, datos: FormData): Promise<Estado> {
-  const { supabase, empresa } = await exigirApp("links-de-pago");
+  const contexto = await exigirApp("links-de-pago");
+  const { supabase, empresa } = contexto;
   const r = z.object({ id: z.uuid(), metodo: z.string().refine((m) => esMetodo(m) && m !== "cash", "Elige cómo te pagó"), referencia: opcional(80), fecha: z.iso.date("Elige una fecha") }).safeParse(Object.fromEntries(datos));
   if (!r.success) return fallo(r.error, datos);
   const { error } = await supabase.rpc("confirm_payment_link", { p_org: empresa.id, p_link: r.data.id, p_method: r.data.metodo, p_reference: r.data.referencia ?? null, p_paid_on: r.data.fecha });
   if (error) return { ok: false, mensaje: explicar(error), valores: valoresDe(datos) };
+  // El pago ya quedó. Si la venta tenía boleta o factura elegida, sale ahora.
+  let emision: Estado | null = null;
+  try {
+    const { data } = await supabase.from("payment_link_list").select("sale_id").eq("org_id", empresa.id).eq("id", r.data.id).maybeSingle();
+    if (data?.sale_id) emision = await emitirAlPagar(contexto, data.sale_id);
+  } catch (e) {
+    console.error("Pago confirmado sin emitir:", e instanceof Error ? e.message : e);
+    emision = { ok: false, mensaje: "Revisa el comprobante en la venta." };
+  }
   refrescar();
-  return { ok: true, mensaje: "Pago confirmado." };
+  if (emision && !emision.ok) return { ok: false, mensaje: `El pago quedó confirmado, pero falta el comprobante. ${emision.mensaje}` };
+  return { ok: true, mensaje: emision ? "Pago confirmado y comprobante emitido." : "Pago confirmado." };
+}
+
+/** Desde la ficha de una venta con saldo. */
+export async function cobrarVentaConLink(_: Estado, datos: FormData): Promise<Estado> {
+  const { supabase, empresa } = await exigirApp("links-de-pago");
+  const hoy = fechaEn(empresa.country), tope = fechaEn(empresa.country, 365);
+  const r = z.object({
+    venta: z.uuid(), comprobante: z.enum(["", "1", "2"]).default(""),
+    vale: z.iso.date("Elige una fecha").refine((v) => v >= hoy, "Elige una fecha de hoy en adelante").refine((v) => v <= tope, "Como máximo un año"),
+  }).safeParse(Object.fromEntries(datos));
+  if (!r.success) return fallo(r.error, datos);
+  const { error } = await supabase.rpc("charge_sale_with_link", { p_org: empresa.id, p_sale: r.data.venta, p_expires: r.data.vale, p_document: r.data.comprobante ? Number(r.data.comprobante) : null });
+  if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
+  refrescar();
+  return { ok: true, mensaje: "Link creado. Ya puedes enviarlo." };
 }
 
 const conMotivo = async (datos: FormData, rpc: "reject_link_report" | "cancel_payment_link", campo: "p_report" | "p_link", mensaje: string): Promise<Estado> => {
@@ -76,7 +104,17 @@ export async function agregarCuenta(_: Estado, datos: FormData): Promise<Estado>
   });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
   refrescar();
-  return { ok: true, mensaje: "Cuenta agregada. Ya aparece en tus links de esa moneda." };
+  return { ok: true, mensaje: `Cuenta agregada. Ya aparece en tus links de esa moneda.${d.tipo === "wallet" ? " Ahora puedes agregar su QR." : ""}` };
+}
+
+/** `qr` es el texto del código, ya leído en el navegador. Nulo lo retira. */
+export async function guardarQr(cuenta: string, qr: string | null): Promise<Estado> {
+  const { supabase, empresa } = await exigirApp("links-de-pago");
+  if (!z.uuid().safeParse(cuenta).success || (qr !== null && (typeof qr !== "string" || !esQr(qr)))) return { ok: false, mensaje: "Ese código no parece de una billetera." };
+  const { error } = await supabase.rpc("set_collection_qr", { p_org: empresa.id, p_account: cuenta, p_qr: qr });
+  if (error) return { ok: false, mensaje: mensajeDe(error) };
+  refrescar();
+  return { ok: true, mensaje: qr ? "QR guardado. Escanéalo con tu celular para comprobar que es el tuyo." : "QR retirado." };
 }
 
 export async function quitarCuenta(_: Estado, datos: FormData): Promise<Estado> {

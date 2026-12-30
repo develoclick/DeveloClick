@@ -82,6 +82,7 @@ const MENSAJES: Record<string, string> = {
   link_excede_deuda: "La deuda cambió y ahora falta menos que ese importe. No se registró nada.",
   metodo_invalido: "Elige cómo te pagó. El efectivo se registra como venta o abono.",
   anula_abono_primero: "Este pago está registrado como abono. Anúlalo en Cuentas por cobrar y el link se anula con él.",
+  venta_sin_saldo: "Esta venta no tiene saldo por cobrar.",
   aviso_sin_revisar: "Tu cliente avisó que pagó. Confirma o rechaza ese aviso antes de anular.",
   ultimo_propietario: "La empresa necesita al menos un propietario.",
 };

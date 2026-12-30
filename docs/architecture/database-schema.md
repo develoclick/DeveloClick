@@ -21,7 +21,7 @@ Fuente de verdad: `supabase/migrations/`.
 | `sale_returns`, `sale_return_items` | Devoluciones de una venta |
 | `suppliers`, `purchases`, `purchase_items`, `purchase_payments` | Proveedores, compras, líneas con su costo y pagos. Solo para quien ve costos |
 | `receivables`, `receivable_payments`, `receivable_notes` | Deudas, abonos y gestiones |
-| `collection_accounts`, `payment_links`, `payment_link_reports` | Dónde recibe el negocio, links de pago y avisos de «ya pagué» |
+| `collection_accounts`, `payment_links`, `payment_link_reports` | Dónde recibe el negocio (con el código QR de sus billeteras, como texto), links de pago y avisos de «ya pagué» |
 | `cash_sessions`, `cash_movements` | Caja: apertura, cierre y movimientos. Sin acceso directo: `cash_status` y `cash_history` |
 | `payment_reports`, `billing_notices` | Pagos informados por Yape o transferencia y avisos de vencimiento enviados |
 | `checkouts`, `subscription_payments` | Intenciones de compra de planes y cobros de Mercado Pago |
@@ -32,7 +32,7 @@ Vistas `payment_link_list` y `payment_link_report_list` (estado del link y opera
 
 ## Funciones que llama la aplicación
 
-`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `save_product_units`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `register_return`, `register_purchase`, `pay_purchase`, `void_purchase_payment`, `void_purchase`, `purchases_summary`, `set_external_document`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `add_collection_account`, `archive_collection_account`, `create_payment_link`, `confirm_payment_link`, `reject_link_report`, `cancel_payment_link`, `payment_links_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `admin_dashboard`, `admin_companies`, `admin_company`, `admin_events`, `admin_income`, `am_i_platform_admin`.
+`create_organization`, `create_invitation`, `accept_invitation`, `update_member`, `org_access`, `create_products`, `save_product_units`, `record_movement`, `inventory_summary`, `save_quote`, `set_quote_status`, `copy_quote`, `save_quote_settings`, `set_quote_logo`, `quotes_summary`, `register_sale`, `void_sale`, `register_return`, `register_purchase`, `pay_purchase`, `void_purchase_payment`, `void_purchase`, `purchases_summary`, `set_external_document`, `sales_report`, `create_receivable`, `record_receivable_payment`, `void_receivable_payment`, `add_collection_note`, `cancel_receivable`, `receivables_summary`, `add_collection_account`, `archive_collection_account`, `set_collection_qr`, `create_payment_link`, `charge_sale_with_link`, `confirm_payment_link`, `reject_link_report`, `cancel_payment_link`, `payment_links_summary`, `start_checkout`, `save_invoice_settings`, `reserve_document`, `discard_document`, `admin_set_subscription`, `admin_dashboard`, `admin_companies`, `admin_company`, `admin_events`, `admin_income`, `am_i_platform_admin`.
 
 Solo el servidor, con la clave de servicio: `attach_checkout`, `apply_subscription_payment`, `sync_subscription`, `finish_document`, `public_payment_link`, `report_link_payment`.
 

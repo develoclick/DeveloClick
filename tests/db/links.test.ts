@@ -42,6 +42,25 @@ it("solo dueño y administradores deciden a dónde va el dinero, y queda en el h
   for (const s of ["update public.collection_accounts set number = '999999'", "update public.payment_links set paid_at = now()", "delete from public.payment_link_reports"]) await expect(como(db, ana, s)).rejects.toThrow(/permission denied/);
 });
 
+it("el QR es de una billetera, lo decide quien gestiona y sale en la página de pago", async () => {
+  const qr = "00020101021139QR-DE-PRUEBA", poner = (u: string, o: string, c: string, t: string | null) => como(db, u, "select public.set_collection_qr($1, $2, $3)", [o, c, t]);
+  const c = await cuenta(ana, org, { label: "Plin QR" }), banco = await cuenta(ana, org, { method: "transfer", label: "Banco" });
+  for (const u of [eva, vera, beto]) await expect(poner(u, org, c, qr)).rejects.toThrow("sin_permiso");
+  await expect(poner(beto, orgB, c, qr)).rejects.toThrow("no_encontrado");
+  await expect(como(db, null, "select public.set_collection_qr($1, $2, $3)", [org, c, qr])).rejects.toThrow(/permission denied/);
+  await expect(poner(ana, org, banco, qr)).rejects.toThrow(/check/);
+  for (const malo of ["corto", "x".repeat(501), "con\nsalto-de-linea", "ñandú-ñandú"]) await expect(poner(ana, org, c, malo)).rejects.toThrow(/check/);
+  await poner(ana, org, c, qr);
+  const l = await crear(eva, org), ver = async () => (await publico(await token(l)))!.accounts.find((a) => a.id === c)!.qr;
+  expect(await ver()).toBe(qr);
+  await poner(ana, org, c, null);
+  expect(await ver()).toBeNull();
+  expect((await como(db, ana, "select action from public.audit_log where entity_id = $1 order by id", [c])).map((x) => x.action)).toEqual(["crear", "agregar_qr", "quitar_qr"]);
+  for (const x of [c, banco]) await como(db, ana, "select public.archive_collection_account($1, $2)", [org, x]);
+  await poner(ana, org, c, qr).then(() => { throw new Error("no debió poder"); }, (e: Error) => expect(e.message).toContain("no_encontrado"));
+  await cancelar(ana, org, l);
+});
+
 it("cada empresa ve solo lo suyo y quien solo lee no escribe", async () => {
   const l = await crear(eva, org);
   for (const t of ["collection_accounts", "payment_links", "payment_link_reports", "payment_link_list", "payment_link_report_list"]) {

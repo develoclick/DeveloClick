@@ -20,6 +20,19 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
+## 29 de diciembre: ventas cobradas con link
+
+- «Cobrar con link» al vender, o «Generar link de pago» en una venta al crédito. El cliente ve el detalle, paga y avisa; al confirmar, la venta pasa a pagada y se emite la boleta o factura elegida.
+- Estado de cobro en la lista, la ficha y la exportación de ventas. Migración `20270103000001_venta_con_link`: agrega una columna, una función, un disparador y dos vistas ampliadas; no cambia datos.
+- **Sin verificar:** emisión real en SUNAT, y con un contador, cuándo corresponde emitir si se entrega antes de cobrar.
+
+## 29 de diciembre: código QR en los links de pago
+
+- Cada billetera (Yape, Plin u otra) puede llevar su QR. El navegador lo lee de la captura; se guarda el texto y la página lo dibuja nítido. Migración `20270102000001_qr_de_cobro`: agrega una columna y una función, y no cambia datos.
+- La página de pago muestra el QR con el importe en computadora, y en celular permite copiar número y monto y guardar el QR.
+- El importe no va dentro del QR: lo escribe quien paga y el negocio confirma a mano.
+- **Sin verificar:** un QR real de Yape o Plin, ni su lectura desde un celular físico. Las pruebas usan un código ficticio que se lee de vuelta desde la pantalla y desde el archivo descargado.
+
 ## 28 de diciembre: software a medida, SEO y panel de inicio
 
 - El inicio del panel abre con «Para atender hoy»: pagos por confirmar, clientes por llamar, deudas vencidas, cotizaciones por retomar o por vencer y productos por reponer, cada uno con su botón. Usa datos que ya se cargaban; no hay migración.

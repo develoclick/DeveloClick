@@ -8,9 +8,9 @@ import { esId } from "@/modulos/cotizaciones/datos";
 import type { Metodo } from "@/modulos/ventas/metodos";
 import type { EstadoLink, TipoCuenta } from "./estados";
 
-export type Cuenta = { id: string; method: TipoCuenta; label: string; holder: string; number: string; interbank: string | null; currency: string };
+export type Cuenta = { id: string; method: TipoCuenta; label: string; holder: string; number: string; interbank: string | null; qr: string | null; currency: string };
 export type LinkPago = {
-  id: string; token: string; concept: string; customer_id: string | null; customer_name: string | null; customer_phone: string | null; receivable_id: string | null;
+  id: string; token: string; concept: string; customer_id: string | null; customer_name: string | null; customer_phone: string | null; receivable_id: string | null; /** Venta que cobra, si la deuda salió de una. */ sale_id: string | null;
   currency: string; amount: number; expires_on: string; created_by_email: string | null; created_at: string; state: EstadoLink;
   paid_on: string | null; paid_method: Metodo | null; paid_reference: string | null; confirmed_by_email: string | null; canceled_at: string | null; cancel_reason: string | null;
 };
@@ -21,7 +21,7 @@ export type AvisoPago = {
 export type ResumenLinks = { total: number; reported: number; accounts: number; amounts: { currency: string; pending: number; reported: number; paid_month: number }[] };
 
 export const POR_PAGINA = 50;
-const FILA = "id, token, concept, customer_id, customer_name, customer_phone, receivable_id, currency, amount, expires_on, created_by_email, created_at, state, paid_on, paid_method, paid_reference, confirmed_by_email, canceled_at, cancel_reason";
+const FILA = "id, token, concept, customer_id, customer_name, customer_phone, receivable_id, sale_id, currency, amount, expires_on, created_by_email, created_at, state, paid_on, paid_method, paid_reference, confirmed_by_email, canceled_at, cancel_reason";
 
 export const urlDePago = (token: string) => `${SITE_URL}/pagar/${token}`;
 
@@ -59,7 +59,7 @@ export async function linkDeDeuda(db: SupabaseClient, org: string, deuda: string
 }
 
 export async function listarCuentas(db: SupabaseClient, org: string) {
-  const { data, error } = await db.from("collection_accounts").select("id, method, label, holder, number, interbank, currency").eq("org_id", org).is("archived_at", null).order("created_at");
+  const { data, error } = await db.from("collection_accounts").select("id, method, label, holder, number, interbank, qr, currency").eq("org_id", org).is("archived_at", null).order("created_at");
   if (error) throw new Error("No se pudieron leer las cuentas");
   return data as Cuenta[];
 }
@@ -67,6 +67,9 @@ export async function listarCuentas(db: SupabaseClient, org: string) {
 export type LinkPublico = {
   company: string; country: string; phone: string | null; concept: string; amount: number; currency: string; expires_on: string; state: EstadoLink;
   paid_on: string | null; rejected: string | null; accounts: Omit<Cuenta, "currency">[];
+  /** Detalle, si el link cobra una venta. */
+  sale: { code: string; total: number; tax_name: string; tax: number; tax_included: boolean; returned: number; items: { description: string; quantity: number; unit: string; total: number }[] } | null;
+  document: { type: 1 | 2; series: string; number: number; url: string } | null;
 };
 export const esToken = (t: string) => /^[0-9a-f]{64}$/.test(t);
 

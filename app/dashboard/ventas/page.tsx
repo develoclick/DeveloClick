@@ -12,7 +12,7 @@ import { TablaVentas } from "@/modulos/ventas/tabla";
 export const metadata: Metadata = { title: "Ventas" };
 
 type Q = { q?: string; ver?: string; desde?: string; hasta?: string; pagina?: string };
-const VISTAS = [["", "Todas"], ["credito", "Al crédito"], ["anuladas", "Anuladas"]] as const;
+const VISTAS = [["", "Todas"], ["por-confirmar", "Por confirmar"], ["esperando", "Esperando pago"], ["credito", "Al crédito"], ["anuladas", "Anuladas"]] as const;
 
 export default async function Ventas({ searchParams }: { searchParams: Promise<Q> }) {
   const { supabase, empresa, puedeEscribir } = await exigirApp("ventas");

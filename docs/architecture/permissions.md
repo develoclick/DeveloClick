@@ -9,7 +9,7 @@
 | Cambiar impuesto, numeración, condiciones y logo | Sí | Sí | No | No |
 | Ver ventas, deudas, reportes y comprobantes; exportar | Sí | Sí | Sí | Sí |
 | Registrar ventas, deudas, abonos y gestiones; emitir boletas y facturas | Sí | Sí | Sí | No |
-| Crear links de pago, confirmar o rechazar avisos, anular un link sin pagar | Sí | Sí | Sí | No |
+| Crear links de pago, también desde una venta, confirmar o rechazar avisos, anular un link sin pagar | Sí | Sí | Sí | No |
 | Cambiar las cuentas donde se recibe; anular un link pagado | Sí | Sí | No | No |
 | Abrir y cerrar caja, anotar gastos y retiros | Sí | Sí | Sí | No |
 | Ver cuánto debería haber en caja y los cierres anteriores | Sí | Sí | No | No |

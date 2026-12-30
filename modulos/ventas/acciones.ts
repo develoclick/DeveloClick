@@ -12,6 +12,7 @@ import { comoCliente } from "@/modulos/cotizaciones/esquema";
 import { impedimento } from "@/modulos/facturacion/comprobante";
 import { ajustesFactura, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
 import { emitirVenta } from "@/modulos/facturacion/proceso";
+import { listarCuentas } from "@/modulos/links/datos";
 import { esquemaVenta, type EntradaVenta } from "./esquema";
 import { esMetodo } from "./metodos";
 
@@ -28,7 +29,7 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
     const { data: previa } = await supabase.from("sales").select("id").eq("org_id", empresa.id).eq("client_key", entrada.clave).maybeSingle();
     if (previa) { refrescar(); return { ok: true, venta: previa.id as string, yaEstaba: true }; }
   }
-  const r = esquemaVenta(empresa.country, fechaEn(empresa.country)).safeParse(entrada.modo === "completo" ? { ...entrada, pagos: [], vence: "" } : entrada);
+  const r = esquemaVenta(empresa.country, fechaEn(empresa.country)).safeParse(entrada.modo === "completo" ? { ...entrada, pagos: [], vence: "" } : entrada.modo === "link" ? { ...entrada, pagos: [], vence: entrada.vale } : entrada);
   const errores: Record<string, string> = {};
   if (!r.success) {
     for (const i of r.error.issues) errores[i.path.join(".") || "general"] ??= i.message;
@@ -51,11 +52,18 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
   const pagos = d.modo === "completo" ? (total > 0 ? [{ method: d.metodo, amount: total, reference: null }] : []) : d.pagos.map((p) => ({ method: p.metodo, amount: p.importe, reference: p.referencia ?? null }));
   const falta = Math.round((total - pagos.reduce((t, p) => t + p.amount, 0)) * 100) / 100;
   if (falta < 0) return { ok: false, mensaje: mensajeDe({ message: "pago_excede" }) };
+  const conLink = d.modo === "link";
+  if (conLink) {
+    // Se comprueba antes de registrar: la venta no queda sin su link.
+    if (!apps.includes("links-de-pago")) return { ok: false, mensaje: mensajeDe({ message: "app_no_contratada" }) };
+    if (falta <= 0) return { ok: false, mensaje: "Esta venta suma cero: no hay nada que cobrar con un link." };
+    if (!(await listarCuentas(supabase, empresa.id)).some((x) => x.currency === d.moneda)) return { ok: false, mensaje: `${mensajeDe({ message: "sin_cuenta_de_cobro" })} No se registró nada todavía.` };
+  }
   if (falta > 0) {
     if (!apps.includes("cuentas-por-cobrar")) return { ok: false, mensaje: mensajeDe({ message: "credito_sin_app" }) };
-    if (!d.cliente && !d.nuevo) errores.cliente = "Para vender al crédito elige a quién le vendes";
+    if (!d.cliente && !d.nuevo) errores.cliente = conLink ? "Elige a quién le mandas el link" : "Para vender al crédito elige a quién le vendes";
     if (!d.vence) errores.vence = "Elige cuándo debe pagar";
-    if (Object.keys(errores).length) return { ok: false, errores, mensaje: `Quedan ${dinero(falta, d.moneda)} por cobrar: falta completar el crédito.` };
+    if (Object.keys(errores).length) return { ok: false, errores, mensaje: conLink ? "Para crear el link falta completar los datos marcados." : `Quedan ${dinero(falta, d.moneda)} por cobrar: falta completar el crédito.` };
   }
   const { data, error } = await supabase.rpc("register_sale", {
     p_org: empresa.id, p_key: d.clave,
@@ -72,8 +80,13 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
     const x = await supabase.rpc("set_external_document", { p_org: empresa.id, p_sale: data as string, p_number: d.externo });
     if (x.error) console.error("La venta se registró sin el número del comprobante:", x.error.message);
   }
+  if (conLink) {
+    // Si falla, la venta queda al crédito y el link se crea desde su ficha.
+    const x = await supabase.rpc("charge_sale_with_link", { p_org: empresa.id, p_sale: data as string, p_expires: d.vence, p_document: d.emitirYa ? null : tipo });
+    if (x.error) console.error("La venta se registró sin su link:", x.error.message);
+  }
   // La venta ya vale. Si la emisión falla, la ficha lo dice y desde ahí se reintenta.
-  if (tipo) {
+  if (tipo && (!conLink || d.emitirYa)) {
     try {
       const x = await emitirVenta(contexto, data as string, tipo);
       if (!x.ok) console.error("La venta se registró sin comprobante:", x.mensaje);

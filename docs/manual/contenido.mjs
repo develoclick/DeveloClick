@@ -1,5 +1,5 @@
 /** Contenido del manual oficial. El diseño y el índice están en generar.mjs. */
-export const VERSION = "1.1", FECHA = "28 de diciembre de 2026";
+export const VERSION = "1.2", FECHA = "29 de diciembre de 2026";
 
 const f = (archivo, pie, ancho = 128) => `<figure data-f="${archivo}" style="--w:${ancho}mm"><img src="capturas/${archivo}.png" alt="${pie.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;")}"><figcaption>${pie}</figcaption></figure>`;
 const par = (a, b, pieA, pieB) => `<div class="par">${f(a, pieA, 82)}${f(b, pieB, 82)}</div>`;
@@ -283,6 +283,14 @@ export const MANUAL = {
       s("venta-credito", "Cobrar en partes o vender al crédito"),
       f("venta-credito", "Una parte por billetera y el resto al crédito."),
       c(["Varios métodos o al crédito", "Permite hasta 10 pagos distintos en la misma venta."], ["Método del pago", "Uno por cada pago."], ["Importe del pago", "Lo que falte para el total queda como deuda."], ["Debe pagar hasta", "Fecha de vencimiento. La deuda pasa sola a Cuentas por cobrar."]),
+      s("venta-link", "Vender y cobrar con un link"),
+      p("Para pedidos por WhatsApp: registras la venta, mandas el link y el comprobante sale cuando confirmas el pago. Antes agrega dónde recibes, en Links de pago."),
+      f("venta-link", "La venta queda por cobrar y el link se crea al registrarla."),
+      c(["Cobrar con link", "Todo queda por cobrar. Necesita un cliente."], ["El link vale hasta", "También es la fecha límite de la deuda."], ["Boleta o factura", "La que se emitirá. Aparece si conectaste Nubefact."], ["Cuando confirme el pago", "Se emite sola al confirmar. Si entregas antes de cobrar, elige «Ahora, al registrar»."], ["Registrar venta y crear link", "Descuenta el stock y deja el link listo para enviar."]),
+      pasos("En la venta, pulsa <b>Enviar link por WhatsApp</b>. Tu cliente ve los productos, el importe y tus cuentas.", "Cuando avise que pagó, la venta dice «Pago por confirmar». Pulsa <b>Revisar y confirmar</b>.", "Comprueba que el dinero llegó y pulsa <b>Confirmar pago</b>. La venta pasa a «Pagada» y se emite el comprobante elegido.", "Tu cliente puede abrir su boleta o factura en el mismo link, cuando SUNAT la aceptó."),
+      p("Una venta al crédito también puede tener link: ábrela y usa <b>Generar link de pago</b>, en «Pago»."),
+      tabla(["Estado de la venta", "Qué significa"], [["Esperando pago", "Tiene un link vigente y nadie avisó todavía."], ["Pago por confirmar", "El cliente avisó. Te toca comprobar."], ["Pagada en parte", "Entró una parte y queda saldo."], ["Pagada", "No falta nada."], ["Al crédito", "Falta cobrarla y no tiene un link vigente."], ["Saldo cerrado", "Una devolución dejó sin efecto lo que faltaba."], ["Anulada", "Se canceló y el stock volvió."]]),
+      ojo("El comprobante suele corresponder a la entrega o al pago, lo que ocurra primero. Confírmalo con tu contador."),
       s("externo", "Anotar una boleta o factura hecha en otro sistema"),
       p("Si no usas Nubefact, puedes guardar el número del comprobante que hiciste en la web de SUNAT o en otro programa. Se escribe al vender o después, y sirve para buscar la venta."),
       f("venta-sin-nubefact", "Número opcional al registrar la venta."),
@@ -309,7 +317,7 @@ export const MANUAL = {
       f("reportes", "Resumen, ventas por día y por producto."),
       f("reportes-detalle", "Ventas por cliente, por vendedor y por método de pago."),
       lista("Elige Hoy, 7 días, Este mes o dos fechas.", "La ganancia bruta es la venta sin impuesto menos el costo del día en que se vendió. Solo cuenta productos con costo y ventas en la moneda de la empresa.", "La ve solo quien puede ver costos."),
-      reglas("Venta, pago, salida de stock y deuda ocurren juntos: se registra todo o nada.", "Sin stock suficiente no se registra, y el mensaje dice de qué producto.", "No se anula si el cliente ya abonó, si hubo devoluciones o si tiene un comprobante real vigente.", "Las devoluciones se restan del día de la venta en los reportes.", "Si se corta internet, vuelve a pulsar «Registrar venta»: no se registra dos veces."),
+      reglas("Venta, pago, salida de stock y deuda ocurren juntos: se registra todo o nada.", "Sin stock suficiente no se registra, y el mensaje dice de qué producto.", "No se anula si el cliente ya abonó, si avisó un pago que no revisaste, si hubo devoluciones o si tiene un comprobante real vigente.", "Las devoluciones se restan del día de la venta en los reportes.", "Si se corta internet, vuelve a pulsar «Registrar venta»: no se registra dos veces."),
     ] },
 
     { id: "facturacion", t: "Boletas y facturas electrónicas", lema: "Emitidas desde la venta, a nombre de tu empresa y con tu cuenta de Nubefact.", html: () => [
@@ -391,6 +399,11 @@ export const MANUAL = {
       ruta("Menú", "Links de pago", "Mis cuentas"), quien(GESTION),
       f("links-cuenta", "Cuentas donde recibe el negocio. Los números son ficticios.", 100),
       c(["Tipo", "Billetera (Yape, Plin u otra) o cuenta bancaria."], ["Cómo se llama", "Yape, BCP soles."], ["A nombre de", "Tal como lo ve tu cliente al pagar."], ["Número", "Revísalo dos veces. Si es un banco, puedes sumar el CCI."], ["Agregar cuenta", "Aparece en todos los links de esa moneda."]),
+      s("qr-links", "Agregar tu código QR"),
+      ruta("Menú", "Links de pago", "Mis cuentas"), quien(GESTION),
+      pasos("Abre tu código en Yape o Plin y haz una captura de pantalla.", "En tu billetera, pulsa <b>Agregar QR</b> y elige esa captura. El sistema lee el código y lo dibuja de nuevo; la imagen no se guarda.", "Escanéalo con otro celular y comprueba que sale tu nombre."),
+      p("Aparece en todos tus links, también en los ya enviados. En computadora tu cliente lo escanea; en el celular le conviene copiar el número y el monto, o guardar el QR."),
+      ojo("El QR no lleva el importe: tu cliente lo escribe en su app. Compara lo que llegó antes de confirmar."),
       s("crear-link", "Crear un link"),
       ruta("Menú", "Links de pago", "Nuevo link"), quien(TODOS_ESCRIBEN),
       f("link-nuevo", "Datos del cobro.", 112),

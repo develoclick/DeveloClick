@@ -183,7 +183,7 @@ export const APPS: App[] = [
     ],
     pasos: [
       { titulo: "Agrega lo que vendes", texto: "Buscas el producto y pones la cantidad. El total sale solo." },
-      { titulo: "Registra el pago", texto: "Un método, varios o al crédito si usas Cuentas por cobrar." },
+      { titulo: "Registra el pago", texto: "Un método, varios, al crédito o con un link de pago por WhatsApp." },
       { titulo: "Revisa el día", texto: "Total vendido, qué salió y quién lo vendió." },
     ],
     paraQuien: ["Negocios con dos o más vendedores que necesitan compartir clientes y stock.", "Tiendas y distribuidoras que hoy anotan las ventas en un cuaderno o en Excel."],
@@ -278,10 +278,12 @@ export const APPS: App[] = [
       "Das por pagado algo que nunca entró a tu cuenta.",
     ],
     funciones: [
-      { titulo: "Página de pago con tu nombre", texto: "Importe, concepto, fecha límite y tus cuentas, con un botón para copiar cada número. Se abre en el celular, sin registrarse." },
+      { titulo: "Página de pago con tu nombre", texto: "Importe, concepto, fecha límite y tus cuentas, con botones para copiar el número y el monto. Se abre en el celular, sin registrarse." },
+      { titulo: "Tu QR de Yape o Plin", texto: "Súbelo una vez y sale en todos tus links. Tu cliente lo escanea y escribe el importe, que está al lado." },
       { titulo: "Directo a tu cuenta", texto: "Tu cliente paga a tu Yape, Plin o banco. DeveloClick no recibe el dinero ni cobra comisión por cada pago." },
       { titulo: "Aviso con número de operación", texto: "Tu cliente informa que pagó y te llega un correo. El link queda por confirmar, no pagado." },
       { titulo: "Tú confirmas", texto: "Compruebas en tu banco o billetera y confirmas. Si no llegó, lo rechazas con un motivo que tu cliente lee en el mismo link." },
+      { titulo: "Desde la venta", texto: "Con Clientes y ventas, registras el pedido y el link sale con sus productos. Al confirmar, la venta pasa a pagada." },
       { titulo: "Abono registrado solo", texto: "Si el link cobra una deuda, al confirmar baja el saldo en Cuentas por cobrar. No acepta más de lo que falta." },
       { titulo: "Alerta de operación repetida", texto: "Si ese número ya figura en otro cobro, lo ves antes de confirmar." },
     ],

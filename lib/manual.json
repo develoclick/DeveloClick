@@ -1,8 +1,8 @@
 {
   "archivo": "/manual/Manual-DeveloClick.pdf",
-  "version": "1.1",
-  "fecha": "28 de diciembre de 2026",
-  "paginas": 96,
+  "version": "1.2",
+  "fecha": "29 de diciembre de 2026",
+  "paginas": 99,
   "megas": 9,
   "capitulos": [
     {
@@ -43,39 +43,39 @@
     },
     {
       "titulo": "Boletas y facturas electrónicas",
-      "pagina": 59
+      "pagina": 61
     },
     {
       "titulo": "Caja",
-      "pagina": 65
+      "pagina": 67
     },
     {
       "titulo": "Cuentas por cobrar",
-      "pagina": 69
+      "pagina": 71
     },
     {
       "titulo": "Links de pago",
-      "pagina": 73
+      "pagina": 75
     },
     {
       "titulo": "Planes, precios y pago",
-      "pagina": 80
+      "pagina": 83
     },
     {
       "titulo": "El sitio web y los recursos gratis",
-      "pagina": 84
-    },
-    {
-      "titulo": "Tus datos y la seguridad",
       "pagina": 87
     },
     {
+      "titulo": "Tus datos y la seguridad",
+      "pagina": 90
+    },
+    {
       "titulo": "Solución de problemas",
-      "pagina": 89
+      "pagina": 92
     },
     {
       "titulo": "Anexos",
-      "pagina": 91
+      "pagina": 94
     }
   ]
 }

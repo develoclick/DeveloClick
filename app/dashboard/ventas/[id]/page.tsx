@@ -8,6 +8,7 @@ import { BotonEnlace, estiloBoton } from "@/componentes/ui/boton";
 import { Aviso } from "@/componentes/ui/campo";
 import { Whatsapp } from "@/componentes/panel/whatsapp";
 import { Enviar } from "@/componentes/ui/enviar";
+import { fechaEn } from "@/lib/cotizacion";
 import { cantidad, dinero, fechaHora, fechaLarga, precioUnitario } from "@/lib/formato";
 import { mensajeVenta } from "@/lib/mensajes";
 import { exigirApp } from "@/lib/sesion";
@@ -16,7 +17,10 @@ import { deudaDeVenta } from "@/modulos/cobranzas/datos";
 import { ajustesFactura, documentosDeVenta, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
 import { TIPOS } from "@/modulos/facturacion/comprobante";
 import { numeroDe, PanelComprobantes } from "@/modulos/facturacion/panel";
+import { CobroVenta } from "@/modulos/links/cobro-venta";
+import { linkDeDeuda, urlDePago } from "@/modulos/links/datos";
 import { anularVenta } from "@/modulos/ventas/acciones";
+import { COBROS } from "@/modulos/ventas/cobro";
 import { devolucionesDe, leerVenta } from "@/modulos/ventas/datos";
 import { FormularioDevolucion } from "@/modulos/ventas/devolucion";
 import { PanelExterno } from "@/modulos/ventas/externo";
@@ -50,6 +54,10 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
   const emitido = tipo && documentos.findLast((d) => d.type !== 3);
   const salio = emitido && (emitido.status === "accepted" || emitido.status === "sent");
   const externo = v.external_document;
+  const cobrable = vigente && deuda && !deuda.canceled_at && deuda.balance > 0 && apps.includes("links-de-pago");
+  const link = cobrable ? await linkDeDeuda(supabase, empresa.id, deuda.id) : null;
+  const url = link?.state === "pending" ? urlDePago(link.token) : undefined;
+  const pagadaDespues = vigente && v.credit > 0 && v.collection === "paid" && devuelto === "nada" && !externo && !documentos.length && puedeEscribir;
   const conDocumento = documentos.some((d) => d.type !== 3 && !["rejected", "voided"].includes(d.status));
   return (
     <>
@@ -59,6 +67,7 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
             <div>
               <p className="text-base font-semibold">Venta registrada: {dinero(v.total, v.currency)}</p>
               {vuelto && /^\d{1,9}(\.\d{1,2})?$/.test(vuelto) && <p className="mt-0.5 text-base">Entrega de vuelto {dinero(Number(vuelto), v.currency)}</p>}
+              {url && <p className="mt-1">Falta cobrarla. Envíale el link de pago a tu cliente.</p>}
               {registrada === "antes" && <p className="mt-1">Ya había llegado en el intento anterior. Revisa que esté como la querías: lo que cambiaste después no se guardó.</p>}
               {salio && <p className="mt-1">{TIPOS[emitido.type]} {numeroDe(emitido)} {emitido.status === "accepted" ? "aceptada por SUNAT" : "enviada; falta que SUNAT la acepte"}.{emitido.is_demo && " Es de prueba, sin valor real."}{emitido.pdf_url && <> <a href={emitido.pdf_url} target="_blank" rel="noreferrer" className="underline underline-offset-4">Abrir el PDF para imprimir</a></>}</p>}
             </div>
@@ -73,9 +82,10 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
         </Aviso></div>
       )}
       {recien && numero === "si" && !externo && !conDocumento && <div className="mb-6"><Aviso><strong className="font-semibold">La venta quedó registrada, pero no se guardó el número del comprobante.</strong> Escríbelo en «Comprobante de otro sistema», en esta misma página.</Aviso></div>}
+      {pagadaDespues && v.pending_document && ajustes && <div className="mb-6"><Aviso tipo="info"><strong className="font-semibold">Ya está pagada: falta emitir la {TIPOS[v.pending_document].toLowerCase()}.</strong> Hazlo en «Comprobante electrónico», en esta misma página.</Aviso></div>}
       <Encabezado titulo={v.code} volver={{ href: "/dashboard/ventas", texto: "Ventas" }} descripcion={`${fechaHora(v.created_at)}, ${v.created_by_email ?? "cuenta eliminada"}`}>
         {vigente && <Whatsapp telefono={v.customer_data?.phone} pais={empresa.country} archivo={{ url: `/dashboard/ventas/${id}/nota`, nombre: `${v.code}.pdf` }}
-          texto={mensajeVenta({ empresa: empresa.name, venta: v, lineas, vence: deuda?.due_on, debe: deuda ? (deuda.canceled_at ? 0 : deuda.balance) : v.credit - v.returned_credit, comprobante })}>Enviar por WhatsApp</Whatsapp>}
+          texto={mensajeVenta({ empresa: empresa.name, venta: v, lineas, vence: deuda?.due_on, debe: deuda ? (deuda.canceled_at ? 0 : deuda.balance) : v.credit - v.returned_credit, comprobante, link: url })}>{url ? "Enviar link por WhatsApp" : "Enviar por WhatsApp"}</Whatsapp>}
         <a href={`/dashboard/ventas/${id}/ticket`} target="_blank" className={estiloBoton("secundario")}>Ticket 80 mm</a>
         <a href={`/dashboard/ventas/${id}/nota`} className={estiloBoton("secundario")}>Nota de venta PDF</a>
         {puedeEscribir && !recien && <BotonEnlace href="/dashboard/ventas/nueva" variante="secundario">Nueva venta</BotonEnlace>}
@@ -130,6 +140,7 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
           <Panel titulo="Cliente"><div className="p-5">{v.customer_id ? <><Link href={`/dashboard/clientes/${v.customer_id}`} className="font-semibold hover:text-rojo">{v.customer_name}</Link><span className="block text-sm text-gris">{[v.customer_data?.tax_id, v.customer_data?.phone].filter(Boolean).join(" · ")}</span></> : <p className="text-gris">Venta sin cliente.</p>}
             {v.quote_id && apps.includes("cotizaciones") && <Link href={`/dashboard/cotizaciones/${v.quote_id}`} className="mt-3 inline-block text-sm text-rojo underline underline-offset-4">Ver la cotización</Link>}</div></Panel>
           <Panel titulo="Pago">
+            {vigente && <p className={`px-5 pt-5 font-semibold ${COBROS[v.collection].clase}`}>{COBROS[v.collection].texto}</p>}
             <dl className="space-y-2 p-5 tabular-nums">
               {pagos.map((p) => <div key={p.id} className="flex justify-between gap-4"><dt>{METODOS[p.method]}{p.reference && <span className="block text-sm text-gris">{p.reference}</span>}</dt><dd className="whitespace-nowrap">{dinero(p.amount, v.currency)}</dd></div>)}
               {v.credit > 0 && <div className="flex justify-between gap-4 text-ambar"><dt>Al crédito</dt><dd className="whitespace-nowrap">{dinero(v.credit, v.currency)}</dd></div>}
@@ -137,6 +148,9 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
             </dl>
             {deuda?.canceled_at && vigente && <p className="border-t border-borde px-5 py-4 text-sm"><Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">La deuda se cerró</Link>: ya no se cobra.</p>}
             {deuda && !deuda.canceled_at && vigente && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
+            {cobrable && <CobroVenta venta={id} hoy={fechaEn(empresa.country)} vence={fechaEn(empresa.country, 7)} escribe={puedeEscribir} emite={Boolean(ajustes) && !conDocumento && !externo && devuelto === "nada"} documento={v.pending_document}
+              link={link && { id: link.id, url: urlDePago(link.token), state: link.state, parte: link.amount === deuda.balance ? null : dinero(link.amount, v.currency) }} />}
+            {pagadaDespues && !ajustes && empresa.country === "PE" && <p className="border-t border-borde px-5 py-4 text-sm text-gris">Si haces su boleta o factura en otro sistema, anota abajo el número.</p>}
           </Panel>
           {(factura || documentos.length > 0) && <PanelComprobantes venta={id} vigente={vigente} ajustes={ajustes} documentos={documentos} externo={Boolean(externo)} devuelto={devuelto} escribe={puedeEscribir && factura} gestiona={puedeGestionar && factura} />}
           {(externo || (vigente && puedeEscribir && !conDocumento)) && <PanelExterno venta={id} numero={externo} pais={empresa.country} edita={vigente && puedeEscribir} configurar={factura && !ajustes && vigente && puedeGestionar && !externo} />}

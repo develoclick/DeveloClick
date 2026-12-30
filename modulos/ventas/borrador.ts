@@ -8,7 +8,7 @@ import type { PagoEntrada, TipoElegido } from "./esquema";
  * recarga o a volver atrás, no se mezcla con otra venta abierta en otra pestaña
  * y desaparece al cerrarla, porque puede llevar datos de un cliente.
  */
-export type DatosVenta = { moneda: string; impuesto: string; tasa: string; incluido: boolean; vence: string; nota: string; metodo: string; modo: "completo" | "partes"; comprobante?: TipoElegido; externo?: string };
+export type DatosVenta = { moneda: string; impuesto: string; tasa: string; incluido: boolean; vence: string; nota: string; metodo: string; modo: "completo" | "partes" | "link"; vale?: string; emitirYa?: boolean; comprobante?: TipoElegido; externo?: string };
 export type Borrador = {
   /** La misma clave en cada reintento: la base no registra dos veces la misma venta. */
   clave: string; reintento: boolean; d: DatosVenta; cliente: ClienteHallado | null; deuda: string | null; nuevo: ClienteNuevo | null;

@@ -1,4 +1,8 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import jsQR from "jsqr";
+import sharp from "sharp";
+import { trazoQr } from "../../modulos/links/qr";
 import { accesibilidad, clienteNuevo, correoNuevo, crearEmpresa, ipNueva, registrar, sql, vigilarConsola } from "./ayuda";
 
 const dia = (d = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(Date.now() + d * 86_400_000);
@@ -21,6 +25,11 @@ async function avisar(p: Page, operacion: string, cuenta?: string) {
   await p.getByLabel("Número de operación").fill(operacion);
   await p.getByLabel("Tu nombre").fill("Clienta de Prueba");
   await p.getByRole("button", { name: "Ya pagué, avisar" }).click();
+}
+/** Lo que leería la cámara de un celular en esa imagen. */
+async function leer(imagen: Buffer) {
+  const { data, info } = await sharp(imagen).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
 }
 const abrir = async (page: Page) => (await page.getByRole("link", { name: "Ver lo que ve tu cliente" }).getAttribute("href"))!;
 
@@ -117,6 +126,71 @@ test("del link al pago confirmado, con un cliente sin cuenta y en celular", asyn
   expect(errores).toEqual([]);
   expect(fallos.filter((x) => !x.includes("404"))).toEqual([]);
   await celular.close();
+});
+
+test("QR del negocio: se lee de una captura, sale en el link y se puede escanear, copiar y guardar", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const texto = "00020101021139320014QR.DE.PRUEBA.PE5802PE5916Negocio de Prueb6304ABCD";
+  await registrar(page, correoNuevo("qr"));
+  await crearEmpresa(page, "Negocio QR");
+  await agregarCuenta(page, "Banco soles", "000-1111111-0-00", "transfer");
+  await agregarCuenta(page, "Yape", "900 000 003");
+  // Como una captura de celular: alta, con fondo de color y el código en medio.
+  const { d, lado } = trazoQr(texto);
+  const captura = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2340"><rect width="1080" height="2340" fill="#6b1f7c"/><g transform="translate(240 800) scale(${600 / lado})"><rect width="${lado}" height="${lado}" fill="#fff"/><path d="${d}"/></g></svg>`)).png().toBuffer();
+  const vacia = await sharp({ create: { width: 300, height: 300, channels: 3, background: "#fff" } }).png().toBuffer();
+  const campo = page.getByLabel("Imagen del QR de Yape");
+  await expect(page.getByLabel("Imagen del QR de Banco soles")).toHaveCount(0);
+  await expect(async () => {
+    await campo.setInputFiles({ name: "x.png", mimeType: "image/png", buffer: vacia });
+    await expect(page.getByText("No encontramos un código QR")).toBeVisible({ timeout: 3000 });
+  }).toPass();
+  await campo.setInputFiles({ name: "yape.png", mimeType: "image/png", buffer: captura });
+  await expect(page.getByText("QR guardado.").first()).toBeVisible();
+  await expect(page.getByRole("img", { name: "Código QR de Yape" })).toBeVisible();
+  expect(await accesibilidad(page)).toEqual([]);
+  await foto(page, "qr-cuentas");
+
+  await page.goto("/dashboard/links/nuevo");
+  await page.getByLabel("Concepto").fill("Alicate");
+  await page.getByLabel("Importe").fill("1027.50");
+  await page.getByRole("button", { name: "Crear link" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Alicate");
+  const url = await abrir(page);
+
+  const pc = await (await browser.newContext({ extraHTTPHeaders: ipNueva(), deviceScaleFactor: 2, permissions: ["clipboard-read", "clipboard-write"] })).newPage(), fallos = vigilarConsola(pc);
+  await pc.goto(url);
+  const qr = pc.getByRole("img", { name: "Código QR de Yape" });
+  await expect(qr).toBeVisible();
+  expect(await leer(await qr.screenshot())).toBe(texto);
+  await expect(pc.getByText(/Escanéalo con tu app y escribe/)).toBeVisible();
+  await pc.getByRole("button", { name: "Copiar monto" }).click();
+  await expect(pc.getByText("Copiado")).toBeVisible();
+  expect(await pc.evaluate(() => navigator.clipboard.readText())).toBe("1027.50");
+  expect(await accesibilidad(pc)).toEqual([]);
+  await foto(pc, "qr-pagar-pc");
+
+  // En celular el código no estorba: se abre si hace falta y se puede guardar.
+  await pc.setViewportSize({ width: 360, height: 740 });
+  await expect(qr).toBeHidden();
+  await foto(pc, "qr-pagar-celular");
+  await pc.getByText("Ver código QR").click();
+  await expect(qr).toBeVisible();
+  const [bajada] = await Promise.all([pc.waitForEvent("download"), pc.getByRole("button", { name: "Guardar QR" }).click()]);
+  expect(await leer(await readFile(await bajada.path()))).toBe(texto);
+  await sinDesborde(pc);
+  expect(await accesibilidad(pc)).toEqual([]);
+  await foto(pc, "qr-pagar-celular-abierto");
+  expect(fallos).toEqual([]);
+
+  await page.goto("/dashboard/links/cuentas");
+  await page.getByRole("button", { name: "Quitar QR" }).click();
+  await expect(page.getByText("QR retirado.").first()).toBeVisible();
+  await pc.reload();
+  await expect(pc.getByText("Ver código QR")).toHaveCount(0);
+  await expect(pc.getByText("900 000 003")).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await sinDesborde(page);
 });
 
 test("el link de una deuda registra el abono, avisa operaciones repetidas y se anula con él", async ({ page, browser }) => {

@@ -18,6 +18,8 @@ import { ESTADOS } from "@/modulos/links/estados";
 import { listaMetodos, METODOS } from "@/modulos/ventas/metodos";
 
 export const metadata: Metadata = { title: "Link de pago" };
+// Confirmar puede emitir el comprobante y esperar a Nubefact más que el límite normal.
+export const maxDuration = 60;
 const enlace = "text-rojo underline underline-offset-4";
 
 export default async function PaginaLink({ params }: { params: Promise<{ id: string }> }) {
@@ -30,6 +32,7 @@ export default async function PaginaLink({ params }: { params: Promise<{ id: str
   const nuevo = avisos.find((a) => a.status === "new");
   const abierto = l.state !== "paid" && l.state !== "canceled";
   const oculto = <input type="hidden" name="id" value={id} />;
+  const conVenta = l.sale_id && apps.includes("ventas");
   const conDeuda = l.receivable_id && apps.includes("cuentas-por-cobrar");
   return (
     <>
@@ -51,7 +54,7 @@ export default async function PaginaLink({ params }: { params: Promise<{ id: str
               {l.paid_on && <div><dt className="text-sm text-gris">Pagó</dt><dd className="mt-0.5">{fechaCorta(l.paid_on)}, {METODOS[l.paid_method!]}{l.paid_reference && <span className="block text-sm text-gris">Operación {l.paid_reference}</span>}</dd></div>}
               {l.confirmed_by_email && <div><dt className="text-sm text-gris">Lo confirmó</dt><dd className="mt-0.5 break-all">{l.confirmed_by_email}</dd></div>}
               <div><dt className="text-sm text-gris">Creado</dt><dd className="mt-0.5">{fechaCorta(l.created_at)}{l.created_by_email && <span className="block text-sm break-all text-gris">{l.created_by_email}</span>}</dd></div>
-              {(l.customer_id || conDeuda) && <div><dt className="text-sm text-gris">Ver también</dt><dd className="mt-0.5 flex gap-4">{l.customer_id && <Link href={`/dashboard/clientes/${l.customer_id}`} className={enlace}>Cliente</Link>}{conDeuda && <Link href={`/dashboard/cobranzas/${l.receivable_id}`} className={enlace}>Deuda</Link>}</dd></div>}
+              {(l.customer_id || conDeuda || conVenta) && <div><dt className="text-sm text-gris">Ver también</dt><dd className="mt-0.5 flex gap-4">{conVenta && <Link href={`/dashboard/ventas/${l.sale_id}`} className={enlace}>Venta</Link>}{l.customer_id && <Link href={`/dashboard/clientes/${l.customer_id}`} className={enlace}>Cliente</Link>}{conDeuda && <Link href={`/dashboard/cobranzas/${l.receivable_id}`} className={enlace}>Deuda</Link>}</dd></div>}
             </dl>
             {l.state === "pending" && <p className="border-t border-borde px-5 py-4 text-sm break-all text-gris">{url} · <a href={url} target="_blank" rel="noopener noreferrer" className={enlace}>Ver lo que ve tu cliente</a></p>}
           </Panel>
@@ -81,7 +84,7 @@ export default async function PaginaLink({ params }: { params: Promise<{ id: str
                   <CampoF name="referencia" etiqueta="Número de operación" opcional maxLength={80} autoComplete="off" defaultValue={nuevo?.reference} />
                   <CampoF name="fecha" type="date" etiqueta="Cuándo llegó" max={hoy} defaultValue={hoy} />
                   <Enviar className="w-full" enviando="Confirmando…">Confirmar pago</Enviar>
-                  <p className="text-sm text-gris">{l.receivable_id ? "También se registra el abono en su deuda." : "¿Te pagó en efectivo? Anula el link y registra la venta para que entre a tu caja."}</p>
+                  <p className="text-sm text-gris">{l.receivable_id ? conVenta ? "La venta pasa a pagada. Si elegiste boleta o factura, se emite ahora." : "También se registra el abono en su deuda." : "¿Te pagó en efectivo? Anula el link y registra la venta para que entre a tu caja."}</p>
                 </Formulario>
               </Panel>
             )}
