@@ -313,6 +313,7 @@ export const MANUAL = {
       ojo("<b>Una venta no se edita.</b> Si te equivocaste, anúlala y registra la correcta. Si solo te devuelven una parte, usa la devolución."),
       s("lista-ventas", "Buscar y exportar ventas"),
       f("ventas-lista", "Busca por número de venta, cliente o boleta, y entre dos fechas."),
+      p("La columna <b>Comprobante</b> dice qué boleta o factura tiene cada venta. Si dice «Falta emitir», la venta ya está pagada y no salió la boleta o factura que elegiste. La descarga a Excel también lo incluye."),
       s("reportes", "Reportes"),
       ruta("Menú", "Ventas", "Reportes"),
       f("reportes", "Resumen, ventas por día y por producto."),

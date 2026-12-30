@@ -6,6 +6,7 @@ import { estiloControl } from "@/componentes/ui/campo";
 import { clases } from "@/lib/clases";
 import { cantidad } from "@/lib/formato";
 import { exigirApp } from "@/lib/sesion";
+import { documentosDeVentas } from "@/modulos/facturacion/datos";
 import { esFecha, listarVentas, POR_PAGINA } from "@/modulos/ventas/datos";
 import { TablaVentas } from "@/modulos/ventas/tabla";
 
@@ -21,6 +22,9 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<Q
   const desde = esFecha(f.desde), hasta = esFecha(f.hasta);
   const pagina = Math.max(1, Math.min(10_000, Number.parseInt(f.pagina ?? "1", 10) || 1));
   const { ventas, total } = await listarVentas(supabase, empresa.id, { q: f.q, ver, desde, hasta }, pagina);
+  const hallados = await documentosDeVentas(supabase, empresa.id, ventas.map((v) => v.id));
+  // Fuera de Perú solo aparece si se anotó alguno.
+  const documentos = empresa.country === "PE" || hallados.size || ventas.some((v) => v.external_document) ? hallados : undefined;
   const filtrada = Boolean(f.q || ver || desde || hasta);
   const enlace = (cambios: Partial<Q>, base = "/dashboard/ventas") => {
     const p = new URLSearchParams();
@@ -48,7 +52,7 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<Q
             </form>
             <nav aria-label="Vistas" className="flex gap-1 overflow-x-auto">{VISTAS.map(([v, t]) => <Link key={v} href={enlace({ ver: v })} aria-current={ver === v ? "page" : undefined} className={clases("flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] whitespace-nowrap", ver === v ? "bg-navy text-white" : "text-gris hover:text-navy")}>{t}</Link>)}</nav>
           </div>
-          {ventas.length ? <TablaVentas ventas={ventas} /> : <Vacio titulo="Sin resultados" texto="Ninguna venta coincide con esta búsqueda."><BotonEnlace href="/dashboard/ventas" variante="secundario">Ver todas</BotonEnlace></Vacio>}
+          {ventas.length ? <TablaVentas ventas={ventas} documentos={documentos} /> : <Vacio titulo="Sin resultados" texto="Ninguna venta coincide con esta búsqueda."><BotonEnlace href="/dashboard/ventas" variante="secundario">Ver todas</BotonEnlace></Vacio>}
           <Paginas pagina={pagina} hayMas={pagina * POR_PAGINA < total} enlace={(p) => enlace({ pagina: String(p) })} />
         </Panel>
       )}

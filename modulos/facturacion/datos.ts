@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CIFRADO_ACTIVO } from "@/lib/cifrado";
 import type { EstadoDocumento, TipoComprobante } from "./comprobante";
+import type { DocumentoBreve } from "./resumen";
 
 /** Sin clave de cifrado y de servicio no se pueden guardar credenciales ni resultados: la función no se ofrece. */
 export const FACTURACION_ACTIVA = CIFRADO_ACTIVO && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -37,6 +38,21 @@ export async function documentosDeVenta(db: SupabaseClient, org: string, venta: 
   const { data, error } = await db.from("electronic_documents").select(DOCUMENTO).eq("org_id", org).eq("sale_id", venta).neq("status", "discarded").order("created_at");
   if (error) throw new Error("No se pudieron leer los comprobantes");
   return data as Documento[];
+}
+
+/** Comprobantes de varias ventas, agrupados por venta. */
+export async function documentosDeVentas(db: SupabaseClient, org: string, ventas: string[]) {
+  const mapa = new Map<string, DocumentoBreve[]>(), partes: string[][] = [];
+  // De 100 en 100: la lista de ids viaja en la dirección.
+  for (let i = 0; i < ventas.length; i += 100) partes.push(ventas.slice(i, i + 100));
+  for (let i = 0; i < partes.length; i += 5) {
+    const lote = await Promise.all(partes.slice(i, i + 5).map((ids) => db.from("electronic_documents").select("id, sale_id, ref_id, type, series, number, is_demo, status, created_at").eq("org_id", org).in("sale_id", ids).neq("status", "discarded")));
+    for (const { data, error } of lote) {
+      if (error) throw new Error("No se pudieron leer los comprobantes");
+      for (const d of data as DocumentoBreve[]) mapa.set(d.sale_id, [...(mapa.get(d.sale_id) ?? []), d]);
+    }
+  }
+  return mapa;
 }
 
 export async function listarDocumentos(db: SupabaseClient, org: string, ver: string, pagina = 1, porPagina = 50) {

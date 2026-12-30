@@ -98,7 +98,7 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
 
   await page.goto("/dashboard/ventas?ver=por-confirmar");
   await expect(page.getByText("Pago por confirmar", { exact: true })).toBeVisible();
-  await foto(page, "vl-lista");
+  await expect(page.getByRole("cell", { name: "Sin comprobante Boleta al confirmar el pago" })).toBeVisible();
   await page.getByRole("link", { name: "V-000001" }).click();
   await page.getByRole("link", { name: "Revisar y confirmar" }).click();
   await page.getByRole("button", { name: "Confirmar pago" }).click();
@@ -169,9 +169,23 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await expect(page.getByText("Pago confirmado.").first()).toBeVisible();
   expect(await emitidos()).toHaveLength(3);
 
+  // La lista dice qué comprobante tiene cada venta, y la descarga también.
+  await empezar(page, "1");
+  await clienteNuevo(page, "Cliente Cuatro");
+  await elegir(page, "Sin comprobante");
+  await boton(page).click();
+  await expect(h1(page)).toHaveText("V-000004");
+  await page.goto("/dashboard/ventas");
+  for (const [v, c] of [["V-000001", "Boleta B001-1"], ["V-000003", "Boleta B001-3"], ["V-000004", "Sin comprobante"]]) await expect(page.getByRole("row").filter({ hasText: v }).getByRole("cell", { name: c, exact: true })).toBeVisible();
+  expect(await accesibilidad(page)).toEqual([]);
+  await foto(page, "vl-lista");
+  expect(await (await page.request.get("/dashboard/ventas/exportar?formato=csv")).text()).toMatch(/V-000001.*Boleta B001-1/);
+
   // En el celular nada se sale.
   await page.setViewportSize({ width: 360, height: 740 });
   for (const r of [venta, "/dashboard/ventas"]) { await page.goto(r); await sinDesborde(page); }
+  await expect(page.getByText("Boleta B001-1").filter({ visible: true })).toBeVisible();
+  await foto(page, "vl-lista-celular");
   await empezar(page, "1");
   await elegir(page, "Cobrar con link");
   await elegir(page, "Boleta");
