@@ -5,11 +5,10 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useSyncExternalStore } from "react";
 import { Boton } from "@/componentes/ui/boton";
-import { evento, GA_ID, META_ID, ventana } from "@/lib/analitica";
+import { CLAVE_PERMISO as CLAVE, evento, GA_ID, META_ID, PERMISO_SI as SI, ventana } from "@/lib/analitica";
 
-const CLAVE = "dc_analitica", CAMBIO = "dc-analitica";
-/** Con Meta la pregunta incluye publicidad: un «sí» dado solo para medir visitas no alcanza, y se vuelve a preguntar. */
-const SI = META_ID ? "todo" : "si", ACTIVA = Boolean(GA_ID || META_ID);
+const CAMBIO = "dc-analitica";
+const ACTIVA = Boolean(GA_ID || META_ID);
 type Permiso = "si" | "no" | "sin-responder" | "servidor";
 
 /** Respaldo cuando el navegador no deja guardar: la respuesta vale para esta visita. */
@@ -71,6 +70,7 @@ export function Analitica() {
 
   useEffect(() => {
     if (!ACTIVA) return;
+    ventana().dc_en_la_web = true;
     ventana()[`ga-disable-${GA_ID}`] = permiso !== "si";
     if (permiso !== "si") ventana().fbq?.("consent", "revoke");
     if (permiso === "no") borrarCookies();
@@ -82,6 +82,7 @@ export function Analitica() {
     document.addEventListener("click", alPulsar, true);
     return () => {
       document.removeEventListener("click", alPulsar, true);
+      ventana().dc_en_la_web = false;
       ventana()[`ga-disable-${GA_ID}`] = true;
       ventana().fbq?.("consent", "revoke");
     };

@@ -23,6 +23,7 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 ## 30 de diciembre: web lista para anuncios
 
 - Botón de WhatsApp en la web pública, con un mensaje distinto según la página, y píxel de Meta con permiso del visitante. Ambos se encienden con variables en Vercel: `NEXT_PUBLIC_WHATSAPP` y `NEXT_PUBLIC_META_PIXEL_ID`.
+- Los anuncios llevan a la web, no a WhatsApp: la variable de WhatsApp queda sin definir. Se mide la cuenta creada (`CompleteRegistration`), que es el resultado que debe buscar la campaña.
 - Los formularios que llegan con `fbclid` y sin UTM se registran como «Facebook o Instagram».
 - **Sin verificar:** la recepción de eventos en una cuenta real de Meta. Las pruebas usan un script vacío.
 

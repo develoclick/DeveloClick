@@ -21,7 +21,7 @@ export default async function Registro({ searchParams }: { searchParams: Promise
       <h1 className="titulo-2">Crea tu cuenta</h1>
       <p className="mt-2 text-gris">{DIAS_PRUEBA} días de prueba, sin tarjeta.</p>
       <div className="mt-8">
-        <Formulario accion={registrarse} ocultarAlTerminar>
+        <Formulario accion={registrarse} ocultarAlTerminar esRegistro>
           <input type="hidden" name="siguiente" value={siguiente} />
           <CampoF name="correo" type="email" etiqueta="Correo de trabajo" icono={<Mail aria-hidden className="size-[1.125rem]" strokeWidth={1.7} />} placeholder="nombre@empresa.com" autoComplete="email" />
           <CampoClave etiqueta="Contraseña" ayuda="Al menos 10 caracteres." autoComplete="new-password" />

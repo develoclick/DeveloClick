@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { accesibilidad, ipNueva, sql, vigilarConsola } from "./ayuda";
+import { accesibilidad, correoNuevo, ipNueva, sql, vigilarConsola } from "./ayuda";
 
 test("todas las URL del sitemap: 200, título, descripción, canónica, un h1, sin desborde ni enlaces rotos", async ({ page, baseURL }) => {
   test.setTimeout(90_000);
@@ -150,6 +150,19 @@ test.describe("Medición de Google y Meta", () => {
     await expect.poll(apagado).toBe(true);
     expect(await eventos()).toContain("ir_a_registro");
     expect((await cola()).slice(-2)).toEqual(["trackCustom IrARegistro", "consent revoke"]);
+
+    // Crear la cuenta se cuenta una vez, sin el correo, y se vuelve a apagar.
+    await page.setExtraHTTPHeaders(ipNueva()); // el registro se limita por conexión
+    const correo = correoNuevo("anuncio");
+    await page.getByLabel("Correo de trabajo").fill(correo);
+    await page.getByLabel("Contraseña").fill("clave-de-prueba-1");
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.getByText("Te enviamos un enlace").first()).toBeVisible();
+    await expect.poll(async () => (await cola()).slice(-3)).toEqual(["consent grant", "track CompleteRegistration", "consent revoke"]);
+    expect((await cola()).filter((x) => x.includes("CompleteRegistration"))).toHaveLength(1);
+    expect(await eventos()).toContain("sign_up");
+    expect(await page.evaluate(() => JSON.stringify([(window as unknown as { fbq: { queue: unknown } }).fbq.queue, (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((a) => [...a])]))).not.toContain(correo);
+    await expect.poll(apagado).toBe(true);
 
     // Quien solo aceptó medir visitas vuelve a responder antes de que entre Meta.
     await page.evaluate(() => localStorage.setItem("dc_analitica", "si"));
