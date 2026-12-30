@@ -1,9 +1,10 @@
 import "server-only";
 import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
-import { cantidad, dinero, fechaHora, fechaLarga, precioUnitario } from "@/lib/formato";
+import { cantidad, dinero, fechaHora, precioUnitario } from "@/lib/formato";
 import type { Emisor } from "@/modulos/cotizaciones/datos";
 import { herramientasTexto } from "@/modulos/documentos/pdf";
 import { PAISES } from "@/modulos/organizacion/paises";
+import { nombreSaldo } from "./cobro";
 import type { LineaVenta, Pago, Venta } from "./datos";
 import { METODOS } from "./metodos";
 
@@ -59,7 +60,7 @@ export async function crearTicket(v: Venta, lineas: LineaVenta[], pagos: Pago[],
   fila("TOTAL", dinero(v.total, v.currency), negrita, 12);
   y += 2;
   for (const p of pagos) fila(METODOS[p.method], dinero(p.amount, v.currency));
-  if (v.credit > 0) fila(vence ? `Al crédito, vence el ${fechaLarga(vence)}` : "Al crédito", dinero(v.credit, v.currency));
+  if (v.credit > 0) fila(nombreSaldo(v.collection, vence), dinero(v.credit, v.currency));
   if (v.returned_total > 0) fila("Devuelto después", dinero(-v.returned_total, v.currency));
   raya();
   centrado("Nota de venta. No es un comprobante de pago ni reemplaza a la boleta o factura.", normal, 7.5);

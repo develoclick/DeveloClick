@@ -71,6 +71,10 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   const venta = page.url().split("?")[0];
   await expect(page.getByText("Esperando pago", { exact: true })).toBeVisible();
   await expect(page.getByText("Al confirmar el pago se emite la boleta.")).toBeVisible();
+  // Espera un pago: no es un crédito que se le dio al cliente.
+  await expect(page.getByText("Por cobrar con link", { exact: true })).toBeVisible();
+  await expect(page.getByText("Al crédito", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Registrar abono" })).toHaveCount(0);
   expect(await emitidos()).toEqual([]);
   expect((await sql<{ s: number }>("select stock::float s from public.products where org_id = $1", [org]))[0].s).toBe(88);
   const url = (await page.getByRole("link", { name: "Ver lo que ve tu cliente" }).getAttribute("href"))!;
@@ -101,6 +105,7 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   expect(await emitidos()).toMatchObject([{ tipo_de_comprobante: 2, total: "59.80", medio_de_pago: "" }]);
   await page.getByRole("link", { name: "Venta", exact: true }).click();
   await expect(page.getByText("Pagada", { exact: true })).toBeVisible();
+  await expect(page.getByText("Pagado después", { exact: true })).toBeVisible();
   await expect(page.getByText("Aceptado por SUNAT")).toBeVisible();
   await foto(page, "vl-pagada");
   await p.reload();

@@ -47,7 +47,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
       {r.totals.length === 0 ? <Panel><Vacio titulo="Sin ventas en estas fechas" texto="Elige otro rango o registra una venta."><BotonEnlace href="/dashboard/ventas/nueva">Registrar venta</BotonEnlace></Vacio></Panel> : (
         <div className="space-y-6">
           <dl className={clases("grid overflow-hidden rounded-panel border border-borde bg-white", m ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3")}>
-            {[["Vendido", porMoneda(r.totals, dinero)], ["Ventas", cantidad(r.totals.reduce((t, x) => t + x.sales, 0))], ["Vendido al crédito", porMoneda(r.totals.filter((x) => x.credit > 0).map((x) => ({ currency: x.currency, total: x.credit })), dinero)],
+            {[["Vendido", porMoneda(r.totals, dinero)], ["Ventas", cantidad(r.totals.reduce((t, x) => t + x.sales, 0))], ["No cobrado al vender", porMoneda(r.totals.filter((x) => x.credit > 0).map((x) => ({ currency: x.currency, total: x.credit })), dinero)],
               ...(m ? [["Ganancia bruta", m.cost > 0 ? dinero(m.net - m.cost, empresa.currency) : "—"]] : [])].map(([t, v], i) => <div key={t} className={`px-5 py-4 ${i ? "border-t border-borde sm:border-t-0 sm:border-l" : ""}`}><dt className="text-sm text-gris">{t}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{v}</dd></div>)}
           </dl>
           {m && <p className="text-sm text-gris">La ganancia bruta es la venta sin impuesto menos el costo del producto el día que se vendió. Solo cuenta productos de tu inventario con costo registrado, en {empresa.currency}.</p>}
@@ -57,7 +57,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
             <Tabla titulo="Por cliente" columnas={["Cliente", "Ventas", "Total"]} filas={r.customers.map((x) => [x.customer_id ? <Link key="c" href={`/dashboard/clientes/${x.customer_id}`} className="hover:text-rojo">{x.name}</Link> : x.name, cantidad(x.sales), dinero(x.total, x.currency)])} />
             <div className="space-y-6">
               <Tabla titulo="Por vendedor" columnas={["Vendedor", "Ventas", "Total"]} filas={r.sellers.map((x) => [<span key="v" className="break-all">{x.name}</span>, cantidad(x.sales), dinero(x.total, x.currency)])} />
-              <Tabla titulo="Cómo te pagaron" columnas={["Método", "Recibido al vender"]} vacio="Todo se vendió al crédito." filas={r.methods.map((x) => [METODOS[x.method], dinero(x.total, x.currency)])} />
+              <Tabla titulo="Cómo te pagaron" columnas={["Método", "Recibido al vender"]} vacio="Nada se cobró al momento de vender." filas={r.methods.map((x) => [METODOS[x.method], dinero(x.total, x.currency)])} />
             </div>
           </div>
         </div>

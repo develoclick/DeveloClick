@@ -38,7 +38,7 @@ export const esFecha = (f?: string) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) && !N
 function consulta(db: SupabaseClient, org: string, f: FiltrosVenta) {
   let c = db.from("sale_list").select(FILA, { count: "exact" }).eq("org_id", org);
   if (f.ver === "anuladas") c = c.eq("status", "voided");
-  else if (f.ver === "credito") c = c.eq("status", "completed").gt("credit", 0);
+  else if (f.ver === "credito") c = c.eq("status", "completed").gt("credit", 0).not("collection", "in", "(waiting,reported)");
   else if (f.ver === "esperando") c = c.gt("credit", 0).eq("collection", "waiting");
   else if (f.ver === "por-confirmar") c = c.gt("credit", 0).eq("collection", "reported");
   if (f.cliente && esId(f.cliente)) c = c.eq("customer_id", f.cliente);

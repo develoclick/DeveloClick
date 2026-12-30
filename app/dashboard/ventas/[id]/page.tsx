@@ -20,7 +20,7 @@ import { numeroDe, PanelComprobantes } from "@/modulos/facturacion/panel";
 import { CobroVenta } from "@/modulos/links/cobro-venta";
 import { linkDeDeuda, urlDePago } from "@/modulos/links/datos";
 import { anularVenta } from "@/modulos/ventas/acciones";
-import { COBROS } from "@/modulos/ventas/cobro";
+import { COBROS, esperaLink, nombreSaldo } from "@/modulos/ventas/cobro";
 import { devolucionesDe, leerVenta } from "@/modulos/ventas/datos";
 import { FormularioDevolucion } from "@/modulos/ventas/devolucion";
 import { PanelExterno } from "@/modulos/ventas/externo";
@@ -143,11 +143,11 @@ export default async function PaginaVenta({ params, searchParams }: { params: Pr
             {vigente && <p className={`px-5 pt-5 font-semibold ${COBROS[v.collection].clase}`}>{COBROS[v.collection].texto}</p>}
             <dl className="space-y-2 p-5 tabular-nums">
               {pagos.map((p) => <div key={p.id} className="flex justify-between gap-4"><dt>{METODOS[p.method]}{p.reference && <span className="block text-sm text-gris">{p.reference}</span>}</dt><dd className="whitespace-nowrap">{dinero(p.amount, v.currency)}</dd></div>)}
-              {v.credit > 0 && <div className="flex justify-between gap-4 text-ambar"><dt>Al crédito</dt><dd className="whitespace-nowrap">{dinero(v.credit, v.currency)}</dd></div>}
+              {v.credit > 0 && <div className={`flex justify-between gap-4 ${v.collection === "paid" ? "" : "text-ambar"}`}><dt>{nombreSaldo(v.collection)}</dt><dd className="whitespace-nowrap">{dinero(v.credit, v.currency)}</dd></div>}
               {!pagos.length && v.credit === 0 && <p className="text-gris">Sin importe por cobrar.</p>}
             </dl>
             {deuda?.canceled_at && vigente && <p className="border-t border-borde px-5 py-4 text-sm"><Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">La deuda se cerró</Link>: ya no se cobra.</p>}
-            {deuda && !deuda.canceled_at && vigente && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
+            {deuda && !deuda.canceled_at && vigente && !esperaLink(v.collection) && <p className="border-t border-borde px-5 py-4 text-sm">{deuda.balance > 0 ? <>Falta pagar {dinero(deuda.balance, v.currency)}, hasta el {fechaLarga(deuda.due_on)}. </> : "Ya terminó de pagar. "}<Link href={`/dashboard/cobranzas/${deuda.id}`} className="text-rojo underline underline-offset-4">{deuda.balance > 0 ? "Registrar abono" : "Ver los abonos"}</Link></p>}
             {cobrable && <CobroVenta venta={id} hoy={fechaEn(empresa.country)} vence={fechaEn(empresa.country, 7)} escribe={puedeEscribir} emite={Boolean(ajustes) && !conDocumento && !externo && devuelto === "nada"} documento={v.pending_document}
               link={link && { id: link.id, url: urlDePago(link.token), state: link.state, parte: link.amount === deuda.balance ? null : dinero(link.amount, v.currency) }} />}
             {pagadaDespues && !ajustes && empresa.country === "PE" && <p className="border-t border-borde px-5 py-4 text-sm text-gris">Si haces su boleta o factura en otro sistema, anota abajo el número.</p>}
