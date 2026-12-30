@@ -47,7 +47,7 @@ export default async function Organizacion() {
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
         {rol === "owner" ? (
           <Panel titulo="Eliminar la cuenta">
-            <div className="p-5"><p className="mb-4 text-gris">Cierra {empresa.name} en DeveloClick. Tienes 30 días para arrepentirte antes de que borremos los datos.</p><BotonEnlace variante="secundario" href="/dashboard/organizacion/eliminar">Eliminar mi cuenta</BotonEnlace></div>
+            <div className="p-5"><p className="mb-4 text-gris">Si ya no necesitas DeveloClick, puedes cerrar la cuenta de {empresa.name}. Guardaremos tus datos durante 30 días por si decides volver.</p><BotonEnlace variante="secundario" href="/dashboard/organizacion/eliminar">Eliminar mi cuenta</BotonEnlace></div>
           </Panel>
         ) : (
           <Panel titulo="Salir de esta empresa">

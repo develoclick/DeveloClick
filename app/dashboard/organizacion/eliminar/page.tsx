@@ -28,7 +28,7 @@ export default async function Eliminar() {
   const otros = (equipo.count ?? 1) - 1, descargas = DESCARGAS.filter(([app]) => apps.includes(app));
   return (
     <>
-      <Encabezado titulo="Eliminar la cuenta" volver={{ href: "/dashboard/organizacion", texto: "Empresa" }} descripcion={`Vas a cerrar ${empresa.name}. Léelo antes de confirmar.`} />
+      <Encabezado titulo="Eliminar la cuenta" volver={{ href: "/dashboard/organizacion", texto: "Empresa" }} descripcion={`Antes de cerrar la cuenta de ${empresa.name}, revisa qué pasará con tus datos.`} />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="space-y-6">
           <Panel titulo="Qué pasa al cerrarla">
