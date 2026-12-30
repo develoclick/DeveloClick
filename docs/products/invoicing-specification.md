@@ -54,6 +54,36 @@ RUTA y TOKEN se cifran con AES-256-GCM atados a la empresa. Ningún usuario pued
 - [ ] Nota de crédito y baja de boleta y de factura.
 - [ ] Que el QR traiga los campos en el orden que esperamos.
 
+## Reglas de SUNAT desde el 1 de enero de 2027
+
+Revisadas el 29/12/2026 en el blog de Nubefact (RS 000048-2026 y 000143-2026/SUNAT), no en la tabla oficial.
+
+| Regla | DeveloClick |
+| --- | --- |
+| Nota de crédito: un solo comprobante y sin superar su monto (3261, 3286, 3503) | Cumple: una nota por comprobante, por el mismo total |
+| Tasa de IGV válida (2993) | Se comprueba antes de emitir: 18 %, o 10.5 % en 2026 y 15 % desde 2027 |
+| Nombre del cliente en el resumen de boletas (2022) | Mínimo 3 letras; sin cliente va «CLIENTE VARIOS» |
+| DNI en boletas (Ley 32123) | Se avisa si no tiene 8 dígitos; antes la boleta salía sin documento |
+| Código de producto SUNAT (3496) | No se envía. Postergado a 2028 |
+| Tasa e IGV gratuito en el resumen diario | Lo arma Nubefact |
+
+La tasa especial vence el 31/12/2027: revisar `tasasValidas` antes de 2028.
+
+## Consulta diaria
+
+`vercel.json` llama cada día a `/api/tareas/comprobantes` (13:00 UTC, 8:00 en Lima; en el plan Hobby de Vercel puede correr dentro de esa hora). Exige `CRON_SECRET`.
+
+- Toma los comprobantes sin confirmar, enviados o con baja en trámite, de los últimos 60 días. `claim_documents` los marca al tomarlos: dos corridas a la vez no se repiten.
+- Solo consulta. Nunca emite ni reenvía: lo que Nubefact no tiene queda «Sin confirmar».
+- Deja de empezar consultas a los 25 segundos. Lo que no alcance sigue al día siguiente, primero lo más antiguo sin revisar.
+- Rechazo real o baja no aceptada: correo a los propietarios (con Resend) y aviso en el inicio.
+
+## Reporte para el contador
+
+`/dashboard/ventas/contador`, un Excel por mes. Comprobantes por fecha de emisión, compras por fecha de compra. Suma lo aceptado, lo enviado y lo que tiene la baja en trámite; las notas de crédito restan; lo anulado, rechazado o sin confirmar va en cero. Los de prueba no cuentan. No es un formato de SUNAT.
+
+- [ ] Que un contador diga si las columnas le bastan.
+
 ## Por confirmar con un contador
 
 - [ ] Desde qué importe una boleta exige documento (usamos S/ 700).

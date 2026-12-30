@@ -1,5 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { fechaEn } from "@/lib/cotizacion";
 import { mensajeDe } from "@/lib/errores";
 import type { exigirApp } from "@/lib/sesion";
 import type { Estado } from "@/lib/validacion/comun";
@@ -71,7 +72,7 @@ export async function emitirVenta(c: Contexto, venta: string, tipo: 1 | 2 | 3, m
   if (tipo !== 3) {
     // Antes de gastar un número, se comprueba lo que SUNAT va a exigir.
     const v = await facturable(c, venta, true);
-    const no = typeof v === "string" ? v : impedimento(tipo, v);
+    const no = typeof v === "string" ? v : impedimento(tipo, v, fechaEn(c.empresa.country));
     if (no) return { ok: false, mensaje: no };
   }
   const { data, error } = await c.supabase.rpc("reserve_document", { p_org: c.empresa.id, p_sale: venta, p_type: tipo, p_reason: motivo ?? null, p_delivered: entregado });

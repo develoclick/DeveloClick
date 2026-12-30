@@ -40,6 +40,13 @@ export async function documentosDeVenta(db: SupabaseClient, org: string, venta: 
   return data as Documento[];
 }
 
+/** Lo que no salió y lo que lleva más de tres días sin respuesta. */
+export async function comprobantesPorAtender(db: SupabaseClient, org: string) {
+  const { data, error } = await db.rpc("documents_attention", { p_org: org });
+  if (error) throw new Error("No se pudieron leer los comprobantes");
+  return data as { failed: number; waiting: number };
+}
+
 /** Comprobantes de varias ventas, agrupados por venta. */
 export async function documentosDeVentas(db: SupabaseClient, org: string, ventas: string[]) {
   const mapa = new Map<string, DocumentoBreve[]>(), partes: string[][] = [];

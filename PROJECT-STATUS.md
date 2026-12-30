@@ -20,6 +20,13 @@ Actualizado: 28 de diciembre de 2026. La versión 2.0 está en `main`. Ventas, C
 | — Mejoras de la auditoría, etapa 1 | Hechas y probadas con emulador: buscador, venta sin internet, celular, señal de carga. Pendientes: medir la región nueva tras desplegar y las copias de seguridad |
 | 10. Lanzamiento | Pruebas listas; lanzamiento pendiente |
 
+## 29 de diciembre: consulta diaria a SUNAT y reporte para el contador
+
+- Tarea diaria que consulta los comprobantes sin respuesta, avisa al dueño de los rechazos y los muestra en el inicio. Migración `20270106000001_consulta_diaria_y_contador`: agrega una columna, un índice y tres funciones; no cambia datos.
+- Excel mensual con ventas, notas de crédito, compras y lo que falta resolver.
+- Avisos antes de emitir por las reglas de SUNAT de 2027.
+- **Sin verificar:** la tarea corriendo en Vercel, un rechazo real de SUNAT y la opinión de un contador sobre el Excel.
+
 ## 29 de diciembre: el comprobante espera al pago
 
 - Una venta hecha con «Cobrar con link» no emite boleta ni factura hasta que el pago esté confirmado. Excepción: el dueño o un administrador confirma que ya entregó, y queda registrado. Migración `20270104000001_comprobante_tras_el_pago`.

@@ -38,7 +38,7 @@ const RESPALDO = [
   { t: "Cada empresa, separada", d: "La separación se aplica en la base de datos. Solo entra quien tú invitas, con el acceso que le des." },
   { t: "Todo queda registrado", d: "Cada movimiento guarda fecha y responsable. Lo que se anula conserva su motivo." },
   { t: "Tus datos salen contigo", d: "Exportas a Excel o CSV cuando quieras, sin pedir permiso." },
-  ...(FACTURA_ELECTRONICA ? [{ t: "Boletas y facturas de SUNAT", d: "Las emites desde la venta con tu propia cuenta de Nubefact, que se contrata aparte." }] : []),
+  ...(FACTURA_ELECTRONICA ? [{ t: "Boletas y facturas de SUNAT", d: "Las emites desde la venta con tu propia cuenta de Nubefact, que se contrata aparte. Cada mañana preguntamos a SUNAT por las que faltan." }, { t: "Tu contador recibe el mes ordenado", d: "Un Excel con comprobantes, notas de crédito y compras, y lo que falta resolver antes de declarar." }] : []),
   ...(PAGOS_ACTIVOS ? [{ t: "Pago con Mercado Pago", d: "La suscripción se paga en su plataforma. No vemos ni guardamos tu tarjeta." }] : []),
   { t: "Decimos los límites", d: "Cada aplicación publica lo que no hace. Si no te conviene, lo sabrás antes de pagar." },
 ];

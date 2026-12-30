@@ -62,4 +62,4 @@ No se renueva solo ni emite comprobante: eso se hace por fuera.
 
 ## Avisos de vencimiento
 
-`vercel.json` llama cada día a `/api/tareas/avisos` (14:00 UTC, 9:00 en Lima). Escribe a los propietarios hasta 3 días antes y hasta 3 días después del fin de la prueba o del plan manual, una vez cada uno. Exige `CRON_SECRET`, Resend y la clave de servicio; sin ellos no envía nada. El panel también avisa durante la última semana.
+`vercel.json` llama cada día a `/api/tareas/avisos` (14:00 UTC, 9:00 en Lima). Escribe a los propietarios hasta 3 días antes y hasta 3 días después del fin de la prueba o del plan manual, una vez cada uno. Exige `CRON_SECRET`, Resend y la clave de servicio; sin ellos no envía nada. El panel también avisa durante la última semana. La otra tarea diaria consulta comprobantes: ver `docs/products/invoicing-specification.md`.

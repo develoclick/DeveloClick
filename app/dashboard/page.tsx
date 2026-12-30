@@ -8,6 +8,7 @@ import { listarDeudas, resumenDeudas } from "@/modulos/cobranzas/datos";
 import { TablaDeudas } from "@/modulos/cobranzas/tabla";
 import { listarCotizaciones, resumenCotizaciones } from "@/modulos/cotizaciones/datos";
 import { TablaCotizaciones } from "@/modulos/cotizaciones/tabla";
+import { comprobantesPorAtender, FACTURACION_ACTIVA } from "@/modulos/facturacion/datos";
 import { listarMovimientos, listarProductos, resumen } from "@/modulos/inventario/datos";
 import { resumenLinks } from "@/modulos/links/datos";
 import { listarVentas, porMoneda, reporteVentas } from "@/modulos/ventas/datos";
@@ -125,12 +126,13 @@ export default async function Inicio() {
       </>
     );
   }
-  const [inv, cot, ven, deu, lin] = await Promise.all([
+  const [inv, cot, ven, deu, lin, fac] = await Promise.all([
     conInventario ? resumen(c.supabase, c.empresa.id) : null,
     conCotizaciones ? resumenCotizaciones(c.supabase, c.empresa.id) : null,
     conVentas ? listarVentas(c.supabase, c.empresa.id, {}, 1, 5) : null,
     conCobranzas ? resumenDeudas(c.supabase, c.empresa.id) : null,
     c.apps.includes("links-de-pago") ? resumenLinks(c.supabase, c.empresa.id) : null,
+    conVentas && c.empresa.country === "PE" && FACTURACION_ACTIVA ? comprobantesPorAtender(c.supabase, c.empresa.id) : null,
   ]);
   const vacio = !inv?.products && !cot?.total && !ven?.total && !deu?.total;
   const pasos = [
@@ -145,6 +147,8 @@ export default async function Inicio() {
   const varios = (n: number, uno: string, muchos: string) => (n === 1 ? uno : `${cantidad(n)} ${muchos}`);
   const pendientes = [
     lin && lin.reported > 0 && { t: varios(lin.reported, "Un cliente avisó que pagó un link", "pagos de links por confirmar"), d: "Mira si el dinero llegó y confírmalo.", href: "/dashboard/links?ver=reported", b: "Comprobar" },
+    fac && fac.failed > 0 && { t: varios(fac.failed, "Un comprobante no fue aceptado", "comprobantes no fueron aceptados"), d: "Todavía no valen. Abre cada uno, lee el motivo y emítelo de nuevo.", href: "/dashboard/ventas/comprobantes?ver=pendientes", b: "Resolver" },
+    fac && fac.waiting > 0 && { t: varios(fac.waiting, "Un comprobante lleva más de 3 días sin respuesta", "comprobantes llevan más de 3 días sin respuesta"), d: "Lo consultamos cada mañana. Revísalo también en tu panel de Nubefact.", href: "/dashboard/ventas/comprobantes?ver=pendientes", b: "Revisar" },
     deu && deu.contact_today > 0 && { t: varios(deu.contact_today, "Quedaste en llamar a un cliente", "clientes a los que quedaste en llamar"), d: "Para cobrar lo que te deben.", href: "/dashboard/cobranzas?ver=llamar", b: "Ver a quién" },
     deu && deu.overdue > 0 && { t: varios(deu.overdue, "Una deuda vencida", "deudas vencidas"), d: `Te deben ${porMoneda(deu.amounts.filter((a) => a.overdue > 0).map((a) => ({ currency: a.currency, total: a.overdue })), dinero)}. Empieza por la más atrasada.`, href: "/dashboard/cobranzas?ver=vencidas", b: "Cobrar" },
     cot && cot.follow_up > 0 && { t: varios(cot.follow_up, "Una cotización por retomar", "cotizaciones por retomar"), d: "Ya toca preguntar si la aceptan.", href: "/dashboard/cotizaciones?ver=seguimiento", b: "Dar seguimiento" },
@@ -166,7 +170,7 @@ export default async function Inicio() {
           <Panel titulo="Para atender hoy">
             {pendientes.length === 0 ? <p className="px-5 py-6 text-gris">Nada urgente: sin deudas vencidas, cotizaciones por retomar ni productos por reponer.</p> : (
               <ul>{pendientes.map((x) => (
-                <li key={x.href} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-borde px-5 py-4 last:border-0">
+                <li key={x.t} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-borde px-5 py-4 last:border-0">
                   <div className="min-w-0 flex-1 basis-60"><p className="font-medium">{x.t}</p><p className="mt-0.5 text-[0.9375rem] text-gris">{x.d}</p></div>
                   <BotonEnlace href={x.href} variante="secundario">{x.b}</BotonEnlace>
                 </li>

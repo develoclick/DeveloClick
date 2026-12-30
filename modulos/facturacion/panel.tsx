@@ -43,6 +43,7 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
               {d.message && <p className="mt-1 text-sm break-words text-gris">{d.message}</p>}
             </div>
             {enlaces.some(([k]) => d[k]) && <p className="flex flex-wrap gap-x-4 text-sm">{enlaces.map(([k, t]) => d[k] && <a key={k} href={d[k]} target="_blank" rel="noreferrer" className="text-rojo underline underline-offset-4">{t}</a>)}</p>}
+            {["sent", "voiding"].includes(d.status) && <p className="text-sm text-gris">Lo consultamos solos cada mañana. También puedes hacerlo ahora.</p>}
             {escribe && ["pending", "error", "sent", "voiding"].includes(d.status) && (
               <Formulario accion={actualizarDocumento}><input type="hidden" name="id" value={d.id} /><Enviar variante="secundario" enviando="Consultando…">{d.status === "pending" || d.status === "error" ? "Reintentar" : "Consultar estado"}</Enviar></Formulario>
             )}

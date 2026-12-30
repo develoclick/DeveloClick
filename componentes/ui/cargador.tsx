@@ -17,7 +17,7 @@ const ESPERA = 150;
 /** Por si la navegación no cambia la dirección: nunca se queda puesto. */
 const LIMITE = 12_000;
 /** Enlaces que descargan o abren un documento: la página no cambia. */
-const DOCUMENTO = /\/(exportar|nota|pdf|ticket)$|\.\w+$/;
+const DOCUMENTO = /\/(exportar|descargar|nota|pdf|ticket)$|\.\w+$/;
 
 /** Muestra el logo mientras se abre otra página, se cambia un filtro o se busca en una lista. */
 export function Cargador() {

@@ -71,14 +71,25 @@ describe("antes de emitir", () => {
     for (const r of ["20600695772", "2060069577", "99600695771", "", "abcdefghijk"]) expect(rucValido(r)).toBe(false);
   });
   it("factura pide RUC y dirección; boleta pide documento desde S/ 700", () => {
-    expect(impedimento(1, oficial)).toBeNull();
-    expect(impedimento(1, { ...oficial, cliente: { ...cliente, tax_id: "41920371" } })).toContain("RUC");
-    expect(impedimento(1, { ...oficial, cliente: { ...cliente, address: null } })).toContain("dirección");
-    expect(impedimento(1, { ...oficial, cliente: null })).toContain("RUC");
-    expect(impedimento(2, { ...oficial, cliente: null })).toContain("700");
-    expect(impedimento(2, { ...oficial, cliente: null, total: 699.99 })).toBeNull();
-    expect(impedimento(2, { ...oficial, cliente: { ...cliente, tax_id: "41920371" } })).toBeNull();
-    expect(impedimento(2, { ...oficial, lineas: [linea({ total: 0 })] })).toContain("cero");
+    expect(impedimento(1, oficial, "2026-12-29")).toBeNull();
+    expect(impedimento(1, { ...oficial, cliente: { ...cliente, tax_id: "41920371" } }, "2026-12-29")).toContain("RUC");
+    expect(impedimento(1, { ...oficial, cliente: { ...cliente, address: null } }, "2026-12-29")).toContain("dirección");
+    expect(impedimento(1, { ...oficial, cliente: null }, "2026-12-29")).toContain("RUC");
+    expect(impedimento(2, { ...oficial, cliente: null }, "2026-12-29")).toContain("700");
+    expect(impedimento(2, { ...oficial, cliente: null, total: 699.99 }, "2026-12-29")).toBeNull();
+    expect(impedimento(2, { ...oficial, cliente: { ...cliente, tax_id: "41920371" } }, "2026-12-29")).toBeNull();
+    expect(impedimento(2, { ...oficial, lineas: [linea({ total: 0 })] }, "2026-12-29")).toContain("cero");
+  });
+
+  it("desde 2027: tasa vigente, DNI bien escrito y nombre completo", () => {
+    const no = (o: object, hoy = "2027-01-01", c: object = {}) => impedimento(2, { ...oficial, total: 100, cliente: { ...cliente, tax_id: null, ...c }, ...o }, hoy);
+    expect([no({}), no({ tax_rate: 0 }), no({ tax_rate: 15 }), no({ tax_rate: 10.5 }, "2026-12-31")]).toEqual([null, null, null, null]);
+    expect(no({ tax_rate: 10.5 })).toContain("15 %");
+    expect(no({ tax_rate: 15 }, "2026-12-31")).toContain("10.5 %");
+    expect(no({}, undefined, { tax_id: "4192037" })).toContain("8 dígitos");
+    expect(no({}, undefined, { tax_id: "20600695770" })).toContain("8 dígitos");
+    expect([no({}, undefined, { tax_id: "41920371" }), no({}, undefined, { tax_id: "001234567" }), no({ cliente: null })]).toEqual([null, null, null]);
+    expect(no({}, undefined, { name: "Jo" })).toContain("nombre");
   });
 });
 

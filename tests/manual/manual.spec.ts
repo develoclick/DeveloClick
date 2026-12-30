@@ -448,6 +448,10 @@ test("ventas, facturación y reportes", async ({ browser }) => {
   await p.goto(`/dashboard/ventas/reportes?desde=${dia(-10)}&hasta=${dia(0)}`);
   await foto(p, "reportes", { zona: [cabecera(p), panel(p, "Por producto")] });
   await foto(p, "reportes-detalle", { zona: [panel(p, "Por cliente"), panel(p, "Cómo te pagaron")] });
+  // La imagen muestra el mes como en una cuenta real, sin los avisos de prueba.
+  await sql("update public.electronic_documents set is_demo = false where org_id = $1", [org]);
+  await p.goto(`/dashboard/ventas/contador?mes=${dia(0).slice(0, 7)}`);
+  await foto(p, "contador", { zona: [cabecera(p), panel(p, "Ventas con comprobante")], marcas: [p.getByLabel("Mes"), p.getByRole("link", { name: "Descargar Excel" })] });
 });
 
 test("venta con link", async ({ browser }) => {

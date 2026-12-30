@@ -20,7 +20,7 @@ export default async function Comprobantes({ searchParams }: { searchParams: Pro
   const { documentos, total } = await listarDocumentos(supabase, empresa.id, ver, pagina);
   return (
     <>
-      <Encabezado titulo="Comprobantes" descripcion="Facturas, boletas y notas emitidas desde DeveloClick. Las hechas en el panel de Nubefact no aparecen aquí.">
+      <Encabezado titulo="Comprobantes" descripcion="Facturas, boletas y notas emitidas desde DeveloClick. Cada mañana consultamos a SUNAT las que siguen sin respuesta. Las hechas en el panel de Nubefact no aparecen aquí.">
         {FACTURACION_ACTIVA && <BotonEnlace href="/dashboard/ventas/facturacion/guia" variante="secundario">Cómo configurar</BotonEnlace>}
         {puedeGestionar && FACTURACION_ACTIVA && <BotonEnlace href="/dashboard/ventas/facturacion" variante="secundario">Configuración</BotonEnlace>}
       </Encabezado>

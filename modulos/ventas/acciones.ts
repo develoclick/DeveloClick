@@ -44,9 +44,9 @@ export async function registrarVenta(_: EstadoVenta, entrada: EntradaVenta): Pro
     if (d.moneda !== "PEN") no = mensajeDe({ message: "comprobante_solo_soles" });
     else if (empresa.country !== "PE" || !FACTURACION_ACTIVA || !(await ajustesFactura(supabase, empresa.id))) no = mensajeDe({ message: "facturacion_sin_configurar" });
     else no = impedimento(tipo, {
-      total, lineas: d.lineas.map((l) => ({ total: totalLinea(l, d.moneda) })),
+      total, tax_rate: d.tasa, lineas: d.lineas.map((l) => ({ total: totalLinea(l, d.moneda) })),
       cliente: d.cliente ? await leerCliente(supabase, empresa.id, d.cliente) : d.nuevo ? comoCliente(d.nuevo) : null,
-    });
+    }, fechaEn(empresa.country));
     if (no) return { ok: false, errores: { comprobante: no }, mensaje: `${no} No se registró nada todavía.` };
   }
   const pagos = d.modo === "completo" ? (total > 0 ? [{ method: d.metodo, amount: total, reference: null }] : []) : d.pagos.map((p) => ({ method: p.metodo, amount: p.importe, reference: p.referencia ?? null }));

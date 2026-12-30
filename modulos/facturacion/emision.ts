@@ -22,7 +22,7 @@ async function abrir(org: string) {
   return { credenciales, guardar, prueba: data.is_demo as boolean, codigoSinImpuesto: data.zero_tax_code as number };
 }
 const mensajeBaja = (r: Respuesta) => (estadoBaja(r) === "accepted" ? `SUNAT no aceptó la baja, así que el comprobante sigue vigente. ${texto(r) ?? ""}`.trim() : texto(r));
-const referencia = (d: Documento) => ({ tipo_de_comprobante: d.type, serie: d.series, numero: d.number });
+const referencia = (d: Pick<Documento, "type" | "series" | "number">) => ({ tipo_de_comprobante: d.type, serie: d.series, numero: d.number });
 
 /**
  * Envía un comprobante ya numerado. Se puede repetir sin riesgo: antes de reenviar
@@ -60,17 +60,27 @@ export async function enviar(org: string, pais: string, d: Documento, v: VentaFa
   return null;
 }
 
-/** Pregunta cómo va: por SUNAT, o por la baja si está en trámite. */
-export async function consultarEstado(org: string, d: Documento) {
+type Consultado = Pick<Documento, "id" | "type" | "series" | "number" | "is_demo" | "status" | "total">;
+/** `detener`: la cuenta no responde o no autoriza; preguntar por otro dará lo mismo. */
+type Revision = { estado?: EstadoDocumento; mensaje?: string | null; problema?: string; detener?: boolean };
+
+/** Pregunta cómo va: por SUNAT, o por la baja si está en trámite. Nunca emite. */
+export async function revisar(org: string, d: Consultado): Promise<Revision> {
   const { credenciales, guardar, prueba } = await abrir(org);
-  if (prueba !== d.is_demo) return "La cuenta de Nubefact cambió entre prueba y real desde que se emitió.";
+  if (prueba !== d.is_demo) return { problema: "La cuenta de Nubefact cambió entre prueba y real desde que se emitió." };
   const baja = d.status === "voiding";
   const r = await llamar(credenciales, { operacion: baja ? "consultar_anulacion" : "consultar_comprobante", ...referencia(d) });
-  if (r.tipo !== "ok") return r.mensaje;
-  if (baja) await guardar(d.id, estadoBaja(r.datos), { message: mensajeBaja(r.datos) });
-  else await guardar(d.id, estadoDe(r.datos), { message: texto(r.datos), pdf_url: enlace(r.datos.enlace_del_pdf), xml_url: enlace(r.datos.enlace_del_xml), cdr_url: enlace(r.datos.enlace_del_cdr) });
-  return null;
+  // Sin confirmar y Nubefact no lo tiene: no llegó. Se reintenta a mano, porque reenviar es emitir.
+  if (r.tipo === "error" && r.codigo === 24 && d.status === "pending") return { estado: "pending" };
+  if (r.tipo !== "ok") return { problema: r.mensaje, detener: r.tipo === "incierto" || [10, 11, 12, 50, 51].includes(r.codigo) };
+  // De uno sin confirmar no se sabe si el número es suyo o de otro hecho en el panel de Nubefact.
+  if (d.status === "pending" && !esElMismo(r.datos, d.total)) return { estado: "pending" };
+  const estado = baja ? estadoBaja(r.datos) : estadoDe(r.datos), mensaje = baja ? mensajeBaja(r.datos) : texto(r.datos);
+  await guardar(d.id, estado, baja ? { message: mensaje } : { message: mensaje, link: enlace(r.datos.enlace), pdf_url: enlace(r.datos.enlace_del_pdf), xml_url: enlace(r.datos.enlace_del_xml), cdr_url: enlace(r.datos.enlace_del_cdr) });
+  return { estado, mensaje };
 }
+
+export const consultarEstado = async (org: string, d: Documento) => (await revisar(org, d)).problema ?? null;
 
 export async function pedirBaja(org: string, d: Documento, motivo: string) {
   const { credenciales, guardar, prueba } = await abrir(org);

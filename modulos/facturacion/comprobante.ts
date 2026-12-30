@@ -22,15 +22,24 @@ export function rucValido(ruc: string) {
 
 const TOPE_SIN_DOCUMENTO = 700;
 
+/** Tasas de IGV + IPM que SUNAT admite ese día: la general y la de restaurantes y hoteles MYPE (orientacion.sunat.gob.pe/node/1981). */
+const tasasValidas = (hoy: string) => [18, hoy < "2027-01-01" ? 10.5 : 15];
+
 /** Qué impide emitir. Vacío si se puede. */
-export function impedimento(tipo: 1 | 2, v: { total: number; cliente: Pick<NonNullable<VentaFacturable["cliente"]>, "tax_id" | "address"> | null; lineas: { total: number }[] }): string | null {
+export function impedimento(tipo: 1 | 2, v: { total: number; tax_rate: number; cliente: Pick<NonNullable<VentaFacturable["cliente"]>, "name" | "tax_id" | "address"> | null; lineas: { total: number }[] }, hoy: string): string | null {
   const id = v.cliente?.tax_id?.replace(/\s/g, "") ?? "";
   if (v.lineas.some((l) => l.total <= 0)) return "Hay líneas con importe cero. Un comprobante no las admite como venta: emítelo desde el panel de Nubefact.";
+  const tasas = tasasValidas(hoy);
+  if (v.tax_rate !== 0 && !tasas.includes(v.tax_rate)) return `SUNAT no admite hoy un IGV de ${v.tax_rate} %. Vale ${tasas[0]} %, o ${tasas[1]} % solo para restaurantes y hoteles MYPE. Revisa el porcentaje de la venta con tu contador.`;
+  if (v.cliente && v.cliente.name.trim().length < 3) return "El nombre del cliente es muy corto para SUNAT. Escríbelo completo en su ficha.";
   if (tipo === 1) {
     if (!rucValido(id)) return "Una factura necesita un cliente con RUC válido de 11 dígitos.";
     if (!v.cliente?.address) return "Una factura necesita la dirección del cliente. Complétala en su ficha.";
   } else if (v.total >= TOPE_SIN_DOCUMENTO && !/^\d{8}$/.test(id) && !rucValido(id)) {
     return "Una boleta desde S/ 700 necesita el DNI o RUC del cliente.";
+  } else if (/^\d+$/.test(id) && id.length !== 8 && id.length !== 9 && !rucValido(id)) {
+    // Con 9 dígitos puede ser un carné de extranjería: sale sin número, como antes.
+    return "El documento del cliente está mal escrito: el DNI tiene 8 dígitos y el RUC, 11. Corrígelo en su ficha o déjalo vacío.";
   }
   return null;
 }
