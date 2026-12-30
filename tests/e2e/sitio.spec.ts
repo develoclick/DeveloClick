@@ -154,6 +154,8 @@ test("portada: las pestañas cambian con clic y teclado, y las preguntas publica
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: /^Clientes y ventas/ })).toBeFocused();
   await expect(panel.getByRole("link")).toHaveAttribute("href", "/apps/ventas");
+  // El panel entra con un fundido de 0.35 s: el contraste se mide cuando ya terminó.
+  await panel.evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished)));
   expect(await accesibilidad(page)).toEqual([]);
   const datos = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((j) => JSON.parse(j)).find((j) => j["@type"] === "FAQPage");
   expect(datos.mainEntity.map((x: { name: string }) => x.name)).toEqual((await page.locator("summary").allTextContents()).map((x) => x.trim()));

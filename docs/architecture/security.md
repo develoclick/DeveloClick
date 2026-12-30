@@ -18,7 +18,7 @@
 | Inyección en filtros de búsqueda | Se limpian los caracteres con significado y la API parametriza |
 | Clickjacking y scripts externos | CSP, `X-Frame-Options: DENY`, HSTS |
 | Spam en formularios | Campo trampa, validación y límite por IP |
-| Dependencias | `npm audit` sin avisos el 21-12-2026 |
+| Dependencias | `npm audit` sin avisos el 30-12-2026 |
 
 ## Pendiente antes de abrir al público
 
