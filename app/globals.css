@@ -14,6 +14,7 @@
   --color-borde-fuerte: #c9ced6;
   --color-verde: #17693f;
   --color-ambar: #8a5200;
+  --color-dato: #3b6fb6; /* gráficos: validado en contraste y daltonismo sobre blanco */
 
   --radius-control: 6px;
   --radius-panel: 10px;
@@ -73,6 +74,14 @@
 /* Pantallas de acceso: título y bajada centrados. */
 .acceso > h1, .acceso > h1 + p { text-align: center; }
 .acceso > h1 { font-size: clamp(1.625rem, 7vw, 2.125rem); }
+
+/* Desplazamiento del menú azul: fino, sin fondo ni flechas, y más visible con el puntero encima. */
+.barra-fina::-webkit-scrollbar { width: 10px; }
+.barra-fina::-webkit-scrollbar-track, .barra-fina::-webkit-scrollbar-button { display: none; background: transparent; }
+.barra-fina::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgb(255 255 255 / 0.2) content-box; }
+.barra-fina::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 0.38); }
+.barra-fina::-webkit-scrollbar-thumb:active { background-color: rgb(255 255 255 / 0.6); }
+@supports not selector(::-webkit-scrollbar) { .barra-fina { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.3) transparent; } }
 
 .carrusel { scrollbar-width: none; }
 .resplandor { background: radial-gradient(42rem 30rem at 75% -5%, rgb(189 31 35 / 0.22), transparent 70%), radial-gradient(40rem 32rem at 10% 105%, rgb(70 100 150 / 0.28), transparent 70%); }

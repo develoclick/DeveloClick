@@ -1,51 +1,60 @@
 import type { Metadata } from "next";
-import { CampoF, Formulario, SelectorF } from "@/componentes/panel/formulario";
-import { Encabezado, Panel, Vacio } from "@/componentes/panel/piezas";
-import { Enviar } from "@/componentes/ui/enviar";
-import { nombreDePlan, PLANES_ASIGNABLES } from "@/lib/catalogo";
-import { fechaLarga } from "@/lib/formato";
+import Link from "next/link";
+import { Filtros, InsigniaEtapa } from "@/componentes/interno/piezas";
+import { Encabezado, Panel, td, th, Vacio } from "@/componentes/panel/piezas";
+import { Boton } from "@/componentes/ui/boton";
+import { Campo, Selector } from "@/componentes/ui/campo";
+import { nombreDePlan } from "@/lib/catalogo";
+import { cantidad, dinero, fechaCorta } from "@/lib/formato";
 import { exigirInterno } from "@/lib/sesion";
-import { activarPlan } from "@/modulos/interno/acciones";
+import { AREAS, enSegmento, haceCuanto, ORDENES, ordenar, SEGMENTOS, type EmpresaInterna, type Orden, type Segmento } from "@/modulos/interno/datos";
 
-export const metadata: Metadata = { title: "Clientes" };
+export const metadata: Metadata = { title: "Empresas" };
 
-const ESTADOS: Record<string, string> = { trialing: "En prueba", active: "Activo", past_due: "Pago pendiente", canceled: "Cancelado", expired: "Vencido" };
-
-export default async function Clientes() {
+export default async function Empresas({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { supabase } = await exigirInterno();
-  const [o, s, m] = await Promise.all([
-    supabase.from("organizations").select("id, name, country, created_at").order("created_at", { ascending: false }).limit(500),
-    supabase.from("subscriptions").select("org_id, plan_id, status, current_period_end").order("created_at", { ascending: false }).limit(1000),
-    supabase.from("memberships").select("org_id, email").eq("role", "owner").limit(1000),
-  ]);
-  if (o.error || s.error || m.error) throw new Error("No se pudieron leer los clientes");
-  const ahora = new Date().toISOString();
-  const vigentes = s.data.filter((x) => x.status === "active" && new Date(x.current_period_end).toISOString() > ahora);
+  const p = await searchParams, texto = (k: string) => (typeof p[k] === "string" ? p[k].trim() : "");
+  const { data, error } = await supabase.rpc("admin_companies");
+  if (error) throw new Error("No se pudieron leer las empresas");
+  const todas = data as EmpresaInterna[];
+  const ver = (Object.hasOwn(SEGMENTOS, texto("ver")) ? texto("ver") : "todas") as Segmento, orden = (Object.hasOwn(ORDENES, texto("orden")) ? texto("orden") : "recientes") as Orden, q = texto("q").slice(0, 100);
+  const busca = q.toLocaleLowerCase("es");
+  const lista = ordenar(todas.filter((e) => enSegmento(e, ver) && (!busca || `${e.name} ${e.owner ?? ""}`.toLocaleLowerCase("es").includes(busca))), orden);
+  const enlace = (s: string) => `/admin/clientes?${new URLSearchParams({ ...(s !== "todas" && { ver: s }), ...(orden !== "recientes" && { orden }), ...(q && { q }) })}`;
+  const trabajadores = todas.reduce((t, e) => t + e.members, 0);
   return (
     <>
-      <Encabezado titulo="Clientes" descripcion={`${o.data.length} empresas, ${vigentes.length} suscripciones pagadas.`} />
+      <Encabezado titulo="Empresas" descripcion={`${cantidad(todas.length)} empresas con ${cantidad(trabajadores)} accesos de trabajadores. El uso cuenta los últimos 30 días.`} />
+      <Filtros etiqueta="Segmentos" opciones={Object.entries(SEGMENTOS).map(([k, t]) => ({ href: enlace(k), texto: t, n: todas.filter((e) => enSegmento(e, k as Segmento)).length, activo: ver === k }))} />
+      <form className="mb-5 grid gap-4 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
+        {ver !== "todas" && <input type="hidden" name="ver" value={ver} />}
+        <Campo name="q" type="search" etiqueta="Buscar por empresa o correo" defaultValue={q} />
+        <Selector name="orden" etiqueta="Ordenar" defaultValue={orden}>{Object.entries(ORDENES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</Selector>
+        <Boton variante="secundario">Aplicar</Boton>
+      </form>
       <Panel>
-        {o.data.length === 0 ? <Vacio titulo="Todavía no hay empresas" texto="Aparecerán cuando alguien cree su cuenta." /> : o.data.map((e) => {
-          const subs = s.data.filter((x) => x.org_id === e.id);
-          return (
-            <details key={e.id} className="border-b border-borde last:border-0">
-              <summary className="grid cursor-pointer gap-x-6 gap-y-1 px-5 py-4 hover:bg-fondo md:grid-cols-[1.2fr_1.2fr_1.6fr]">
-                <strong className="font-medium">{e.name}</strong><span className="text-gris">{m.data.find((x) => x.org_id === e.id)?.email}</span>
-                <span>{subs[0] ? `${nombreDePlan(subs[0].plan_id)} · ${ESTADOS[subs[0].status]} · ${fechaLarga(subs[0].current_period_end)}` : "Sin plan"}</span>
-              </summary>
-              <Formulario accion={activarPlan} className="border-t border-borde bg-fondo p-5">
-                <input type="hidden" name="empresa" value={e.id} />
-                <p className="text-sm text-gris">Actívalo solo después de recibir el pago. Queda en la actividad de la empresa.</p>
-                <div className="grid gap-4 sm:grid-cols-4 sm:items-end">
-                  <SelectorF id={`p-${e.id}`} name="plan" etiqueta="Plan" defaultValue="business">{PLANES_ASIGNABLES.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</SelectorF>
-                  <SelectorF id={`s-${e.id}`} name="estado" etiqueta="Estado" defaultValue="active">{["active", "past_due", "canceled", "expired"].map((x) => <option key={x} value={x}>{ESTADOS[x]}</option>)}</SelectorF>
-                  <CampoF id={`h-${e.id}`} name="hasta" type="date" etiqueta="Hasta" />
-                  <Enviar>Guardar</Enviar>
-                </div>
-              </Formulario>
-            </details>
-          );
-        })}
+        {lista.length === 0 ? <Vacio titulo="Ninguna empresa en esta vista" texto={todas.length ? "Prueba otro segmento o borra la búsqueda." : "Aparecerán cuando alguien cree su cuenta."} /> : (
+          <div className="overflow-x-auto" role="region" aria-label="Empresas" tabIndex={0}>
+            <table className="w-full min-w-[60rem] text-[0.9375rem]">
+              <thead className="border-b border-borde"><tr>
+                <th scope="col" className={th}>Empresa</th><th scope="col" className={th}>Plan</th><th scope="col" className={th}>Trabajadores</th><th scope="col" className={`${th} text-right`}>Productos</th>
+                <th scope="col" className={`${th} text-right`}>Operaciones</th><th scope="col" className={th}>Usa</th><th scope="col" className={th}>Último uso</th><th scope="col" className={`${th} text-right`}>Pagó</th>
+              </tr></thead>
+              <tbody>{lista.map((e) => (
+                <tr key={e.id} className="border-b border-borde last:border-0 hover:bg-fondo">
+                  <th scope="row" className={`${td} max-w-72 text-left font-normal`}><Link href={`/admin/clientes/${e.id}`} className="font-medium underline-offset-4 hover:text-rojo hover:underline">{e.name}</Link>{e.own && <span className="ml-2 rounded bg-navy/8 px-1.5 py-0.5 text-xs">De tu equipo</span>}<span className="block text-sm [overflow-wrap:anywhere] text-gris">{e.owner ?? "Sin propietario"}</span></th>
+                  <td className={td}><InsigniaEtapa etapa={e.stage} /><span className="mt-1 block text-sm text-gris">{e.plan ? nombreDePlan(e.plan) : "—"}{e.ends && `, ${fechaCorta(e.ends)}`}</span></td>
+                  <td className={`${td} tabular-nums`}>{cantidad(e.members)}{e.max_users !== null && <span className="text-gris"> de {cantidad(e.max_users)}</span>}<span className="block text-sm text-gris">{cantidad(e.users)} con uso</span></td>
+                  <td className={`${td} text-right tabular-nums`}>{cantidad(e.products)}</td>
+                  <td className={`${td} text-right font-medium tabular-nums`}>{cantidad(e.ops)}</td>
+                  <td className={`${td} max-w-52 text-sm`}>{e.areas.length ? e.areas.map((a) => AREAS[a]).join(", ") : <span className="text-gris">Nada este mes</span>}</td>
+                  <td className={`${td} whitespace-nowrap`}>{haceCuanto(e.last_use)}</td>
+                  <td className={`${td} text-right whitespace-nowrap tabular-nums`}>{e.paid ? dinero(e.paid, "PEN") : <span className="text-gris">—</span>}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
       </Panel>
     </>
   );

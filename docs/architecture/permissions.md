@@ -36,7 +36,7 @@
 - **Lo que el tope no cubre:** líneas libres y ventas en otra moneda no tienen precio de lista con qué comparar; ahí solo se limita la casilla de descuento. Quedan a la vista en la venta.
 - **Caja a ciegas.** El empleado cuenta sin saber cuánto debería haber.
 
-**Equipo de DeveloClick** (`platform_admins`): ve empresas, correos de sus miembros, suscripciones y leads. También los cobros de planes. **No ve productos, movimientos, clientes, cotizaciones, ventas, compras, proveedores, deudas ni comprobantes** de los clientes.
+**Equipo de DeveloClick** (`platform_admins`): ve empresas, correos de sus miembros, suscripciones y leads. También los cobros de planes y el uso: qué tipo de operación hizo cada persona y cuándo, y cuántos productos tiene la empresa. **No ve el contenido: ni productos, ni movimientos, clientes, cotizaciones, ventas, compras, proveedores, deudas ni comprobantes** de los clientes, ni sus importes. Las funciones `admin_*` devuelven solo esos campos y `tests/db/administracion.test.ts` lo comprueba.
 
 ```sql
 insert into public.platform_admins (user_id)

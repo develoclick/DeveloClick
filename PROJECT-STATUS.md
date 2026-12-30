@@ -136,6 +136,12 @@ Quinta aplicación, incluida en los dos planes. El negocio manda un link, su cli
 
 Publicado el 28/12/2026, con la migración `20261231000001_links_de_pago` aplicada antes que la web. Pasaron 263 pruebas de base y cálculos y los 53 recorridos de navegador, con el emulador; dos de ellos al repetirlos, porque en la primera pasada se agotó su tiempo por fallos de la propia prueba, ya corregidos. Sin probar: Supabase real, el correo de aviso con Resend real y un pago con dinero real. El límite de intentos de la página pública es por instancia de Vercel.
 
+## Panel de administración (29 de diciembre)
+
+`/admin` pasa a tener Resumen, Empresas con su ficha, Operaciones, Ingresos y Leads. Muestra planes, trabajadores, uso por día y por módulo, empresas sin uso y los pagos a DeveloClick. El registro dice qué se hizo, quién y cuándo; **nunca** productos, clientes ni importes de las empresas. La privacidad, los permisos y el manual ya lo dicen. El menú lateral estrena una barra de desplazamiento fina y mantiene a la vista la opción actual.
+
+Migración `20270101000001_administracion`: solo agrega un índice, vistas privadas y funciones de lectura; no cambia datos. Publicado el 29/12/2026, con la migración aplicada antes que la web. Pasaron 275 pruebas de base y cálculos y 60 recorridos de navegador con el emulador, dos de ellos al repetirlos. Las consultas recorren todo el historial: con cientos de empresas activas habrá que guardar un resumen diario.
+
 ## Volver atrás
 
 La rama `backup/pre-2.0` guarda el proyecto tal como estaba, incluidos los cambios que no tenían commit. Se retiraron de la rama nueva las páginas de agencia, el modo oscuro y la versión en inglés. `public/imagenes` (47 MB) no se tocó; casi ninguna imagen se usa ya.

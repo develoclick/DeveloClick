@@ -31,7 +31,7 @@ export async function activarPlan(_: Estado, datos: FormData): Promise<Estado> {
   if (!r.success) return fallo(r.error, datos);
   const { error } = await supabase.rpc("admin_set_subscription", { p_org: r.data.empresa, p_plan: r.data.plan, p_status: r.data.estado, p_until: `${r.data.hasta}T23:59:59-05:00` });
   if (error) return { ok: false, mensaje: mensajeDe(error), valores: valoresDe(datos) };
-  revalidatePath("/admin/clientes");
+  revalidatePath("/admin", "layout");
   return { ok: true, mensaje: "Suscripción actualizada." };
 }
 

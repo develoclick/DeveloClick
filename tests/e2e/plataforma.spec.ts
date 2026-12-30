@@ -249,14 +249,36 @@ test("plan vencido: los datos se conservan; el equipo interno lo reactiva y gest
   await expect(lead.locator("summary")).toContainText("Llamar");
 
   await admin.goto("/admin/clientes");
-  const cliente = admin.locator("details").filter({ hasText: empresa });
-  await cliente.locator("summary").click();
+  await admin.getByRole("link", { name: empresa }).click();
+  await expect(admin.getByRole("heading", { level: 1 })).toHaveText(empresa);
+  const cliente = admin.locator("main");
   await cliente.getByLabel("Plan").selectOption("business");
   await cliente.getByLabel("Hasta").fill("2030-01-31");
   await cliente.getByRole("button", { name: "Guardar" }).click();
-  await expect(cliente.locator("summary")).toContainText("Activo");
+  await expect(cliente.getByText("Activo", { exact: true }).first()).toBeVisible();
   await page.goto("/dashboard/inventario");
   await expect(page.getByRole("link", { name: "Martillo 16 oz" })).toBeVisible();
+});
+
+test("menú lateral: en una pantalla baja se desplaza con barra fina y la opción actual se ve entera", async ({ page }) => {
+  const correo = correoNuevo("menu");
+  await registrar(page, correo);
+  await crearEmpresa(page, "Menú de prueba");
+  await page.setViewportSize({ width: 1280, height: 560 });
+  const menu = page.getByRole("navigation", { name: "Aplicación" }).last();
+  for (const r of ["/dashboard/manual", "/dashboard/clientes", "/dashboard"]) {
+    await page.goto(r);
+    await expect(async () => {
+      const m = await menu.evaluate((n) => {
+        const c = n.getBoundingClientRect(), a = n.querySelector("[aria-current]")!.getBoundingClientRect();
+        return { entera: a.top >= c.top && a.bottom <= c.bottom, desplaza: n.scrollHeight > n.clientHeight, barra: (n as HTMLElement).offsetWidth - n.clientWidth };
+      });
+      expect(m.entera).toBe(true);
+      expect(m.desplaza).toBe(true);
+      expect(m.barra).toBeLessThanOrEqual(10);
+    }).toPass();
+    if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/menu${r.replaceAll("/", "-")}.png` });
+  }
 });
 
 test("manual en el panel: se llega desde el menú, los capítulos abren su página y se descarga", async ({ page }) => {

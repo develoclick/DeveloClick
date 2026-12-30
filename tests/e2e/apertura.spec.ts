@@ -38,7 +38,7 @@ test("de la web al registro, y del Yape informado al plan activo", async ({ page
   const pago = admin.getByRole("article", { name: `Pago de ${empresa}` });
   await expect(pago).toContainText(operacion);
   expect(await accesibilidad(admin)).toEqual([]);
-  await expect(admin.getByText(empresa)).toHaveCount(2); // el pago y la prueba por terminar
+  await expect(admin.locator("section").filter({ hasText: "Pruebas que terminan en 7 días" }).getByText(empresa)).toBeVisible();
   await pago.getByText("No lo encuentro").click();
   await pago.getByLabel(/Motivo/).fill("No aparece en la cuenta");
   await pago.getByLabel(/Motivo/).press("Enter");
