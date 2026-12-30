@@ -15,13 +15,19 @@ export function EstadoDocumentoEtiqueta({ d }: { d: Documento }) {
 export const numeroDe = (d: Pick<Documento, "series" | "number">) => `${d.series}-${d.number}`;
 
 /** Comprobantes electrónicos de una venta, con lo que se puede hacer en cada estado. */
-export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo, devuelto, escribe, gestiona }: {
-  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; devuelto: "nada" | "parte" | "todo"; escribe: boolean; gestiona: boolean;
+export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo, devuelto, espera, escribe, gestiona }: {
+  venta: string; vigente: boolean; ajustes: AjustesFactura | null; documentos: Documento[]; /** Ya hay una boleta o factura hecha en otro sistema. */ externo: boolean; devuelto: "nada" | "parte" | "todo"; /** Su link todavía no se pagó. */ espera: boolean; escribe: boolean; gestiona: boolean;
 }) {
   if (!documentos.length && (!ajustes || externo)) return null;
   const activo = documentos.find((d) => d.type !== 3 && d.is_demo === ajustes?.is_demo && !["rejected", "voided"].includes(d.status));
   const conNota = documentos.some((d) => d.ref_id === activo?.id && !["rejected", "voided"].includes(d.status));
   const emitido = activo && (activo.status === "accepted" || activo.status === "sent");
+  const botones = (
+    <Formulario accion={emitir} className="p-5"><input type="hidden" name="venta" value={venta} />
+      <p className="text-sm text-gris">{ajustes?.is_demo ? "Tu cuenta de Nubefact está marcada como de prueba: lo que emitas no tiene valor ante SUNAT." : "Se envía a SUNAT con la fecha de hoy. No se puede editar después."}</p>
+      <div className="grid grid-cols-2 gap-3"><Enviar name="tipo" value="2" enviando="Emitiendo…">Boleta</Enviar><Enviar name="tipo" value="1" variante="secundario" enviando="Emitiendo…">Factura</Enviar></div>
+    </Formulario>
+  );
   return (
     <Panel titulo="Comprobante electrónico">
       <ul>
@@ -44,10 +50,10 @@ export function PanelComprobantes({ venta, vigente, ajustes, documentos, externo
       {devuelto === "parte" && (activo || (ajustes && !externo)) && <p className="border-b border-borde p-5 text-sm text-ambar">{activo ? `Hubo una devolución parcial. La nota de crédito por esa parte se hace en el panel de Nubefact, sobre ${numeroDe(activo)}.` : "Esta venta tiene devoluciones. Emite el comprobante en el panel de Nubefact, por lo que quedó."}</p>}
       {devuelto === "todo" && emitido && !conNota && <p className="border-b border-borde p-5 text-sm text-ambar">Se devolvió toda la venta: falta anular el comprobante con una nota de crédito.</p>}
       {ajustes && escribe && vigente && !activo && !externo && devuelto === "nada" && (
-        <Formulario accion={emitir} className="p-5"><input type="hidden" name="venta" value={venta} />
-          <p className="text-sm text-gris">{ajustes.is_demo ? "Tu cuenta de Nubefact está marcada como de prueba: lo que emitas no tiene valor ante SUNAT." : "Se envía a SUNAT con la fecha de hoy. No se puede editar después."}</p>
-          <div className="grid grid-cols-2 gap-3"><Enviar name="tipo" value="2" enviando="Emitiendo…">Boleta</Enviar><Enviar name="tipo" value="1" variante="secundario" enviando="Emitiendo…">Factura</Enviar></div>
-        </Formulario>
+        espera ? <>
+          <p className="p-5 text-sm text-gris">Lo normal es emitirlo cuando te paguen: primero confirma el pago.</p>
+          <details className="border-t border-borde"><summary className="cursor-pointer px-5 py-4 font-medium">Ya entregué: emitir antes del pago</summary>{botones}</details>
+        </> : botones
       )}
       {gestiona && emitido && !conNota && (
         <details className="border-t border-borde">

@@ -75,6 +75,11 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await expect(page.getByText("Por cobrar con link", { exact: true })).toBeVisible();
   await expect(page.getByText("Al crédito", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Registrar abono" })).toHaveCount(0);
+  // Emitir antes del pago pide un paso más.
+  await expect(page.getByRole("button", { name: "Boleta", exact: true })).toBeHidden();
+  await page.getByText("Ya entregué: emitir antes del pago").click();
+  await expect(page.getByRole("button", { name: "Boleta", exact: true })).toBeVisible();
+  await page.getByText("Ya entregué: emitir antes del pago").click();
   expect(await emitidos()).toEqual([]);
   expect((await sql<{ s: number }>("select stock::float s from public.products where org_id = $1", [org]))[0].s).toBe(88);
   const url = (await page.getByRole("link", { name: "Ver lo que ve tu cliente" }).getAttribute("href"))!;
@@ -136,7 +141,7 @@ test("vender con link: el cliente ve su compra, paga, y al confirmar sale la bol
   await empezar(page, "1");
   await elegir(page, "Cobrar con link");
   await elegir(page, "Boleta");
-  await elegir(page, "Ahora, al registrar");
+  await elegir(page, "Ahora, ya entregué el producto");
   await clienteNuevo(page, "Cliente Tres");
   await boton(page).click();
   await expect(page.getByText(/Boleta B001-3 aceptada por SUNAT/)).toBeVisible();

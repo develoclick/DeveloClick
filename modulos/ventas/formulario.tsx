@@ -215,9 +215,11 @@ function Venta({ inicial, pais, monedaEmpresa, fiscal, conInventario, conCredito
                   <legend className="mb-2 text-sm font-medium">Cuándo se emite</legend>
                   <div className="flex flex-wrap gap-2">
                     <Pastilla nombre="cuando" valor="pago" elegida={espera} alElegir={() => poner({ emitirYa: false })}>Cuando confirme el pago</Pastilla>
-                    <Pastilla nombre="cuando" valor="ya" elegida={!espera} alElegir={() => poner({ emitirYa: true })}>Ahora, al registrar</Pastilla>
+                    <Pastilla nombre="cuando" valor="ya" elegida={!espera} alElegir={() => poner({ emitirYa: true })}>Ahora, ya entregué el producto</Pastilla>
                   </div>
-                  <p className="mt-2 text-sm text-gris">Si entregas antes de cobrar, elige «Ahora»: el comprobante suele corresponder a la entrega o al pago, lo que pase primero. Confírmalo con tu contador.</p>
+                  {espera
+                    ? <p className="mt-2 text-sm text-gris">Es lo normal: tu cliente paga, lo confirmas y sale al contado.</p>
+                    : <p className="mt-2 text-sm text-ambar">Se emite sin que te hayan pagado. Úsalo solo si entregas antes de cobrar, y confírmalo con tu contador.</p>}
                 </fieldset>
               )}
               <div id="comprobante-nota" className="mt-3 text-sm">
