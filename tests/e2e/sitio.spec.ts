@@ -193,10 +193,17 @@ test("contacto: valida, guarda con origen y no se puede leer desde fuera", async
   await expect(page.getByText("Escribe tu nombre")).toBeVisible();
   await page.getByLabel("Nombre", { exact: true }).fill("Persona de prueba");
   await page.getByLabel("Correo", { exact: true }).fill(correo);
+  await expect(page.getByLabel("País del teléfono")).toHaveValue("PE");
+  await page.getByLabel("País del teléfono").selectOption("CO");
+  await page.getByLabel(/^Teléfono o WhatsApp/).fill("987 654 321");
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page.getByText("Un número de Colombia tiene 10 cifras")).toBeVisible();
+  await expect(page.getByLabel("País del teléfono")).toHaveValue("CO");
+  await page.getByLabel("País del teléfono").selectOption("PE");
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
   await expect(page.getByText("Recibimos tu solicitud.")).toBeVisible();
-  const [l] = await sql("select app_interest, sector, source, status from public.leads where email = $1", [correo]);
-  expect(l).toMatchObject({ app_interest: "cotizaciones", sector: "ferreterias", status: "nuevo" });
+  const [l] = await sql("select app_interest, sector, source, status, phone from public.leads where email = $1", [correo]);
+  expect(l).toMatchObject({ app_interest: "cotizaciones", sector: "ferreterias", status: "nuevo", phone: "+51 987654321" });
   expect(l.source).toContain("prueba");
 });
 

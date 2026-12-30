@@ -5,13 +5,10 @@ import { useActionState, useEffect, useRef } from "react";
 import { Area, Aviso, Campo, Selector } from "@/componentes/ui/campo";
 import { Enviar } from "@/componentes/ui/enviar";
 import { evento } from "@/lib/analitica";
+import { INTERESES, RUBROS } from "@/lib/interes";
 import { enviarLead } from "@/lib/leads";
+import { PAISES_TELEFONO } from "@/lib/telefono";
 
-const APPS = [
-  ["inventario", "Inventario"], ["cotizaciones", "Cotizaciones"], ["ventas", "Clientes y ventas"],
-  ["cuentas-por-cobrar", "Cuentas por cobrar"], ["links-de-pago", "Links de pago"], ["implementacion", "Software a medida o integración"], ["otra", "Otra cosa"],
-];
-const SECTORES = [["ferreterias", "Ferretería"], ["distribuidoras", "Distribuidora o mayorista"], ["librerias", "Librería o útiles de oficina"], ["repuestos", "Repuestos o autopartes"], ["limpieza-y-embalaje", "Limpieza o embalaje"], ["tienda", "Tienda o comercio"], ["servicios", "Empresa de servicios"], ["restaurante", "Restaurante"], ["taller", "Taller"], ["otro", "Otro"]];
 
 export function FormularioLead({ app }: { app?: string }) {
   const [estado, accion] = useActionState(enviarLead, {});
@@ -54,17 +51,21 @@ export function FormularioLead({ app }: { app?: string }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo name="nombre" etiqueta="Nombre" autoComplete="name" defaultValue={v.nombre} error={e.nombre} />
         <Campo name="empresa" etiqueta="Empresa" opcional autoComplete="organization" defaultValue={v.empresa} error={e.empresa} />
-        <Campo name="correo" type="email" etiqueta="Correo" autoComplete="email" defaultValue={v.correo} error={e.correo} />
+        <Campo name="correo" type="email" etiqueta="Correo" autoComplete="email" className="sm:col-span-2" defaultValue={v.correo} error={e.correo} />
+        <Selector name="pais" etiqueta="País del teléfono" autoComplete="off" defaultValue={v.pais ?? "PE"}>
+          {PAISES_TELEFONO.map((p) => <option key={p.codigo} value={p.codigo}>{p.nombre} (+{p.prefijo})</option>)}
+          <option value="otro">Otro país</option>
+        </Selector>
         <Campo name="telefono" type="tel" etiqueta="Teléfono o WhatsApp" opcional autoComplete="tel" defaultValue={v.telefono} error={e.telefono} />
         {app ? <input type="hidden" name="app" value={app} /> : (
           <Selector name="app" etiqueta="¿Qué te interesa?" defaultValue={v.app ?? ""}>
             <option value="">Elige una opción</option>
-            {APPS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
+            {Object.entries(INTERESES).map(([id, t]) => <option key={id} value={id}>{t}</option>)}
           </Selector>
         )}
         <Selector name="sector" etiqueta="Tipo de negocio" defaultValue={v.sector ?? ""}>
           <option value="">Elige una opción</option>
-          {SECTORES.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
+          {Object.entries(RUBROS).map(([id, t]) => <option key={id} value={id}>{t}</option>)}
         </Selector>
         <Area name="mensaje" etiqueta="¿Cómo lo resuelves hoy?" opcional className="sm:col-span-2" placeholder="Por ejemplo: llevamos 600 productos en Excel y tres personas lo editan." defaultValue={v.mensaje} error={e.mensaje} />
       </div>

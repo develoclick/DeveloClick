@@ -2,7 +2,9 @@
 
 import { dentroDelLimite } from "./limite";
 import { enviarCorreo } from "./correo";
+import { INTERESES, RUBROS } from "./interes";
 import { clienteServicio } from "./supabase/servicio";
+import { paisDelTelefono } from "./telefono";
 import { fallo, valoresDe, type Estado } from "./validacion/comun";
 import { esquemaLead, type Lead } from "./validacion/lead";
 
@@ -26,16 +28,17 @@ async function guardarEnBase(l: Lead) {
 
 async function avisarPorCorreo(l: Lead) {
   if (ENDPOINT === "off") return false;
+  const pais = paisDelTelefono(l.telefono);
   try {
     const r = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // El receptor exige estos nombres de campo; se conserva su contrato.
       body: JSON.stringify({
-        type: `Aplicación: ${l.app ?? "sin especificar"}`, objective: `Sector: ${l.sector ?? "sin especificar"}`,
+        type: INTERESES[l.app ?? ""] ?? l.app ?? "Sin especificar", objective: `Rubro: ${RUBROS[l.sector ?? ""] ?? l.sector ?? "sin especificar"}`,
         budget: "Sin especificar", urgency: "Sin especificar", name: l.nombre, email: l.correo,
-        whatsapp: l.telefono ?? "", company: l.empresa ?? "", description: l.mensaje ?? "",
-        references: `Origen: ${l.fuente ?? "desconocido"} · Entrada: ${l.entrada ?? "-"}`,
+        whatsapp: l.telefono ? `${l.telefono}${pais ? ` (${pais})` : ""}` : "", company: l.empresa ?? "", description: l.mensaje ?? "",
+        references: `Origen: ${l.fuente ?? "desconocido"} · Entrada: ${l.entrada ?? "-"}${l.telefono ? ` · Escribirle por WhatsApp: https://wa.me/${l.telefono.replace(/\D/g, "")}` : ""}`,
       }),
       signal: AbortSignal.timeout(8000),
     });

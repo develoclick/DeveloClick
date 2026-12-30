@@ -4,13 +4,22 @@ import { AreaF, CampoF, Formulario, SelectorF } from "@/componentes/panel/formul
 import { Encabezado, Panel, Vacio } from "@/componentes/panel/piezas";
 import { Enviar } from "@/componentes/ui/enviar";
 import { fechaHora, fechaLarga } from "@/lib/formato";
+import { INTERESES, RUBROS } from "@/lib/interes";
 import { exigirInterno } from "@/lib/sesion";
+import { paisDelTelefono } from "@/lib/telefono";
 import { guardarLead } from "@/modulos/interno/acciones";
 
 export const metadata: Metadata = { title: "Leads" };
 
 const ESTADOS = { nuevo: "Nuevo", contactado: "Contactado", demo: "Demo", propuesta: "Propuesta", ganado: "Ganado", perdido: "Perdido" };
 type Lead = { id: string; name: string; email: string; phone: string | null; company: string | null; sector: string | null; app_interest: string | null; message: string | null; source: string | null; landing: string | null; status: keyof typeof ESTADOS; next_action: string | null; next_action_on: string | null; notes: string | null; created_at: string };
+
+/** Con prefijo abre WhatsApp. Los antiguos llegaron sin país: se avisa en vez de adivinarlo. */
+function Telefono({ numero }: { numero: string }) {
+  if (!numero.startsWith("+")) return <>{numero} <span className="text-gris">(no indicó el país)</span></>;
+  const pais = paisDelTelefono(numero);
+  return <><a href={`https://wa.me/${numero.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{numero}</a>{pais && ` (${pais})`}</>;
+}
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
   const { supabase } = await exigirInterno();
@@ -31,12 +40,12 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           <details key={l.id} className="border-b border-borde last:border-0">
             <summary className="grid cursor-pointer gap-x-6 gap-y-1 px-5 py-4 hover:bg-fondo md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
               <span><strong className="font-medium">{l.name}</strong>{l.company && <span className="text-gris"> · {l.company}</span>}</span>
-              <span className="text-gris">{l.app_interest ?? "Sin especificar"}</span><span>{ESTADOS[l.status]}</span>
+              <span className="text-gris">{INTERESES[l.app_interest ?? ""] ?? l.app_interest ?? "Sin especificar"}</span><span>{ESTADOS[l.status]}</span>
               <span className="text-gris">{l.next_action ? `${l.next_action}${l.next_action_on ? `, ${fechaLarga(l.next_action_on)}` : ""}` : "Sin próxima acción"}</span>
             </summary>
             <div className="grid gap-8 border-t border-borde bg-fondo p-5 lg:grid-cols-2">
               <dl className="grid grid-cols-[7rem_1fr] content-start gap-y-2 text-[0.9375rem]">
-                {[["Correo", l.email], ["Teléfono", l.phone], ["Sector", l.sector], ["Origen", l.source], ["Entrada", l.landing], ["Recibido", fechaHora(l.created_at)], ["Mensaje", l.message]].map(([t, v]) => v && <div key={t} className="contents"><dt className="text-gris">{t}</dt><dd className="break-words whitespace-pre-line">{v}</dd></div>)}
+                {[["Correo", l.email], ["Teléfono", l.phone && <Telefono key="t" numero={l.phone} />], ["Rubro", RUBROS[l.sector ?? ""] ?? l.sector], ["Origen", l.source], ["Entrada", l.landing], ["Recibido", fechaHora(l.created_at)], ["Mensaje", l.message]].map(([t, v]) => v && <div key={t as string} className="contents"><dt className="text-gris">{t}</dt><dd className="break-words whitespace-pre-line">{v}</dd></div>)}
               </dl>
               <Formulario accion={guardarLead}>
                 <input type="hidden" name="id" value={l.id} />

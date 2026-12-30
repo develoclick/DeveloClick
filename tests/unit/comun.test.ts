@@ -37,4 +37,12 @@ describe("formularios", () => {
     if (!mal.success) expect(Object.keys(fallo(mal.error).errores!).sort()).toEqual(["correo", "nombre"]);
     expect(esquemaLead.parse({ nombre: " Ana ", correo: " ANA@X.PE ", telefono: "  " })).toMatchObject({ nombre: "Ana", correo: "ana@x.pe", telefono: undefined });
   });
+  it("lead: rechaza enlaces en el nombre, y en el mensaje si no pasó por la página", () => {
+    const l = (x: object) => esquemaLead.safeParse({ nombre: "Ana", correo: "ana@x.pe", ...x });
+    const campos = (r: ReturnType<typeof l>) => (r.success ? [] : Object.keys(fallo(r.error).errores!));
+    expect(campos(l({ nombre: "Hello http://x.com/abc Owner" }))).toEqual(["nombre"]);
+    expect(campos(l({ mensaje: "Hi x.com/abc Admin" }))).toEqual(["mensaje"]);
+    expect(campos(l({ mensaje: "Mi tienda es www.tienda.pe", entrada: "/contacto" }))).toEqual([]);
+    expect(campos(l({ nombre: "J. Pérez", empresa: "Tienda.pe", mensaje: "Vendo y/o alquilo. Tengo 600 productos" }))).toEqual([]);
+  });
 });
